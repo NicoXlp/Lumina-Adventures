@@ -141,7 +141,7 @@ const RX=400,RZ=0;// Innenraum
 const cv=$('#gl');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.94;
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.debug.checkShaderErrors=false;// Prüfen hält das Laden an
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xffe0bd,60,200);
 const cam=new THREE.PerspectiveCamera(30,1,.1,1000);
@@ -658,7 +658,8 @@ function defState(){return{v:1,created:0,name:'',look:{g:'d',skin:SKINS[0],hair:
  outdoor:[],room:{items:[],wall:0,floor:0},board:[],vreq:{},built:{house:0,shop:0,lh:0},villagers:[],pos:[0,4],q:'hoch',music:1,sfx:1,gfx:0,seen:{},hairs:HAIR_FREE.slice(),hcols:[],days:0,lastDay:''}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1)return d}catch(e){}return null}
 let saveT=0;function save(){saveT=1}
-function flushSave(){if(!saveT||!S)return;saveT=0;try{S.pos=[P.x,P.z];localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// Auf der Startseite steht die Figur noch nicht auf ihrem Platz: dort die gespeicherte Position nicht überschreiben
+function flushSave(){if(!saveT||!S)return;saveT=0;try{if(GM.mode!=='title')S.pos=[P.x,P.z];localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 setInterval(flushSave,2500);addEventListener('visibilitychange',()=>{if(document.hidden){saveT=1;flushSave()}});
 const inv=k=>S.inv[k]|0;
 function give(k,n=1,quiet){S.inv[k]=inv(k)+n;if(!quiet)toast(k,`+${n} ${itemName(k)}`);save()}
@@ -1329,15 +1330,21 @@ function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixel
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
 let lastW=0,lastH=0,lvhP=null;const RS={w:0,h:0,r:0};// zuletzt gesetzte Bildgröße: gleiche Größe nicht noch einmal setzen, das leert das Bild
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
-const SF={t:0,px:new Uint8Array(4)};
+const SF={t:0,busy:false};
 function stripFill(now){if(now-SF.t<300)return;SF.t=now;const land=VIEW.w>VIEW.h,[L,K]=scrDim();if(isApp()&&(land?K:L)-VIEW.h>12)strip()}
 // Setzt den Seitenhintergrund auf die Farben am unteren Bildrand. Auch beim Drehen: iOS zeigt dort kurz Fläche unterhalb der Seite
-function strip(){const gl=R.getContext(),W=gl.drawingBufferWidth,ttl=!$('#title').classList.contains('hide'),cols=[];
- for(let i=0;i<9;i++){const f=(i+.5)/9;let r=0,g=0,b=0;for(const o of[1,4]){gl.readPixels(Math.floor(f*W),o,1,1,gl.RGBA,gl.UNSIGNED_BYTE,SF.px);r+=SF.px[0];g+=SF.px[1];b+=SF.px[2]}r/=2;g/=2;b/=2;
-  if(ttl){const k=.35;r+=(255-r)*k;g+=(250-g)*k;b+=(240-b)*k}cols.push(`rgb(${r|0},${g|0},${b|0})`)}
- document.documentElement.style.setProperty('--strip',`linear-gradient(to right,${cols.join(',')})`)}
+// Gelesen wird über einen Zwischenspeicher, damit das Spiel nicht auf die Grafikkarte warten muss
+function strip(){const gl=R.getContext(),W=gl.drawingBufferWidth;if(SF.busy||!gl.fenceSync||!W||gl.isContextLost())return;SF.busy=true;
+ const b=gl.createBuffer(),px=new Uint8Array(W*4),PB=gl.PIXEL_PACK_BUFFER;gl.bindBuffer(PB,b);gl.bufferData(PB,W*4,gl.STREAM_READ);gl.readPixels(0,2,W,1,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(PB,null);
+ gpuDone().then(()=>{SF.busy=false;if(gl.isContextLost())return;gl.bindBuffer(PB,b);gl.getBufferSubData(PB,0,px);gl.bindBuffer(PB,null);gl.deleteBuffer(b);
+  const ttl=!$('#title').classList.contains('hide'),cols=[];for(let i=0;i<9;i++){const o=Math.floor((i+.5)/9*W)*4;let r=px[o],g=px[o+1],l=px[o+2];if(ttl){const k=.35;r+=(255-r)*k;g+=(250-g)*k;l+=(240-l)*k}cols.push(`rgb(${r|0},${g|0},${l|0})`)}
+  document.documentElement.style.setProperty('--strip',`linear-gradient(to right,${cols.join(',')})`)})}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+// Wartet, bis die Grafikkarte alles bisher Gezeichnete fertig hat, ohne die Seite anzuhalten
+async function gpuDone(){const gl=R.getContext();if(!gl.fenceSync){await pause(8);return}const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const t=performance.now();
+ while(f&&performance.now()-t<4000&&!gl.isContextLost()){await pause(6);const st=gl.clientWaitSync(f,0,0);if(st!==gl.TIMEOUT_EXPIRED)break}gl.deleteSync(f)}
 // Nach dem Drehen ins Hochformat: letztes Bild hinter dem Hinweis bereitlegen
-function readyShot(){if(!PAUSED||!P.ch)return;R.render(scene,cam);strip()}
+function readyShot(){if(!PAUSED||!BOOT.ok)return;R.render(scene,cam);strip()}
 
 function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
 function viewSize(){const m=measureStage();return [m.w,m.h]}
@@ -1350,7 +1357,7 @@ function orientCheck(){const was=PAUSED;PAUSED=!orientFix();if(PAUSED===was)retu
  if(PAUSED){IN.m=0;IN.x=IN.y=0;saveT=S?1:0;flushSave();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend();setTimeout(readyShot,600)}else{if(AU.ctx)AU.ctx.resume();onResize()}}
 function orientTurn(){orientReset();orientCheck();for(const t of[120,500,1100])setTimeout(()=>{orientCheck();onResize()},t)}
 addEventListener('resize',orientCheck);addEventListener('orientationchange',orientTurn);addEventListener('pageshow',orientCheck);document.addEventListener('visibilitychange',orientCheck);
-try{screen.orientation.addEventListener('change',orientTurn)}catch(e){}setInterval(orientCheck,250);
+try{screen.orientation.addEventListener('change',orientTurn)}catch(e){}setInterval(orientCheck,250);ORI.game=true;// ab hier übernimmt das Spiel die Dreh-Erkennung von index.html
 // Letzte Sicherheit: Eine Berührung rechts außerhalb der Hochkant-Breite beweist, dass das Gerät quer liegt
 addEventListener('touchstart',e=>{const q=e.touches[0];if(PAUSED&&q&&fullTall()&&q.clientX>document.documentElement.clientWidth+8){ORI.force=true;orientCheck()}},{passive:true,capture:true});
 function fsOK(){const d=document,el=d.documentElement;return !!((d.fullscreenEnabled||d.webkitFullscreenEnabled)&&(el.requestFullscreen||el.webkitRequestFullscreen))}
@@ -1373,6 +1380,17 @@ function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button 
   if(t)$('#tBtns').insertAdjacentHTML('beforeend','<div class="inst">'+t+'</div>')}
  const c=$('#tCont');if(c)c.onclick=()=>{auInit();sfx('open');enterGame()};const n=$('#tNew');if(n)n.onclick=()=>{auInit();sfx('open');$('#title').classList.add('hide');GM.mode='create';openWardrobe(true)}}
 let started=false;
+// Fortschritt beim Laden; danach kurz Luft lassen, damit Drehen und Tippen sofort ankommen
+async function step(p){BOOT.t=Date.now();const e=$('#tLoad');if(e)e.textContent='Insel wird geladen… '+Math.round(p*100)+' %';await pause(4)}
+// Das erste Bild in kleinen Portionen zeichnen. Alles auf einmal hielt iPhones viele Sekunden lang komplett an.
+// Zuerst ein Teil je Materialart (das Einrichten der Materialien dauert am längsten), dann der Rest.
+async function warmUp(){const kinds=new Map(),rest=[],all=[];
+ scene.traverseVisible(o=>{if(!(o.isMesh||o.isPoints||o.isSprite||o.isLine)||!o.material)return;all.push([o,o.layers.mask]);o.layers.mask=2;
+  const m=Array.isArray(o.material)?o.material[0]:o.material,g=o.geometry,k=[m.type,!!m.map,m.vertexColors,m.transparent,m.side,m.flatShading,m.fog,m.toneMapped,!!m.emissiveMap,!!m.alphaMap,m.alphaTest,m.sizeAttenuation,!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!o.receiveShadow,!!(g&&g.attributes.color),m.onBeforeCompile.toString()].join('|');
+  if(kinds.has(k))rest.push(o);else kinds.set(k,o)});
+ const jobs=[...kinds.values()].map(o=>[o]);const dep=new Set();let cur=[],n=0;for(const o of rest){const g=o.geometry,c=g?(g.index?g.index.count:g.attributes.position?g.attributes.position.count:0)*(o.isInstancedMesh?o.count:1):0;cur.push(o);n+=c;if(n>4e5||cur.length>=90){jobs.push(cur);cur=[];n=0}}if(cur.length)jobs.push(cur);
+ try{for(let i=0;i<jobs.length;i++){const j=jobs[i],one=i<kinds.size,fc=j[0].frustumCulled;for(const o of j)o.layers.mask=1;if(one)j[0].frustumCulled=false;const dk=!!j[0].castShadow+'|'+!!j[0].isInstancedMesh+'|'+(j[0].customDepthMaterial?j[0].uuid:'');R.shadowMap.autoUpdate=!i||(one&&j[0].castShadow&&!dep.has(dk));dep.add(dk);R.setViewport(0,0,80,40);R.render(scene,cam);j[0].frustumCulled=fc;for(const o of j)o.layers.mask=2;await gpuDone();await step(.3+.65*(i+1)/jobs.length)}}
+ finally{for(const [o,m] of all)o.layers.mask=m;R.shadowMap.autoUpdate=true;R.setViewport(0,0,VIEW.w,VIEW.h)}}
 let INSTALL_EV=window.__mcInstall||null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EV=e;try{if(S&&$('#tBtns button')&&!$('#title').classList.contains('hide'))titleButtons()}catch(_){}});addEventListener('appinstalled',()=>{INSTALL_EV=null});
 // Verliert das iPhone die 3D-Grafik, bliebe das Bild schwarz: Spielstand sichern und sparsamer neu starten
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.hidden){GM.lost=1;return}glLost()});
@@ -1388,10 +1406,10 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  if(S.weedsGone&&S.weedsGone.length){for(const id of S.weedsGone)if(!S.res[id])S.res[id]={p:now()};S.weedsGone=[];save()}
  // Einmalig: Ultra auf Hoch stellen, weil volle Auflösung und feine Schatten manche iPhones überfordern (in den Optionen wieder wählbar)
  if(!S.gfx){if(S.created&&S.q==='ultra')S.q='hoch';S.gfx=1;save()}
- applyQ();spawnNature();refreshBuildings();refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
- P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);
+ await step(.05);applyQ();await step(.1);spawnNature();await step(.2);refreshBuildings();await step(.25);refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
+ P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);await step(.3);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
- if(PAUSED){update(.016);R.render(scene,cam);strip()}
+ update(.016);await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
  let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests

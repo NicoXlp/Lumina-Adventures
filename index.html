@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mobile Crossing</title>
+<link rel="preload" as="script" href="three.min.js">
+<link rel="preload" as="script" href="game.js">
 <meta name="claude:search" content="Mobile Crossing ist ein gemütliches 3D-Insel-Lebensspiel für iPhone und iPad. Man erkundet eine Insel mit Fluss und Klippen, schüttelt Obstbäume, angelt, fängt Schmetterlinge, folgt einer Story mit Haupt- und Nebenaufträgen, richtet sein Haus ein, gestaltet seine Figur mit Frisuren, Geschlecht und Kleidung und hat ein Haustier. Weiche 3D-Grafik mit gewölbter Welt und Tag-Nacht-Wechsel, ähnlich einem Life-Sim-Spiel.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -104,7 +106,13 @@ function measureStage(){const pb=document.getElementById('probe'),vv=window.visu
  else if(vv&&Math.abs(vv.width-w)<2&&vv.height>h&&vv.height-h<120){h=Math.round(vv.height);fix=true}
  return {w,h,fix}}
 function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':''}
-orientFix();layoutStage();
+function turnNow(){orientFix();layoutStage()}
+turnNow();
+// Schon während das Spiel lädt auf das Drehen reagieren; sobald es läuft (ORI.game), übernimmt game.js
+{const go=()=>{if(!ORI.game)turnNow()},turn=()=>{if(ORI.game)return;orientReset();go();for(const t of[120,500,1100])setTimeout(go,t)};
+for(const e of['resize','pageshow'])addEventListener(e,go);document.addEventListener('visibilitychange',go);addEventListener('orientationchange',turn);try{screen.orientation.addEventListener('change',turn)}catch(e){}
+addEventListener('touchstart',e=>{const q=e.touches[0];if(!ORI.game&&q&&!isWide()&&fullTall()&&q.clientX>document.documentElement.clientWidth+8){ORI.force=true;go()}},{passive:true,capture:true});
+const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 </script>
 <style>
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -282,7 +290,7 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  #actWrap{right:calc(14px + var(--sar));bottom:calc(14px + var(--sab))}
 }
 </style>
-<div id="title" class="solid"><h1 class="logo"><img src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false"></h1><div id="tBtns"><div id="tLoad">Insel wird geladen...</div></div></div>
+<div id="title" class="solid"><h1 class="logo"><img src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false"></h1><div id="tBtns"><div id="tLoad">Insel wird geladen…</div></div></div>
 </div>
 
 <div id="oops" class="hide" role="alert"><div class="board"><h2>Das hat nicht geklappt</h2><p id="oopsT">Das Spiel konnte nicht geladen werden. Dein Spielstand ist sicher.</p><button id="oopsB">Neu laden</button></div></div>
@@ -291,12 +299,12 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
 #oops p{line-height:1.35}#oops button{margin-top:6px;padding:13px 26px;border-radius:20px;background:#fff0d4;color:#5a3018}</style>
 <script>
 // Startschutz: statt eines leeren Bildschirms gibt es eine Meldung. "Neu laden" holt alle Spieldateien frisch, der Spielstand bleibt.
-const BOOT={ok:false};
+const BOOT={ok:false,t:Date.now()};
 function oops(t){const o=document.getElementById('oops');if(t)document.getElementById('oopsT').textContent=t;o.classList.remove('hide')}
 document.getElementById('oopsB').onclick=async()=>{try{if(navigator.onLine!==false){for(const k of await caches.keys())if(k.startsWith('mobile-crossing'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}location.reload()};
 addEventListener('error',e=>{if(!BOOT.ok&&(!e.target||e.target===window||e.target.tagName==='SCRIPT'))oops()},true);
 addEventListener('unhandledrejection',()=>{if(!BOOT.ok&&document.getElementById('tLoad'))oops()});
-setTimeout(()=>{if(!BOOT.ok)oops('Das Laden dauert ungewöhnlich lange. Warte noch kurz oder tippe auf „Neu laden“. Dein Spielstand ist sicher.')},25000);
+{const iv=setInterval(()=>{if(BOOT.ok)clearInterval(iv);else if(Date.now()-BOOT.t>25000){clearInterval(iv);oops('Das Laden dauert ungewöhnlich lange. Warte noch kurz oder tippe auf „Neu laden“. Dein Spielstand ist sicher.')}},1000)}
 // Erst die Seite zeichnen, dann das Spiel laden: so bleibt der Bildschirm nie leer
 const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.appendChild(s)});
 requestAnimationFrame(()=>setTimeout(()=>load('three.min.js').then(()=>load('game.js')).catch(()=>oops()),30));
