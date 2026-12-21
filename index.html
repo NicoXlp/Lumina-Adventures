@@ -61,9 +61,17 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 <small>Es dreht sich nichts? Schalte im Kontrollzentrum die Ausrichtungssperre aus.</small></div>
 <div id="stage">
 <script>
-// VIEW: Größe der Spielfläche
+// VIEW: Größe der Spielfläche. iOS meldet innerWidth/innerHeight nach dem Drehen teils noch in Hochkant-Maßen,
+// deshalb zählt die echte CSS-Größe (#stage ist 100% × 100%); innerWidth wird nicht verwendet.
 const VIEW={w:0,h:0};
-function layoutStage(){const vv=window.visualViewport,st=document.getElementById('stage');VIEW.w=Math.round(innerWidth);VIEW.h=Math.round(Math.max(innerHeight,vv?vv.height:0));st.style.width=VIEW.w+'px';st.style.height=VIEW.h+'px'}
+function measureStage(){const st=document.getElementById('stage'),vv=window.visualViewport,wide=matchMedia('(orientation:landscape)').matches,ow=st.style.width,oh=st.style.height;
+ st.style.width=st.style.height='';let w=st.offsetWidth,h=st.offsetHeight,fix=false;st.style.width=ow;st.style.height=oh;
+ // Layout widerspricht der Ausrichtung: Bildschirmmaße nehmen
+ if(wide&&w<h){w=Math.max(screen.width,screen.height);h=Math.min(screen.width,screen.height);fix=true}
+ // iOS-Web-App mit zu kurzem Fenster: etwas größere sichtbare Höhe übernehmen, aber nie veraltete Maße
+ else if(vv&&Math.abs(vv.width-w)<2&&vv.height>h&&vv.height-h<120){h=Math.round(vv.height);fix=true}
+ return {w,h,fix}}
+function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':''}
 layoutStage();
 </script>
 <style>
