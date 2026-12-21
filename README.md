@@ -1,14 +1,196 @@
+<p align="center"><img src="icons/logo.webp" width="420" alt="Mobile Crossing"></p>
+
 # Mobile Crossing
 
-Ein gemütliches 3D-Insel-Lebensspiel für iPhone und iPad, als installierbare Web-App.
+**Ein gemütliches 3D-Insel-Lebensspiel für iPhone und iPad.** Du ziehst auf die kleine, etwas verwilderte Insel Lumina, beginnst in einem Zelt und machst daraus Stück für Stück dein Zuhause: sammeln, angeln, einrichten, Nachbarn kennenlernen und den alten Leuchtturm wieder zum Leuchten bringen.
 
-## Spielen
-Öffne die GitHub-Pages-Adresse in Safari, tippe auf **Teilen → Zum Home-Bildschirm** und starte das Spiel über das App-Symbol – im Vollbild, im Querformat und offline. Hochkant erscheint ein Hinweis, nach dem Drehen ist das Spiel sofort da.
+Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft direkt im Browser, lässt sich wie eine App installieren und funktioniert danach auch offline. Alle Texte sind auf Deutsch.
 
-## Spielstand übertragen
-Muschelfon → Optionen → **Spielstand kopieren** bzw. **Spielstand einfügen**.
+**[▶ Jetzt spielen](https://nicoxlp.github.io/Mobile-Crossing/)**
+
+## Inhalt
+- [Loslegen](#loslegen)
+- [Steuerung](#steuerung)
+- [Was du auf der Insel machen kannst](#was-du-auf-der-insel-machen-kannst)
+- [Die Geschichte](#die-geschichte)
+- [Die Bewohner](#die-bewohner)
+- [Haus und Deko](#haus-und-deko)
+- [Deine Figur](#deine-figur)
+- [Dein Haustier](#dein-haustier)
+- [Läden und Taler](#läden-und-taler)
+- [Das Muschelfon](#das-muschelfon)
+- [Tag und Nacht](#tag-und-nacht)
+- [Spielstand und Einstellungen](#spielstand-und-einstellungen)
+- [Technik](#technik)
+
+## Loslegen
+1. Öffne [das Spiel](https://nicoxlp.github.io/Mobile-Crossing/) in Safari.
+2. Tippe auf **Teilen → Zum Home-Bildschirm**.
+3. Starte es über das App-Symbol und dreh dein Gerät ins **Querformat**.
+4. Tippe auf **Neues Spiel**, gestalte deine Figur und sprich auf dem Platz mit Holm.
+
+Gespielt wird nur im Querformat. Im Hochformat siehst du einen Hinweis, und das Spiel macht so lange Pause. Dreht sich nichts, schalte im Kontrollzentrum die Ausrichtungssperre aus.
+
+## Steuerung
+
+| Aktion | Touch | Tastatur |
+|---|---|---|
+| Laufen | Joystick unten links | WASD oder Pfeiltasten |
+| Rennen | Joystick ganz nach außen ziehen | linke Umschalttaste halten |
+| Aktion (sprechen, sammeln, angeln …) | A-Knopf | Leertaste, E oder Enter |
+| Umsehen | über den Bildschirm wischen | Q und R |
+| Zoomen | mit zwei Fingern | Mausrad |
+| Kamera zurücksetzen | doppelt tippen | – |
+| Muschelfon öffnen | Knopf oben rechts | Tab |
+| Fenster schließen | X oder daneben tippen | Esc |
+
+Über dem A-Knopf steht immer, was er gerade tut.
+
+## Was du auf der Insel machen kannst
+
+### Erkunden
+Lumina hat einen Fluss mit zwei Brücken, Felsklippen, Sandbuchten, ein erhöhtes Plateau, einen Steg mit Boot und Lichterkette und einen alten Leuchtturm. Die Welt wölbt sich beim Laufen sanft nach hinten weg.
+
+### Sammeln
+Axt, Angel und Kescher bekommst du gleich zu Beginn von Holm.
+
+| Rohstoff | So bekommst du ihn | Kommt wieder nach | Wert |
+|---|---|---|---|
+| Äpfel, Birnen | Obstbäume schütteln und das Obst aufheben | 4 Minuten | 60 Taler |
+| Holz | Bäume ohne Früchte mit der Axt hacken, bis zu 3 Stück | 3 Minuten | 30 Taler |
+| Stein | Felsen mit der Axt beklopfen, bis zu 3 Stück | 3 Minuten | 40 Taler |
+| Blumen | pflücken | 3 Minuten | 40 Taler |
+| Muscheln | in den beiden Sandbuchten aufheben | 2 Minuten | 80 Taler |
+| Unkraut | ausreißen | wächst nicht nach | 10 Taler |
+
+### Angeln
+Stell dich ans Ufer, auf eine Brücke oder auf den Steg, schau aufs Wasser und drück A. Erscheint das **„!“**, drück schnell noch einmal A. Ziehst du zu früh oder zu spät, ist der Fisch weg.
+
+| Fisch | Häufigkeit | Wert |
+|---|---|---|
+| Sardine | sehr häufig | 90 Taler |
+| Makrele | häufig | 160 Taler |
+| Barsch | häufig | 240 Taler |
+| Kugelfisch | selten | 380 Taler |
+| Lachs | selten | 520 Taler |
+| Thunfisch | sehr selten | 1.200 Taler |
+
+### Schmetterlinge fangen
+Tagsüber flattern Schmetterlinge um die Blumen. Geh nah heran und drück A, um den Kescher zu schwingen. Manchmal entwischen sie.
+
+| Schmetterling | Häufigkeit | Wert |
+|---|---|---|
+| Kohlweißling | häufig | 120 Taler |
+| Zitronenfalter | häufig | 180 Taler |
+| Tagpfauenauge | seltener | 320 Taler |
+| Morphofalter | sehr selten | 900 Taler |
+
+Alles, was du schon einmal gefangen hast, steht in deiner **Sammlung**.
+
+### Wünsche erfüllen
+- **Schwarzes Brett:** Auf dem Platz hängen immer drei Wünsche. Für jeden gibt es Taler und manchmal ein Überraschungsgeschenk. Danach kommt sofort ein neuer.
+- **Nachbarn:** Auch Mira, Bruno und Pip bitten dich im Gespräch ab und zu um etwas.
+
+## Die Geschichte
+Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles heran. Dein aktueller Auftrag steht immer auf dem Bildschirm.
+
+<details>
+<summary><b>Alle Kapitel anzeigen (verrät die Handlung)</b></summary>
+
+| Kapitel | Aufgabe | Dafür bekommst du |
+|---|---|---|
+| 1. Willkommen auf Lumina | Mit Holm sprechen | Axt, Angel, Kescher, 500 Taler |
+| 2. Erste Schritte | 5 Holz und 3 Früchte sammeln | 300 Taler, Lagerfeuer |
+| 3. Frühjahrsputz | 8 Unkraut ausreißen | 2 Blumenbeete, 200 Taler |
+| 4. Ein echtes Zuhause | 15 Holz und 8 Stein bringen | dein Haus, Bett, Stehlampe |
+| 5. Ein Laden für Lumina | 3 Fische angeln, 10 Holz und 5 Stein bringen | Kikis Laden und Almas Salon |
+| 6. Insel verschönern | 3 Möbel oder Deko draußen aufstellen | Mira zieht ein |
+| 7. Ein Willkommensgruß | Mira 5 Blumen bringen | Strohhut, Bruno zieht ein |
+| 8. Das alte Leuchtfeuer | 20 Stein, 10 Holz und 5 Muscheln bringen | der Leuchtturm leuchtet wieder |
+| 9. Das Lichterfest | Mit Holm das Fest starten | Feuerwerk, Festkrone, Festgewand, Sternlaterne, Flechtzopf, 3.000 Taler, Pip zieht ein |
+| 10. Freies Inselleben | Spiel weiter, so lange du magst | – |
+
+</details>
+
+## Die Bewohner
+
+| Name | Wer ist das? | Tier |
+|---|---|---|
+| **Holm** | kümmert sich um die Insel und gibt dir die Hauptaufträge | Eule Kauz |
+| **Kiki** | führt den Laden | Katze Mango |
+| **Alma** | führt den Friseursalon | Hund Locke |
+| **Mira** | Malerin, liebt Blumen | Hase Wolke |
+| **Bruno** | wirkt grummelig, ist aber ein Schatz | Hund Brummel |
+| **Pip** | fröhlich und verliebt ins Meer | Katze Kiesel |
+
+Nicht alle sind von Anfang an da. Sie ziehen im Lauf der Geschichte ein.
+
+## Haus und Deko
+Sobald dein Haus steht, kannst du es betreten und einrichten. Auch die Insel selbst darfst du schmücken.
+
+- **21 Möbel und Deko-Objekte**, zum Beispiel Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
+- **Deko-Modus:** Objekt auswählen, drehen und vor dir abstellen. Die Vorschau zeigt, ob der Platz frei ist. Mit A hebst du Dinge wieder auf.
+- **6 Tapeten und 5 Böden**, kostenlos und jederzeit wechselbar
+- **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, am Radio die Musik an- und ausschalten, sich an der Kommode umziehen
+
+## Deine Figur
+Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ändern:
+
+- männlich, weiblich oder divers
+- Hautton, Augenform, Augenfarbe, Bart und Brille
+- **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
+- **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
+- Hüte, Oberteile, Unterteile und Schuhe, frei kombinierbar
+
+Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen.
+
+## Dein Haustier
+Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fellfarbe und eigenem Namen. Dein Tier folgt dir überallhin und lässt sich gern streicheln. Du kannst es jederzeit wechseln oder ohne Haustier spielen.
+
+## Läden und Taler
+Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
+
+- **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Schmetterlinge und Früchte auf einmal.
+- **Salon Alma:** Frisuren und Trendfarben. An deinen ersten Spieltagen kommen neue Frisuren dazu, die letzte am 7. Tag. Es zählt jeder Tag, an dem du das Spiel öffnest.
+
+## Das Muschelfon
+Dein Handy auf der Insel:
+
+| App | Funktion |
+|---|---|
+| Rucksack | Werkzeuge, Rohstoffe, Fänge und Möbel ansehen |
+| Aufträge | Hauptauftrag, Schwarzes Brett, Wünsche der Nachbarn, erledigte Kapitel |
+| Garderobe | Aussehen und Kleidung ändern |
+| Haustier | Tier, Fellfarbe und Name wählen |
+| Deko | Möbel aufstellen und wieder aufheben |
+| Sammlung | alle entdeckten Fische und Schmetterlinge |
+| Karte | Inselkarte mit allen Orten und deiner Position |
+| Optionen | Grafik, Ton und Spielstand |
+| Hilfe | Steuerung und Tipps |
+
+## Tag und Nacht
+Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends ändern sich Himmel und Licht. Nachts funkeln Sterne und Glühwürmchen, Laternen und Fenster leuchten, und der reparierte Leuchtturm scheint über das Meer.
+
+## Spielstand und Einstellungen
+- **Automatisch gespeichert:** Dein Fortschritt liegt nur auf deinem Gerät. Es gibt kein Konto und keine Anmeldung.
+- **Übertragen:** Muschelfon → Optionen → **Spielstand kopieren**. Auf dem anderen Gerät **Spielstand einfügen** wählen. Der Code ersetzt den Spielstand, der dort liegt.
+- **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
+- **Grafik:** Ultra, Hoch oder Akku sparen. Ruckelt es, wähle eine niedrigere Stufe.
+- **Ton:** Musik und Geräusche einzeln an- und ausschalten.
+- **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
 ## Technik
-- Reines HTML/JavaScript, keine Build-Schritte
+- Reines HTML und JavaScript, keine Build-Schritte
 - 3D mit three.js r128 (MIT-Lizenz, siehe `LICENSE-three.txt`)
-- Offline-Speicher über `sw.js`, App-Daten in `manifest.webmanifest`
+- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso Musik und Geräusche
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Aufbau, Gestaltung, Startseite und Dreh-Hinweis |
+| `game.js` | das ganze Spiel |
+| `three.min.js` | 3D-Bibliothek |
+| `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
+| `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
+| `icons/` | Logo und App-Symbole |
+
+Zum Ausprobieren am Computer im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen. Das Fenster muss breiter als hoch sein.
