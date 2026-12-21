@@ -655,7 +655,7 @@ function itemName(k){return FURN[k]?FURN[k].n:ITEMS[k]?ITEMS[k].n:k}
 const KEY='mobileCrossing.v1';let S=null;
 function defState(){return{v:1,created:0,name:'',look:{g:'d',skin:SKINS[0],hair:'kurz',hairC:HAIRC[1],eyes:'rund',eyeC:EYEC[0],beard:'none',acc:'none'},pet:{type:'dog',c:'#c98a4a',n:'Bello'},outfit:{hat:'none',top:'tee',bot:'shorts',shoe:'sneaker'},
  clothes:['hat:none','hat:capb','top:tee','top:teem','bot:shorts','shoe:sneaker'],money:0,inv:{},tools:{},story:0,stats:{weeds:0,fish:0,bugs:0},res:{},weedsGone:[],
- outdoor:[],room:{items:[],wall:0,floor:0},board:[],vreq:{},built:{house:0,shop:0,lh:0},villagers:[],pos:[0,4],q:'ultra',music:1,sfx:1,seen:{},hairs:HAIR_FREE.slice(),hcols:[],days:0,lastDay:''}}
+ outdoor:[],room:{items:[],wall:0,floor:0},board:[],vreq:{},built:{house:0,shop:0,lh:0},villagers:[],pos:[0,4],q:'hoch',music:1,sfx:1,gfx:0,seen:{},hairs:HAIR_FREE.slice(),hcols:[],days:0,lastDay:''}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1)return d}catch(e){}return null}
 let saveT=0;function save(){saveT=1}
 function flushSave(){if(!saveT||!S)return;saveT=0;try{S.pos=[P.x,P.z];localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1194,7 +1194,7 @@ function openSettings(){const render=()=>{$('#shB').innerHTML=`<div class="lbl">
  <div class="lbl">Klang</div><div class="row"><button class="chip ${S.music?'on':''}" id="mu">Musik ${S.music?'an':'aus'}</button><button class="chip ${S.sfx?'on':''}" id="sx">Geräusche ${S.sfx?'an':'aus'}</button></div>
  <div class="lbl">Spielstand übertragen</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Kopiere deinen Spielstand als Code und füge ihn in der Web-App oder auf einem anderen Gerät wieder ein.</p><div class="row"><button class="btn alt" id="exS">Spielstand kopieren</button><button class="btn alt" id="imS">Spielstand einfügen</button></div><div id="xfer"></div>
  <div class="lbl">Spielstand</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><div class="row"><button class="btn warn" id="rs">Neu beginnen</button></div><div id="rsc"></div>`;
- const b=$('#shB');b.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{S.q=el.dataset.q;applyQ();save();render()});if($('#fsB'))$('#fsB').onclick=goFull;bindXfer();$('#mu').onclick=()=>{S.music=S.music?0:1;save();render()};$('#sx').onclick=()=>{S.sfx=S.sfx?0:1;save();render()};
+ const b=$('#shB');b.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{S.q=el.dataset.q;SAFE.n=0;applyQ();save();render()});if($('#fsB'))$('#fsB').onclick=goFull;bindXfer();$('#mu').onclick=()=>{S.music=S.music?0:1;save();render()};$('#sx').onclick=()=>{S.sfx=S.sfx?0:1;save();render()};
  $('#rs').onclick=()=>{$('#rsc').innerHTML='<div class="card" style="margin-top:10px"><h3>Wirklich alles löschen?</h3><p>Deine Insel, dein Haus und alle Gegenstände gehen verloren.</p><div class="row" style="margin-top:10px"><button class="btn warn" id="rsy">Ja, neu beginnen</button><button class="btn alt" id="rsn">Abbrechen</button></div></div>';$('#rsy').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;location.reload()};$('#rsn').onclick=()=>{$('#rsc').innerHTML=''}}};openSheet('Optionen','');render()}
 function saveCode(){try{S.pos=[P.x,P.z]}catch(e){}return 'MC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function bindXfer(){const box=$('#xfer');
@@ -1320,7 +1320,12 @@ function sfx(k){const c=AU.ctx;if(!c||!S||!S.sfx)return;const t=c.currentTime;
 function voice(p){if(!AU.ctx||!S||!S.sfx)return;tone(p*(.85+rnd()*.35),.07,'triangle',.07)}
 
 // ================= Qualität & Größe =================
-function applyQ(){const dpr=window.devicePixelRatio||1;const q=S?S.q:'ultra';R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
+// Startschutz: Ist das Spiel beim letzten Mal abgestürzt (iPhone ohne freien Grafikspeicher), startet es mit sparsamerer Grafik
+const SAFE={k:'mobileCrossing.start',n:0};try{SAFE.n=Math.min(3,+localStorage.getItem(SAFE.k)||0)}catch(e){}
+function safeMark(n){try{n?localStorage.setItem(SAFE.k,n):localStorage.removeItem(SAFE.k)}catch(e){}}
+function safeOk(){if(GM.lost)return;safeMark(0);if(SAFE.n&&S){S.q=qNow();SAFE.n=0;save()}}
+function qNow(){const L=['ultra','hoch','akku'];return L[Math.min(2,Math.max(L.indexOf(S?S.q:'ultra'),0)+SAFE.n)]}
+function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
 let lastW=0,lastH=0,lvhP=null;
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
@@ -1368,7 +1373,11 @@ function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button 
  const c=$('#tCont');if(c)c.onclick=()=>{auInit();sfx('open');enterGame()};const n=$('#tNew');if(n)n.onclick=()=>{auInit();sfx('open');$('#title').classList.add('hide');GM.mode='create';openWardrobe(true)}}
 let started=false;
 let INSTALL_EV=window.__mcInstall||null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EV=e;try{if(S&&$('#tBtns button')&&!$('#title').classList.contains('hide'))titleButtons()}catch(_){}});addEventListener('appinstalled',()=>{INSTALL_EV=null});
-async function boot(data){if(started)return;started=true;orientCheck();
+// Verliert das iPhone die 3D-Grafik, bliebe das Bild schwarz: Spielstand sichern und sparsamer neu starten
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.hidden){GM.lost=1;return}glLost()});
+function glLost(){GM.lost=1;if(S){if(P.ch&&S.created)S.q=qNow()==='ultra'?'hoch':'akku';saveT=1;flushSave()}if(SAFE.n>=3){oops('Die 3D-Grafik wurde vom Gerät beendet. Schließe andere Apps und lade neu. Dein Spielstand ist sicher.');return}safeMark(SAFE.n+1);location.reload()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!R.getContext().isContextLost())safeOk()}else if(GM.lost)glLost()});addEventListener('pagehide',()=>{if(!R.getContext().isContextLost())safeOk()});
+async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orientCheck();
  S=(data&&data.v===1)?Object.assign(defState(),data):(loadSave()?Object.assign(defState(),loadSave()):defState());
  if(!Array.isArray(S.hairs))S.hairs=HAIR_FREE.slice();HAIR_FREE.forEach(k=>S.hairs.includes(k)||S.hairs.push(k));S.look=Object.assign({g:'d',eyeC:EYEC[0],beard:'none',acc:'none'},S.look);if(S.pet===undefined)S.pet={type:'dog',c:'#c98a4a',n:'Bello'};if(!HAIR[S.look.hair])S.look.hair='kurz';if(!S.hairs.includes(S.look.hair))S.hairs.push(S.look.hair);if(!Array.isArray(S.hcols))S.hcols=[];if(S.story>=9&&!S.hairs.includes('flecht'))S.hairs.push('flecht');if(!EYES[S.look.eyes])S.look.eyes='rund';
  {const d=new Date(),dk=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(S.lastDay!==dk){const first=!S.days;S.days=(S.days|0)+1;S.lastDay=dk;if(!first&&S.built.shop){const nw=Object.keys(HAIR).filter(k=>HAIR[k].day===S.days);if(nw.length)GM.newHair=nw.map(k=>HAIR[k].n).join(' & ')}}}
@@ -1376,12 +1385,14 @@ async function boot(data){if(started)return;started=true;orientCheck();
  try{await Promise.race([document.fonts.load('800 40px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
  // Ältere Spielstände: früher dauerhaft entferntes Unkraut wächst ab jetzt nach
  if(S.weedsGone&&S.weedsGone.length){for(const id of S.weedsGone)if(!S.res[id])S.res[id]={p:now()};S.weedsGone=[];save()}
+ // Einmalig: Ultra auf Hoch stellen, weil volle Auflösung und feine Schatten manche iPhones überfordern (in den Optionen wieder wählbar)
+ if(!S.gfx){if(S.created&&S.q==='ultra')S.q='hoch';S.gfx=1;save()}
  applyQ();spawnNature();refreshBuildings();refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
  P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
  if(PAUSED){update(.016);R.render(scene,cam)}
  let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
- titleButtons();
+ titleButtons();BOOT.ok=true;setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
  window.__mc={R,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
