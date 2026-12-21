@@ -1203,13 +1203,19 @@ function voice(p){if(!AU.ctx||!S||!S.sfx)return;tone(p*(.85+rnd()*.35),.07,'tria
 function applyQ(){const dpr=window.devicePixelRatio||1;const q=S?S.q:'ultra';R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
 let lastW=0,lastH=0,lvhP=null;
+// iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des unteren Bildrands gefüllt
+const SF={t:0,px:new Uint8Array(4),on:false};
+function stripFill(now){if(now-SF.t<300)return;SF.t=now;
+ const land=innerWidth>innerHeight,L=Math.max(screen.width,screen.height),Sx=Math.min(screen.width,screen.height),gap=(land?Sx:L)-innerHeight;
+ if(!(isApp()&&gap>12)){if(SF.on){document.documentElement.style.background='';SF.on=false}return}
+ const gl=R.getContext(),W=gl.drawingBufferWidth,ttl=!$('#title').classList.contains('hide'),cols=[];
+ for(let i=0;i<9;i++){const x=Math.min(W-1,Math.round((i+.5)/9*W));let r=0,g=0,b=0;for(const y of[1,4]){gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,SF.px);r+=SF.px[0];g+=SF.px[1];b+=SF.px[2]}r/=2;g/=2;b/=2;
+  if(ttl){r=r*.65+255*.35;g=g*.65+250*.35;b=b*.65+240*.35}cols.push(`rgb(${r|0},${g|0},${b|0})`)}
+ const de=document.documentElement;de.style.backgroundColor=cols[4];de.style.backgroundImage=`linear-gradient(to right,${cols.join(',')})`;SF.on=true}
+
 function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
-function viewSize(){let w=innerWidth,h=innerHeight;const de=document.documentElement;w=Math.max(w,de.clientWidth||0);h=Math.max(h,de.clientHeight||0);
- if(!lvhP){lvhP=document.createElement('div');lvhP.style.cssText='position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvhP)}
- h=Math.max(h,lvhP.offsetHeight||0);
- if(isApp()&&screen.width&&screen.height){const land=w>h,L=Math.max(screen.width,screen.height),S=Math.min(screen.width,screen.height);if(land){if(Math.abs(w-L)<200)w=Math.max(w,L);h=Math.max(h,S)}else{w=Math.max(w,S);if(Math.abs(h-L)<260)h=Math.max(h,L)}}
- return [w,h]}
-function onResize(){const [w,h]=viewSize();lastW=w;lastH=h;cv.style.width=w+'px';cv.style.height=h+'px';R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
+function viewSize(){const vv=window.visualViewport;return [Math.round(innerWidth),Math.round(Math.max(innerHeight,vv?vv.height:0))]}
+function onResize(){const [w,h]=viewSize();lastW=w;lastH=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<.75?1.42:a<1.1?1.15:a>1.7?1.22:1.08}
 addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
 function orientAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}if(typeof window.orientation==='number')return(window.orientation+360)%360;return null}
@@ -1244,7 +1250,7 @@ async function boot(data){if(started)return;started=true;
  try{await Promise.race([document.fonts.load('800 40px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
  applyQ();orientCheck();spawnNature();refreshBuildings();refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
  P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);
- let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);R.render(scene,cam)};requestAnimationFrame(loop);
+ let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();
  // Debug-Zugriff für Tests
  window.__mc={CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
