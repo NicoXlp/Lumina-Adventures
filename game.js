@@ -1202,9 +1202,9 @@ function voice(p){if(!AU.ctx||!S||!S.sfx)return;tone(p*(.85+rnd()*.35),.07,'tria
 // ================= Qualität & Größe =================
 function applyQ(){const dpr=window.devicePixelRatio||1;const q=S?S.q:'ultra';R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
-function onResize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
+let lastW=0,lastH=0;function onResize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;lastW=w;lastH=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<.75?1.42:a<1.1?1.15:a>1.7?1.22:1.08}
-addEventListener('resize',onResize);
+addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{if(cv.clientWidth!==lastW||cv.clientHeight!==lastH)onResize()},400);
 function orientAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}if(typeof window.orientation==='number')return(window.orientation+360)%360;return null}
 function orientCheck(){const a=orientAngle(),land=innerWidth>innerHeight;const bad=land&&a===270;$('#rot').classList.toggle('hide',!bad);if(bad){IN.m=0;IN.x=IN.y=0}}
 addEventListener('resize',orientCheck);addEventListener('orientationchange',()=>setTimeout(orientCheck,250));try{screen.orientation.addEventListener('change',orientCheck)}catch(e){}
