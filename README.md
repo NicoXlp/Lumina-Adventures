@@ -61,7 +61,7 @@ Axt, Angel und Kescher bekommst du gleich zu Beginn von Holm.
 | Stein | Felsen mit der Axt beklopfen, bis zu 3 Stück | 3 Minuten | 40 Taler |
 | Blumen | pflücken | 3 Minuten | 40 Taler |
 | Muscheln | in den beiden Sandbuchten aufheben | 2 Minuten | 80 Taler |
-| Unkraut | ausreißen | wächst nicht nach | 10 Taler |
+| Unkraut | ausreißen | 10 Minuten | 10 Taler |
 
 ### Angeln
 Stell dich ans Ufer, auf eine Brücke oder auf den Steg, schau aufs Wasser und drück A. Erscheint das **„!“**, drück schnell noch einmal A. Ziehst du zu früh oder zu spät, ist der Fisch weg.
