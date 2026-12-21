@@ -1335,12 +1335,15 @@ function viewSize(){const m=measureStage();return [m.w,m.h]}
 function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<1.1?1.15:a>1.7?1.22:1.08}
 addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
-function orientAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}if(typeof window.orientation==='number')return(window.orientation+360)%360;return null}
-// Hochkant (oder nach rechts gedreht) pausiert das Spiel, der Dreh-Hinweis (#turn) liegt darüber
-let PAUSED=false,onLand=null;
-function orientCheck(){const tall=matchMedia('(orientation:portrait)').matches,right=!tall&&matchMedia('(pointer:coarse)').matches&&orientAngle()===270;$('#turn').classList.toggle('right',right);const was=PAUSED;PAUSED=tall||right;
- if(PAUSED){IN.m=0;IN.x=IN.y=0;saveT=S?1:0;if(!was)flushSave();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend()}else{if(was&&AU.ctx)AU.ctx.resume();if(onLand){const f=onLand;onLand=null;f()}else if(was)onResize()}}
-addEventListener('resize',orientCheck);addEventListener('orientationchange',()=>{setTimeout(orientCheck,120);setTimeout(orientCheck,500)});try{screen.orientation.addEventListener('change',orientCheck)}catch(e){}
+// Hochkant pausiert das Spiel, der Dreh-Hinweis (#turn) liegt darüber. Die Erkennung (orientFix) steht in index.html
+let PAUSED=false;
+function orientCheck(){const was=PAUSED;PAUSED=!orientFix();if(PAUSED===was)return;
+ if(PAUSED){IN.m=0;IN.x=IN.y=0;saveT=S?1:0;flushSave();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend()}else{if(AU.ctx)AU.ctx.resume();onResize()}}
+function orientTurn(){orientReset();orientCheck();for(const t of[120,500,1100])setTimeout(()=>{orientCheck();onResize()},t)}
+addEventListener('resize',orientCheck);addEventListener('orientationchange',orientTurn);addEventListener('pageshow',orientCheck);document.addEventListener('visibilitychange',orientCheck);
+try{screen.orientation.addEventListener('change',orientTurn)}catch(e){}setInterval(orientCheck,250);
+// Letzte Sicherheit: Eine Berührung rechts außerhalb der Hochkant-Breite beweist, dass das Gerät quer liegt
+addEventListener('touchstart',e=>{const q=e.touches[0];if(PAUSED&&q&&fullTall()&&q.clientX>document.documentElement.clientWidth+8){ORI.force=true;orientCheck()}},{passive:true,capture:true});
 function fsOK(){const d=document,el=d.documentElement;return !!((d.fullscreenEnabled||d.webkitFullscreenEnabled)&&(el.requestFullscreen||el.webkitRequestFullscreen))}
 async function goFull(){const el=document.documentElement,d=document;const isFs=d.fullscreenElement||d.webkitFullscreenElement;
  try{if(isFs){await(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)throw 0;await rq.call(el);try{await screen.orientation.lock('landscape-primary')}catch(e){}}
@@ -1362,7 +1365,7 @@ function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button 
  const c=$('#tCont');if(c)c.onclick=()=>{auInit();sfx('open');enterGame()};const n=$('#tNew');if(n)n.onclick=()=>{auInit();sfx('open');$('#title').classList.add('hide');GM.mode='create';openWardrobe(true)}}
 let started=false;
 let INSTALL_EV=window.__mcInstall||null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EV=e;try{if(S&&$('#tBtns button')&&!$('#title').classList.contains('hide'))titleButtons()}catch(_){}});addEventListener('appinstalled',()=>{INSTALL_EV=null});
-async function boot(data){if(started)return;started=true;orientCheck();if(PAUSED)await new Promise(r=>onLand=r);
+async function boot(data){if(started)return;started=true;orientCheck();
  S=(data&&data.v===1)?Object.assign(defState(),data):(loadSave()?Object.assign(defState(),loadSave()):defState());
  if(!Array.isArray(S.hairs))S.hairs=HAIR_FREE.slice();HAIR_FREE.forEach(k=>S.hairs.includes(k)||S.hairs.push(k));S.look=Object.assign({g:'d',eyeC:EYEC[0],beard:'none',acc:'none'},S.look);if(S.pet===undefined)S.pet={type:'dog',c:'#c98a4a',n:'Bello'};if(!HAIR[S.look.hair])S.look.hair='kurz';if(!S.hairs.includes(S.look.hair))S.hairs.push(S.look.hair);if(!Array.isArray(S.hcols))S.hcols=[];if(S.story>=9&&!S.hairs.includes('flecht'))S.hairs.push('flecht');if(!EYES[S.look.eyes])S.look.eyes='rund';
  {const d=new Date(),dk=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(S.lastDay!==dk){const first=!S.days;S.days=(S.days|0)+1;S.lastDay=dk;if(!first&&S.built.shop){const nw=Object.keys(HAIR).filter(k=>HAIR[k].day===S.days);if(nw.length)GM.newHair=nw.map(k=>HAIR[k].n).join(' & ')}}}
@@ -1370,6 +1373,8 @@ async function boot(data){if(started)return;started=true;orientCheck();if(PAUSED
  try{await Promise.race([document.fonts.load('800 40px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
  applyQ();spawnNature();refreshBuildings();refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
  P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);
+ // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
+ if(PAUSED){update(.016);R.render(scene,cam)}
  let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();
  // Debug-Zugriff für Tests
