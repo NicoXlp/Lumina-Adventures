@@ -681,7 +681,7 @@ function spawnNature(){
   const g=mkRock(r());g.position.set(x,hAt(x,z),z);world.add(g);W.rocks.push({id:'r'+n,x,z,g});col.push({x,z,r:.75});n++}
  n=0;tries=0;while(n<16&&tries<2000){tries++;const a=r()*TAU,d=Math.sqrt(r())*23,cx=Math.cos(a)*d,cz=Math.sin(a)*d;if(edge(cx,cz)<4||reserved(cx,cz,-1))continue;const c=pick(FLC,r),tul=r()<.45;
   for(let j=0;j<3;j++){const x=cx+(r()-.5)*1.6,z=cz+(r()-.5)*1.6;if(edge(x,z)<3.5||pathD(x,z)<1.15||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<.9)||W.rocks.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;const g=tul?mkTulip(c):mkFlower(c);g.position.set(x,hAt(x,z),z);g.rotation.y=r()*TAU;world.add(g);W.flowers.push({id:`f${n}_${j}`,x,z,g})}n++}
- n=0;tries=0;while(n<16&&tries<2000){tries++;const a=r()*TAU,d=4+Math.sqrt(r())*19,x=Math.cos(a)*d,z=Math.sin(a)*d;if(edge(x,z)<3.8||reserved(x,z,-1.5)||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;const id='w'+n;if(pathD(x,z)<1.1){n++;continue}n++;if(S.weedsGone.includes(id))continue;
+ n=0;tries=0;while(n<16&&tries<2000){tries++;const a=r()*TAU,d=4+Math.sqrt(r())*19,x=Math.cos(a)*d,z=Math.sin(a)*d;if(edge(x,z)<3.8||reserved(x,z,-1.5)||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;const id='w'+n;if(pathD(x,z)<1.1){n++;continue}n++;
   const g=mkWeed();g.position.set(x,hAt(x,z),z);world.add(g);W.weeds.push({id,x,z,g})}
  BRIDGES.forEach(b=>{const m=mkBridge();m.position.set(b.x,0,b.z);world.add(m)});
  for(let i=0;i<10;i++){const a=COVES[i%2][0]+((i>>1)-2)*.13,R=islandR(a)-1-(i%3)*.5;const x=Math.cos(a)*R,z=Math.sin(a)*R;const g=mkShell();g.position.set(x,hAt(x,z)+.02,z);g.rotation.y=r()*TAU;world.add(g);W.shells.push({id:'s'+i,x,z,g})}
@@ -886,7 +886,7 @@ function findTarget(){
  for(const t of W.trees){const fr=fruitReady(t);if(fr)con(t,t.x,t.z,2.0,'tree','Schütteln');else if(S.tools.axe)con(t,t.x,t.z,2.0,'chop','Holz hacken')}
  if(S.tools.axe)for(const r of W.rocks)con(r,r.x,r.z,1.9,'rock','Stein klopfen');
  for(const f of W.flowers)if(f.g.visible)con(f,f.x,f.z,1,'flower','Pflücken');
- for(const w of W.weeds)con(w,w.x,w.z,1,'weed','Ausreißen');
+ for(const w of W.weeds)if(w.g.visible)con(w,w.x,w.z,1,'weed','Ausreißen');
  for(const s of W.shells)if(s.g.visible)con(s,s.x,s.z,1,'shell','Aufheben');
  if(S.tools.net)for(const b of W.bflies)con(b,b.x,b.z,1.7,'bfly','Fangen');
  const hd=[POS.house[0],POS.house[1]+2];con(null,hd[0],hd[1],1.4,'door',S.built.house?'Eintreten':'Ins Zelt schauen');
@@ -919,7 +919,7 @@ function pressA(){
   const r=S.res[o.id]||{};if(now()-(r.t||0)>3*60e3){r.n=0;r.t=now()}r.n=(r.n||0)+1;S.res[o.id]=r;const a=rnd()*TAU;dropItem('stone',o.x+Math.cos(a)*1.2,o.z+Math.sin(a)*1.2,.1);save()}
  else if(K==='flower'){o.g.visible=false;S.res[o.id]={p:now()};give('flower');swing('pick',.3);sfx('pick');sparkle(o.x,.4,o.z,'#ffd6f0',6)}
  else if(K==='shell'){o.g.visible=false;S.res[o.id]={p:now()};give('shell');swing('pick',.3);sfx('pick');sparkle(o.x,.2,o.z)}
- else if(K==='weed'){world.remove(o.g);W.weeds=W.weeds.filter(w=>w!==o);S.weedsGone.push(o.id);S.stats.weeds++;give('weed');swing('pick',.35);sfx('pop');bits(o.x,.3,o.z,'#4f8a34',6,{sp:.4,up:1,g:-5,life:.7});updQuest()}
+ else if(K==='weed'){o.g.visible=false;S.res[o.id]={p:now()};S.stats.weeds++;give('weed');swing('pick',.35);sfx('pop');bits(o.x,.3,o.z,'#4f8a34',6,{sp:.4,up:1,g:-5,life:.7});updQuest()}
  else if(K==='bfly'){swing('net',.5,'net');sfx('whoosh');if(rnd()<.82){const it=ITEMS[o.sp];dyn.remove(o.m);W.bflies=W.bflies.filter(b=>b!==o);setTimeout(spawnBfly,25000);give(o.sp,1,true);S.stats.bugs++;sparkle(o.x,o.y,o.z,'#fff6b0',12);setTimeout(()=>{sfx('fanfare');toast(o.sp,`Du hast ${it.a} ${it.n} gefangen!`,1)},350)}else{o.flee=2;toastText('Oh, entwischt!')}}
  else if(K==='door'){if(S.built.house)enterHouse();else dialog([L0('Dein Zelt. Gemütlich, aber ein bisschen eng. Bald wird hier ein richtiges Haus stehen!')])}
  else if(K==='exit')exitHouse();
@@ -1190,7 +1190,7 @@ function openMap(){openSheet('Inselkarte','<canvas id="mapc" width="900" height=
  const [px,py]=P.in?tp(POS.house[0],POS.house[1]):tp(P.x,P.z);x.fillStyle='#ffd24a';x.beginPath();x.arc(px,py,20,0,TAU);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=5;x.stroke();x.fillStyle='#4a3a28';x.font='800 30px "Baloo 2",sans-serif';x.fillText('Du',px,py+52)})}
 function openSettings(){const render=()=>{$('#shB').innerHTML=`<div class="lbl">Grafikqualität</div><div class="row">${[['ultra','Ultra'],['hoch','Hoch'],['akku','Akku sparen']].map(([k,n])=>`<button class="chip ${S.q===k?'on':''}" data-q="${k}">${n}</button>`).join('')}</div>
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Ultra nutzt die volle Auflösung und feine Schatten des iPhone 17 Pro Max und iPad.</p>
- <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Mobile Crossing läuft immer im Querformat: Gerät nach links drehen.</p>
+ <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Mobile Crossing läuft immer im Querformat, egal in welche Richtung du dein Gerät drehst.</p>
  <div class="lbl">Klang</div><div class="row"><button class="chip ${S.music?'on':''}" id="mu">Musik ${S.music?'an':'aus'}</button><button class="chip ${S.sfx?'on':''}" id="sx">Geräusche ${S.sfx?'an':'aus'}</button></div>
  <div class="lbl">Spielstand übertragen</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Kopiere deinen Spielstand als Code und füge ihn in der Web-App oder auf einem anderen Gerät wieder ein.</p><div class="row"><button class="btn alt" id="exS">Spielstand kopieren</button><button class="btn alt" id="imS">Spielstand einfügen</button></div><div id="xfer"></div>
  <div class="lbl">Spielstand</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><div class="row"><button class="btn warn" id="rs">Neu beginnen</button></div><div id="rsc"></div>`;
@@ -1289,7 +1289,10 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
  updAmbient(dt,t);updParts(dt);updFest(dt);updDlg(dt);updCam(dt);
  accT+=dt;if(accT>1){accT=0;if(GM.mode==='play'){updHud();respawn()}}
 }
-function respawn(){for(const t of W.trees){const r=fruitReady(t);t.fr.forEach(f=>f.visible=r)}for(const f of W.flowers)f.g.visible=avail(f,3*60e3);for(const s of W.shells)s.g.visible=avail(s,2*60e3);if(W.bflies.length<6&&dayV>.3&&rnd()<.3)spawnBfly();
+function respawn(){for(const t of W.trees){const r=fruitReady(t);t.fr.forEach(f=>f.visible=r)}for(const f of W.flowers)f.g.visible=avail(f,3*60e3);for(const s of W.shells)s.g.visible=avail(s,2*60e3);
+ // Unkraut wächst nach 10 Minuten nach, aber nicht unter aufgestellter Deko
+ for(const w of W.weeds)w.g.visible=avail(w,10*60e3)&&!placedCol.some(c=>Math.hypot(c.x-w.x,c.z-w.z)<.8);
+if(W.bflies.length<6&&dayV>.3&&rnd()<.3)spawnBfly();
  for(const k of Object.keys(S.inv))if(ITEMS[k]&&ITEMS[k].cat!=='res'&&!S.seen[k]){S.seen[k]=1;save()}updQuest()}
 
 // ================= Audio =================
@@ -1371,6 +1374,8 @@ async function boot(data){if(started)return;started=true;orientCheck();
  {const d=new Date(),dk=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(S.lastDay!==dk){const first=!S.days;S.days=(S.days|0)+1;S.lastDay=dk;if(!first&&S.built.shop){const nw=Object.keys(HAIR).filter(k=>HAIR[k].day===S.days);if(nw.length)GM.newHair=nw.map(k=>HAIR[k].n).join(' & ')}}}
  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>{if(S&&P)S.pos=[P.in?POS.house[0]:P.x,P.in?POS.house[1]+2.4:P.z];return S})}catch(e){}
  try{await Promise.race([document.fonts.load('800 40px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ // Ältere Spielstände: früher dauerhaft entferntes Unkraut wächst ab jetzt nach
+ if(S.weedsGone&&S.weedsGone.length){for(const id of S.weedsGone)if(!S.res[id])S.res[id]={p:now()};S.weedsGone=[];save()}
  applyQ();spawnNature();refreshBuildings();refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
  P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
