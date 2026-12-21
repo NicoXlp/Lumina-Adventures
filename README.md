@@ -3,7 +3,7 @@
 Ein gemütliches 3D-Insel-Lebensspiel für iPhone und iPad, als installierbare Web-App.
 
 ## Spielen
-Öffne die GitHub-Pages-Adresse in Safari, tippe auf **Teilen → Zum Home-Bildschirm** und starte das Spiel über das App-Symbol – im Vollbild, im Querformat (Gerät nach links drehen) und offline. Hochkant erscheint ein Hinweis, das Spiel startet erst nach dem Drehen.
+Öffne die GitHub-Pages-Adresse in Safari, tippe auf **Teilen → Zum Home-Bildschirm** und starte das Spiel über das App-Symbol – im Vollbild, im Querformat und offline. Hochkant erscheint ein Hinweis, nach dem Drehen ist das Spiel sofort da.
 
 ## Spielstand übertragen
 Muschelfon → Optionen → **Spielstand kopieren** bzw. **Spielstand einfügen**.

@@ -34,8 +34,8 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 #stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform:translate(0,0);container:stage/size}
 /* Hochkant-Seite: das Spiel startet erst im Querformat */
 #turn{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.6vh,26px);text-align:center;padding:calc(20px + var(--sat)) 24px calc(20px + var(--sab));overflow:hidden;background:radial-gradient(circle at 50% 34%,#fff3dc 0,#ffdcb0 34%,#f9ae8c 72%,#f08f7c 100%);color:#5a3018}
-#turn.right{display:flex}
-@media (orientation:portrait){#turn{display:flex}html,body{background:#f08f7c}}
+html.tall #turn{display:flex}
+html.tall,html.tall body{background:#f08f7c}
 #turn .tl{width:min(78vw,46vh,440px);height:auto;filter:drop-shadow(0 16px 22px rgba(120,55,20,.28));animation:bobL 5s ease-in-out infinite}
 #turn .ph{width:min(27vw,15vh,130px);height:auto;overflow:visible}
 #turn .ph .dev{transform-box:fill-box;transform-origin:center;animation:turnL 3.2s cubic-bezier(.6,0,.3,1) infinite}
@@ -47,32 +47,46 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 #turn h2{font-size:clamp(23px,6.4vw,34px);text-shadow:0 2px 0 #7d4522,0 4px 6px rgba(70,30,8,.4)}
 #turn p{margin:8px 0 0;font-size:clamp(14.5px,3.9vw,18px);line-height:1.3}
 #turn small{max-width:340px;font-size:clamp(12.5px,3.3vw,15px);line-height:1.35;color:#7a3e22}
-#turn .r,#turn.right .t{display:none}#turn.right .r{display:block}
-#turn.right .ph .dev{animation-name:turnR}
-@keyframes turnR{0%,18%{transform:rotate(90deg)}52%,86%{transform:rotate(-90deg)}100%{transform:rotate(90deg)}}
-@media (orientation:landscape){#turn .tl{width:min(30vw,44vh)}#turn{gap:8px}#turn .ph{width:min(12vw,18vh)}#turn small{display:none}#turn .board{padding:12px 34px}}
 #turn i{position:absolute;width:15px;height:11px;border-radius:80% 10% 80% 20%;background:#f58fa8;opacity:.85;animation:petal 11s linear infinite}
 @keyframes petal{0%{transform:translate(0,-12vh) rotate(0)}100%{transform:translate(-26vw,112vh) rotate(620deg)}}
 </style>
 <div id="turn" role="alert"><i style="left:20%;top:0"></i><i style="left:48%;top:0;animation-delay:-4s;background:#fff3dc"></i><i style="left:74%;top:0;animation-delay:-7s;background:#f4705c"></i><i style="left:98%;top:0;animation-delay:-2s"></i><i style="left:112%;top:0;animation-delay:-9s;background:#ffc9c2"></i>
 <img class="tl" src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false">
 <svg class="ph" viewBox="0 0 120 120" aria-hidden="true"><path d="M20 38A46 46 0 0 1 60 14" fill="none" stroke="#fff3d8" stroke-width="7" stroke-linecap="round"/><path d="M9 28l9 14 14-8" fill="none" stroke="#fff3d8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g class="dev"><rect x="40" y="26" width="42" height="78" rx="10" fill="#8a4f29"/><rect x="40" y="24" width="42" height="78" rx="10" fill="#c27a42"/><rect x="45" y="31" width="32" height="64" rx="5" fill="#ffdcb0"/><circle cx="61" cy="58" r="12" fill="#f58a7c"/><path d="M45 72q8-7 16 0t16 0v18a5 5 0 0 1-5 5H50a5 5 0 0 1-5-5z" fill="#5fc2b4"/></g></svg>
-<div class="board"><div class="t"><h2>Dreh dein Handy!</h2><p>Mobile Crossing startet, sobald du dein Gerät nach links ins Querformat drehst.</p></div><div class="r"><h2>Andersherum, bitte!</h2><p>Dreh dein Gerät nach links, dann geht es sofort weiter.</p></div></div>
+<div class="board"><div class="t"><h2>Dreh dein Handy!</h2><p>Mobile Crossing startet, sobald du dein Gerät ins Querformat drehst.</p></div></div>
 <small>Es dreht sich nichts? Schalte im Kontrollzentrum die Ausrichtungssperre aus.</small></div>
 <div id="stage">
 <script>
 // VIEW: Größe der Spielfläche. iOS meldet innerWidth/innerHeight nach dem Drehen teils noch in Hochkant-Maßen,
 // deshalb zählt die echte CSS-Größe (#stage ist 100% × 100%); innerWidth wird nicht verwendet.
 const VIEW={w:0,h:0};
-function measureStage(){const st=document.getElementById('stage'),vv=window.visualViewport,wide=matchMedia('(orientation:landscape)').matches,ow=st.style.width,oh=st.style.height;
+// Querformat erkennen: iOS lässt das Layout (und damit die Media Query) nach dem Drehen manchmal hochkant stehen.
+// Deshalb genügt es, wenn eine der Quellen "quer" meldet – lieber das Spiel zeigen als den Hinweis stehen lassen.
+const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+const ORI={force:false,t:0,set:false};
+const VP=document.querySelector('meta[name=viewport]'),VP0=VP.content;
+function scrDim(){return [Math.max(screen.width,screen.height),Math.min(screen.width,screen.height)]}
+function mqWide(){return matchMedia('(orientation:landscape)').matches}
+// Fenster füllt die ganze Bildschirmbreite (nicht iPad-Split-View): nur dann dürfen Bildschirmmaße das Layout ersetzen
+function fullTall(){return TOUCH&&(ORI.set||Math.abs(document.documentElement.clientWidth-scrDim()[1])<3)}
+function isWide(){if(mqWide())return true;if(!fullTall())return false;if(ORI.force)return true;
+ const so=screen.orientation;if(so&&/^landscape/.test(so.type||''))return true;
+ if(typeof window.orientation==='number'&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&Math.abs(window.orientation)===90)return true;
+ return window.outerWidth>window.outerHeight&&window.outerHeight>0}
+// Bleibt das Layout hängen, bekommt Safari die Querformat-Breite ausdrücklich gesagt; beim nächsten Drehen wieder Standard
+function orientFix(){const wide=isWide();if(!wide&&ORI.set)orientReset();document.documentElement.classList.toggle('tall',!wide);
+ if(!wide||!fullTall())ORI.t=0;else if(!ORI.t)ORI.t=Date.now();else if(!ORI.set&&Date.now()-ORI.t>500){const [L,K]=scrDim();ORI.set=true;VP.content=VP0.replace('width=device-width','width='+L+',height='+K)}
+ return wide}
+function orientReset(){ORI.force=false;ORI.t=0;if(ORI.set){ORI.set=false;VP.content=VP0}}
+function measureStage(){const st=document.getElementById('stage'),vv=window.visualViewport,wide=isWide(),[L,K]=scrDim(),ow=st.style.width,oh=st.style.height;
  st.style.width=st.style.height='';let w=st.offsetWidth,h=st.offsetHeight,fix=false;st.style.width=ow;st.style.height=oh;
  // Layout widerspricht der Ausrichtung: Bildschirmmaße nehmen
- if(wide&&w<h){w=Math.max(screen.width,screen.height);h=Math.min(screen.width,screen.height);fix=true}
+ if(wide&&(w<h||(TOUCH&&(Math.abs(w-K)<3||(Math.abs(w-L)<3&&h>K+2))))){w=L;h=K;fix=true}
  // iOS-Web-App mit zu kurzem Fenster: etwas größere sichtbare Höhe übernehmen, aber nie veraltete Maße
  else if(vv&&Math.abs(vv.width-w)<2&&vv.height>h&&vv.height-h<120){h=Math.round(vv.height);fix=true}
  return {w,h,fix}}
 function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':''}
-layoutStage();
+orientFix();layoutStage();
 </script>
 <style>
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
