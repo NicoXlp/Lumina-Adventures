@@ -35,32 +35,39 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 <style>
 #stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform:translate(0,0);container:stage/size}
 /* Hochkant-Seite: das Spiel startet erst im Querformat */
-#turn{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.6vh,26px);text-align:center;padding:calc(20px + var(--sat)) 24px calc(20px + var(--sab));overflow:hidden;background:radial-gradient(circle at 50% 34%,#fff3dc 0,#ffdcb0 34%,#f9ae8c 72%,#f08f7c 100%);color:#5a3018}
+#turn{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,18px);text-align:center;padding:calc(20px + var(--sat)) 24px calc(20px + var(--sab));overflow:hidden;background:radial-gradient(circle at 50% 34%,#fff3dc 0,#ffdcb0 34%,#f9ae8c 72%,#f08f7c 100%);color:#5a3018}
+html{background:var(--strip,#f9b294)}
 html.tall #turn{display:flex}
 html.tall,html.tall body{background:#f08f7c}
-#turn .tl{width:min(78vw,46vh,440px);height:auto;filter:drop-shadow(0 16px 22px rgba(120,55,20,.28));animation:bobL 5s ease-in-out infinite}
-#turn .ph{width:min(52vw,26vh,230px);height:auto;overflow:visible}
-#turn .ph .dev{transform-origin:0 0;animation:turnL 3.2s cubic-bezier(.6,0,.3,1) infinite}
-#turn .ph .sl{opacity:0;animation:turnS 3.2s ease-in-out infinite}
-#turn .ph .arr{transform-origin:0 0;animation:turnA 3.2s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(120,55,20,.25))}
-@keyframes turnS{0%,30%{opacity:0}42%,88%{opacity:1}97%,100%{opacity:0}}
-@keyframes turnA{0%,18%{transform:rotate(10deg)}50%,86%{transform:rotate(-8deg)}100%{transform:rotate(10deg)}}
-@keyframes turnL{0%,18%{transform:rotate(0)}52%,86%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+/* Sobald das Layout quer ist, verschwindet der Hinweis im selben Bild, ohne auf JavaScript zu warten */
+@media (orientation:landscape){html.tall #turn{display:none}html.tall{background:var(--strip,#f9b294)}html.tall body{background:#f9b294}}
+#probe{position:fixed;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:-1}
+#turn .tl{width:min(78vw,46vh,440px);height:auto;filter:drop-shadow(0 16px 22px rgba(120,55,20,.28));animation:bobL 5s ease-in-out infinite;will-change:transform}
+#turn .ph{position:relative;width:min(52vw,26vh,230px);aspect-ratio:188/160}
+#turn .ph svg,#turn .ph .dev{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#turn .ph .arr,#turn .ph .dev{transform-origin:55.32% 56.25%;will-change:transform}
+#turn .ph .arr{animation:turnA 2.4s ease-in-out infinite}
+#turn .ph .dev{animation:turnL 2.4s cubic-bezier(.45,0,.2,1) infinite}
+#turn .ph .sl{opacity:0;will-change:opacity;animation:turnS 2.4s linear infinite}
+@keyframes turnS{0%,20%{opacity:0}34%,86%{opacity:1}96%,100%{opacity:0}}
+@keyframes turnA{0%,14%{transform:rotate(10deg)}42%,84%{transform:rotate(-8deg)}100%{transform:rotate(10deg)}}
+@keyframes turnL{0%,14%{transform:rotate(0)}42%,84%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @keyframes bobL{50%{transform:translateY(-8px)}}
-#turn .board{position:relative;max-width:min(440px,100%);padding:20px 26px 18px;border-radius:26px 30px 24px 32px;color:#fff3d8;background:var(--wood);box-shadow:inset 0 3px 0 rgba(255,205,150,.45),inset 0 -5px 0 rgba(80,35,10,.4),0 12px 24px rgba(120,55,20,.32)}
+#turn .board{position:relative;max-width:min(440px,100%);padding:16px 24px 15px;border-radius:26px 30px 24px 32px;color:#fff3d8;background:var(--wood);box-shadow:inset 0 3px 0 rgba(255,205,150,.45),inset 0 -5px 0 rgba(80,35,10,.4),0 12px 24px rgba(120,55,20,.32)}
 #turn .board::before,#turn .board::after{content:'';position:absolute;top:12px;width:9px;height:9px;border-radius:50%;background:#5a3018;box-shadow:inset 0 -2px 0 #8a5230}
 #turn .board::before{left:13px}#turn .board::after{right:13px}
 #turn h2{font-size:clamp(23px,6.4vw,34px);text-shadow:0 2px 0 #7d4522,0 4px 6px rgba(70,30,8,.4)}
-#turn p{margin:8px 0 0;font-size:clamp(14.5px,3.9vw,18px);line-height:1.3}
-#turn small{max-width:340px;font-size:clamp(12.5px,3.3vw,15px);line-height:1.35;color:#7a3e22}
+#turn p{margin:3px 0 0;font-size:clamp(14.5px,3.9vw,18px);line-height:1.1}
+#turn small{max-width:340px;font-size:clamp(12.5px,3.3vw,15px);line-height:1.12;color:#7a3e22}
 #turn i{position:absolute;width:15px;height:11px;border-radius:80% 10% 80% 20%;background:#f58fa8;opacity:.85;animation:petal 11s linear infinite}
 @keyframes petal{0%{transform:translate(0,-12vh) rotate(0)}100%{transform:translate(-26vw,112vh) rotate(620deg)}}
 </style>
 <div id="turn" role="alert"><i style="left:20%;top:0"></i><i style="left:48%;top:0;animation-delay:-4s;background:#fff3dc"></i><i style="left:74%;top:0;animation-delay:-7s;background:#f4705c"></i><i style="left:98%;top:0;animation-delay:-2s"></i><i style="left:112%;top:0;animation-delay:-9s;background:#ffc9c2"></i>
 <img class="tl" src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false">
-<svg class="ph" viewBox="-104 -90 188 160" aria-hidden="true"><defs><linearGradient id="phS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc3a0"/><stop offset="1" stop-color="#fff0cf"/></linearGradient><clipPath id="phC"><rect x="-23" y="-47" width="46" height="94" rx="7"/></clipPath></defs><g class="arr" stroke-linejoin="round" stroke-linecap="round"><g fill="#fff6e4" stroke="#fff6e4"><path d="M44 -67A80 80 0 0 0 -79 -12" fill="none" stroke-width="23"/><path d="M-99 -14L-59 -14L-79 18Z" stroke-width="15"/></g><path d="M44 -67A80 80 0 0 0 -79 -12" fill="none" stroke="#d5592f" stroke-width="12"/><path d="M-99 -14L-59 -14L-79 18Z" fill="#d5592f" stroke="#d5592f" stroke-width="5"/></g><g class="dev"><rect x="-30" y="-54" width="60" height="112" rx="14" fill="#6b3a1c"/><rect x="-30" y="-56" width="60" height="112" rx="14" fill="#b56f3b"/><rect x="-27.5" y="-53.5" width="55" height="107" rx="11.5" fill="none" stroke="#dca066" stroke-width="2"/><g clip-path="url(#phC)"><g><rect x="-23" y="-47" width="46" height="94" fill="url(#phS)"/><circle cx="4.0" cy="-4.0" r="15.0" fill="#f4705c"/><path d="M-23 13.0h46V47H-23z" fill="#5fc2b4"/><path d="M-18 23.0h9.0M6.0 19.0h11.0" stroke="#d8f3ea" stroke-width="2" stroke-linecap="round"/><g transform="translate(0 13.0) scale(1.0)"><path d="M-17 1Q-12 13 0 13T17 1z" fill="#a8683f"/><path d="M-19 2Q-14 -7 0 -7T19 2Q10 6 0 5T-19 2z" fill="#8fb23f"/><path d="M-13 -13h12v9h-12z" fill="#fff3dc"/><path d="M-16 -12L-7 -20L2 -12z" fill="#d5592f"/><path d="M-9 -10h4v6h-4z" fill="#a8683f"/><path d="M8 -4Q8 -14 11 -21" fill="none" stroke="#a8683f" stroke-width="2.6" stroke-linecap="round"/><path d="M11 -21Q4 -27 0 -20M11 -21Q18 -27 22 -20M11 -21Q7 -19 5 -14M11 -21Q16 -19 18 -14M11 -21Q11 -27 15 -29" fill="none" stroke="#6f9a34" stroke-width="3.4" stroke-linecap="round"/></g></g><g class="sl"><g transform="rotate(90)"><rect x="-47" y="-23" width="94" height="46" fill="url(#phS)"/><circle cx="4.0" cy="-7.0" r="15.0" fill="#f4705c"/><path d="M-47 10.0h94V23H-47z" fill="#5fc2b4"/><path d="M-42 20.0h9.0M30.0 16.0h11.0" stroke="#d8f3ea" stroke-width="2" stroke-linecap="round"/><g transform="translate(0 10.0) scale(1.0)"><path d="M-17 1Q-12 13 0 13T17 1z" fill="#a8683f"/><path d="M-19 2Q-14 -7 0 -7T19 2Q10 6 0 5T-19 2z" fill="#8fb23f"/><path d="M-13 -13h12v9h-12z" fill="#fff3dc"/><path d="M-16 -12L-7 -20L2 -12z" fill="#d5592f"/><path d="M-9 -10h4v6h-4z" fill="#a8683f"/><path d="M8 -4Q8 -14 11 -21" fill="none" stroke="#a8683f" stroke-width="2.6" stroke-linecap="round"/><path d="M11 -21Q4 -27 0 -20M11 -21Q18 -27 22 -20M11 -21Q7 -19 5 -14M11 -21Q16 -19 18 -14M11 -21Q11 -27 15 -29" fill="none" stroke="#6f9a34" stroke-width="3.4" stroke-linecap="round"/></g></g></g></g><rect x="-7" y="-43" width="14" height="4" rx="2" fill="#6b3a1c"/></g></svg>
+<div class="ph" aria-hidden="true"><svg class="arr" viewBox="-104 -90 188 160"><g stroke-linejoin="round" stroke-linecap="round"><g fill="#fff6e4" stroke="#fff6e4"><path d="M44 -67A80 80 0 0 0 -79 -12" fill="none" stroke-width="23"/><path d="M-99 -14L-59 -14L-79 18Z" stroke-width="15"/></g><path d="M44 -67A80 80 0 0 0 -79 -12" fill="none" stroke="#d5592f" stroke-width="12"/><path d="M-99 -14L-59 -14L-79 18Z" fill="#d5592f" stroke="#d5592f" stroke-width="5"/></g></svg><div class="dev"><svg viewBox="-104 -90 188 160"><defs><linearGradient id="phS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc3a0"/><stop offset="1" stop-color="#fff0cf"/></linearGradient><clipPath id="phC"><rect x="-23" y="-47" width="46" height="94" rx="7"/></clipPath></defs><rect x="-30" y="-54" width="60" height="112" rx="14" fill="#6b3a1c"/><rect x="-30" y="-56" width="60" height="112" rx="14" fill="#b56f3b"/><rect x="-27.5" y="-53.5" width="55" height="107" rx="11.5" fill="none" stroke="#dca066" stroke-width="2"/><g clip-path="url(#phC)"><g><rect x="-23" y="-47" width="46" height="94" fill="url(#phS)"/><circle cx="4.0" cy="-4.0" r="15.0" fill="#f4705c"/><path d="M-23 13.0h46V47H-23z" fill="#5fc2b4"/><path d="M-18 23.0h9.0M6.0 19.0h11.0" stroke="#d8f3ea" stroke-width="2" stroke-linecap="round"/><g transform="translate(0 13.0) scale(1.0)"><path d="M-17 1Q-12 13 0 13T17 1z" fill="#a8683f"/><path d="M-19 2Q-14 -7 0 -7T19 2Q10 6 0 5T-19 2z" fill="#8fb23f"/><path d="M-13 -13h12v9h-12z" fill="#fff3dc"/><path d="M-16 -12L-7 -20L2 -12z" fill="#d5592f"/><path d="M-9 -10h4v6h-4z" fill="#a8683f"/><path d="M8 -4Q8 -14 11 -21" fill="none" stroke="#a8683f" stroke-width="2.6" stroke-linecap="round"/><path d="M11 -21Q4 -27 0 -20M11 -21Q18 -27 22 -20M11 -21Q7 -19 5 -14M11 -21Q16 -19 18 -14M11 -21Q11 -27 15 -29" fill="none" stroke="#6f9a34" stroke-width="3.4" stroke-linecap="round"/></g></g></g><rect x="-7" y="-43" width="14" height="4" rx="2" fill="#6b3a1c"/></svg><svg class="sl" viewBox="-104 -90 188 160"><g clip-path="url(#phC)"><g transform="rotate(90)"><rect x="-47" y="-23" width="94" height="46" fill="url(#phS)"/><circle cx="4.0" cy="-7.0" r="15.0" fill="#f4705c"/><path d="M-47 10.0h94V23H-47z" fill="#5fc2b4"/><path d="M-42 20.0h9.0M30.0 16.0h11.0" stroke="#d8f3ea" stroke-width="2" stroke-linecap="round"/><g transform="translate(0 10.0) scale(1.0)"><path d="M-17 1Q-12 13 0 13T17 1z" fill="#a8683f"/><path d="M-19 2Q-14 -7 0 -7T19 2Q10 6 0 5T-19 2z" fill="#8fb23f"/><path d="M-13 -13h12v9h-12z" fill="#fff3dc"/><path d="M-16 -12L-7 -20L2 -12z" fill="#d5592f"/><path d="M-9 -10h4v6h-4z" fill="#a8683f"/><path d="M8 -4Q8 -14 11 -21" fill="none" stroke="#a8683f" stroke-width="2.6" stroke-linecap="round"/><path d="M11 -21Q4 -27 0 -20M11 -21Q18 -27 22 -20M11 -21Q7 -19 5 -14M11 -21Q16 -19 18 -14M11 -21Q11 -27 15 -29" fill="none" stroke="#6f9a34" stroke-width="3.4" stroke-linecap="round"/></g></g></g><rect x="-7" y="-43" width="14" height="4" rx="2" fill="#6b3a1c"/></svg></div></div>
 <div class="board"><div class="t"><h2>Dreh dein Handy!</h2><p>Mobile Crossing startet, sobald du dein Gerät ins Querformat drehst.</p></div></div>
 <small>Es dreht sich nichts? Schalte im Kontrollzentrum die Ausrichtungssperre aus.</small></div>
+<div id="probe"></div>
 <div id="stage">
 <script>
 // VIEW: Größe der Spielfläche. iOS meldet innerWidth/innerHeight nach dem Drehen teils noch in Hochkant-Maßen,
@@ -69,13 +76,17 @@ const VIEW={w:0,h:0};
 // Querformat erkennen: iOS lässt das Layout (und damit die Media Query) nach dem Drehen manchmal hochkant stehen.
 // Deshalb genügt es, wenn eine der Quellen "quer" meldet – lieber das Spiel zeigen als den Hinweis stehen lassen.
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const ORI={force:false,t:0,set:false};
+const ORI={force:false,t:0,set:false,cw:0,tall:0};
 const VP=document.querySelector('meta[name=viewport]'),VP0=VP.content;
 function scrDim(){return [Math.max(screen.width,screen.height),Math.min(screen.width,screen.height)]}
 function mqWide(){return matchMedia('(orientation:landscape)').matches}
 // Fenster füllt die ganze Bildschirmbreite (nicht iPad-Split-View): nur dann dürfen Bildschirmmaße das Layout ersetzen
 function fullTall(){return TOUCH&&(ORI.set||Math.abs(document.documentElement.clientWidth-scrDim()[1])<3)}
-function isWide(){if(mqWide())return true;if(!fullTall())return false;if(ORI.force)return true;
+// Springt die Layoutbreite selbst von quer auf hochkant, ist das eine echte Drehung: sofort glauben,
+// auch wenn window.orientation & Co. erst am Ende der Drehanimation nachziehen
+function layoutTurn(){const w=document.documentElement.clientWidth,[L,K]=scrDim();if(w===ORI.cw)return;if(TOUCH&&Math.abs(w-K)<3&&ORI.cw>K+40)ORI.tall=Date.now();else if(w>K+40)ORI.tall=0;ORI.cw=w}
+function isWide(){layoutTurn();if(mqWide())return true;if(!fullTall())return false;const q=sayWide();if(!q)ORI.tall=0;return q&&!(ORI.tall&&Date.now()-ORI.tall<1200)}
+function sayWide(){if(ORI.force)return true;
  const so=screen.orientation;if(so&&/^landscape/.test(so.type||''))return true;
  if(typeof window.orientation==='number'&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&Math.abs(window.orientation)===90)return true;
  return window.outerWidth>window.outerHeight&&window.outerHeight>0}
@@ -83,9 +94,10 @@ function isWide(){if(mqWide())return true;if(!fullTall())return false;if(ORI.for
 function orientFix(){const wide=isWide();if(!wide&&ORI.set)orientReset();document.documentElement.classList.toggle('tall',!wide);
  if(!wide||!fullTall())ORI.t=0;else if(!ORI.t)ORI.t=Date.now();else if(!ORI.set&&Date.now()-ORI.t>500){const [L,K]=scrDim();ORI.set=true;VP.content=VP0.replace('width=device-width','width='+L+',height='+K)}
  return wide}
-function orientReset(){ORI.force=false;ORI.t=0;if(ORI.set){ORI.set=false;VP.content=VP0}}
-function measureStage(){const st=document.getElementById('stage'),vv=window.visualViewport,wide=isWide(),[L,K]=scrDim(),ow=st.style.width,oh=st.style.height;
- st.style.width=st.style.height='';let w=st.offsetWidth,h=st.offsetHeight,fix=false;st.style.width=ow;st.style.height=oh;
+function orientReset(){ORI.force=false;ORI.t=0;if(ORI.set){ORI.set=false;ORI.cw=0;VP.content=VP0}}
+function measureStage(){const pb=document.getElementById('probe'),vv=window.visualViewport,wide=isWide(),[L,K]=scrDim();let w=pb.offsetWidth,h=pb.offsetHeight,fix=false;
+ // Hinter dem Dreh-Hinweis bleibt die Spielfläche in Querformat-Größe stehen, dann muss beim Drehen nichts neu aufgebaut werden
+ if(!wide&&fullTall())return VIEW.w>VIEW.h?{w:VIEW.w,h:VIEW.h,fix:true}:{w:L,h:K,fix:true};
  // Layout widerspricht der Ausrichtung: Bildschirmmaße nehmen
  if(wide&&(w<h||(TOUCH&&(Math.abs(w-K)<3||(Math.abs(w-L)<3&&h>K+2))))){w=L;h=K;fix=true}
  // iOS-Web-App mit zu kurzem Fenster: etwas größere sichtbare Höhe übernehmen, aber nie veraltete Maße

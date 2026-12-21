@@ -1327,26 +1327,27 @@ function safeOk(){if(GM.lost)return;safeMark(0);if(SAFE.n&&S){S.q=qNow();SAFE.n=
 function qNow(){const L=['ultra','hoch','akku'];return L[Math.min(2,Math.max(L.indexOf(S?S.q:'ultra'),0)+SAFE.n)]}
 function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
-let lastW=0,lastH=0,lvhP=null;
+let lastW=0,lastH=0,lvhP=null;const RS={w:0,h:0,r:0};// zuletzt gesetzte Bildgröße: gleiche Größe nicht noch einmal setzen, das leert das Bild
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
-const SF={t:0,px:new Uint8Array(4),on:false};
-function stripFill(now){if(now-SF.t<300)return;SF.t=now;
- const land=VIEW.w>VIEW.h,L=Math.max(screen.width,screen.height),Sx=Math.min(screen.width,screen.height),gap=(land?Sx:L)-VIEW.h;
- if(!(isApp()&&gap>12)){if(SF.on){document.documentElement.style.background='';SF.on=false}return}
- const gl=R.getContext(),W=gl.drawingBufferWidth,ttl=!$('#title').classList.contains('hide'),cols=[];
+const SF={t:0,px:new Uint8Array(4)};
+function stripFill(now){if(now-SF.t<300)return;SF.t=now;const land=VIEW.w>VIEW.h,[L,K]=scrDim();if(isApp()&&(land?K:L)-VIEW.h>12)strip()}
+// Setzt den Seitenhintergrund auf die Farben am unteren Bildrand. Auch beim Drehen: iOS zeigt dort kurz Fläche unterhalb der Seite
+function strip(){const gl=R.getContext(),W=gl.drawingBufferWidth,ttl=!$('#title').classList.contains('hide'),cols=[];
  for(let i=0;i<9;i++){const f=(i+.5)/9;let r=0,g=0,b=0;for(const o of[1,4]){gl.readPixels(Math.floor(f*W),o,1,1,gl.RGBA,gl.UNSIGNED_BYTE,SF.px);r+=SF.px[0];g+=SF.px[1];b+=SF.px[2]}r/=2;g/=2;b/=2;
   if(ttl){const k=.35;r+=(255-r)*k;g+=(250-g)*k;b+=(240-b)*k}cols.push(`rgb(${r|0},${g|0},${b|0})`)}
- const de=document.documentElement;de.style.backgroundColor=cols[4];de.style.backgroundImage=`linear-gradient(to right,${cols.join(',')})`;SF.on=true}
+ document.documentElement.style.setProperty('--strip',`linear-gradient(to right,${cols.join(',')})`)}
+// Nach dem Drehen ins Hochformat: letztes Bild hinter dem Hinweis bereitlegen
+function readyShot(){if(!PAUSED||!P.ch)return;R.render(scene,cam);strip()}
 
 function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
 function viewSize(){const m=measureStage();return [m.w,m.h]}
-function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
+function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;if(w===RS.w&&h===RS.h&&R.getPixelRatio()===RS.r)return;RS.w=w;RS.h=h;RS.r=R.getPixelRatio();R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<1.1?1.15:a>1.7?1.22:1.08}
-addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
+addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{if(PAUSED)return;const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
 // Hochkant pausiert das Spiel, der Dreh-Hinweis (#turn) liegt darüber. Die Erkennung (orientFix) steht in index.html
 let PAUSED=false;
 function orientCheck(){const was=PAUSED;PAUSED=!orientFix();if(PAUSED===was)return;
- if(PAUSED){IN.m=0;IN.x=IN.y=0;saveT=S?1:0;flushSave();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend()}else{if(AU.ctx)AU.ctx.resume();onResize()}}
+ if(PAUSED){IN.m=0;IN.x=IN.y=0;saveT=S?1:0;flushSave();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend();setTimeout(readyShot,600)}else{if(AU.ctx)AU.ctx.resume();onResize()}}
 function orientTurn(){orientReset();orientCheck();for(const t of[120,500,1100])setTimeout(()=>{orientCheck();onResize()},t)}
 addEventListener('resize',orientCheck);addEventListener('orientationchange',orientTurn);addEventListener('pageshow',orientCheck);document.addEventListener('visibilitychange',orientCheck);
 try{screen.orientation.addEventListener('change',orientTurn)}catch(e){}setInterval(orientCheck,250);
@@ -1390,7 +1391,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  applyQ();spawnNature();refreshBuildings();refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
  P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
- if(PAUSED){update(.016);R.render(scene,cam)}
+ if(PAUSED){update(.016);R.render(scene,cam);strip()}
  let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
