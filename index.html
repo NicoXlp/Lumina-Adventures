@@ -15,9 +15,11 @@
 <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96.png?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=10">
 <meta name="theme-color" content="#f9b294">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Baloo 2';font-weight:600 800;font-display:swap;src:url(fonts/baloo2.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-weight:500;font-display:swap;src:url(fonts/mplus-rounded-500.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-weight:700;font-display:swap;src:url(fonts/mplus-rounded-700.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-weight:800;font-display:swap;src:url(fonts/mplus-rounded-800.woff2) format('woff2')}
 :root{color-scheme:light;--ink:#5a3018;--ink2:#94694a;--cream:#fff6e4;--cream2:#f8e2bd;--line:#e6c493;--acc:#d5592f;--gold:#f0b34a;--mint:#7f9f38;--teal:#2f8f86;--wood:repeating-linear-gradient(176deg,rgba(90,40,12,.13) 0 2px,transparent 2px 11px,rgba(255,215,160,.1) 11px 13px,transparent 13px 23px),linear-gradient(180deg,#cf8650,#b4683a 55%,#a45a30);--fl:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2092%2080%22%3E%3Cg%20fill%3D%22%237f9f38%22%20stroke%3D%22%235f7d28%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M34%2052C12%2060%204%2048%203%2034c16-3%2028%204%2031%2018z%22%2F%3E%3Cpath%20d%3D%22M40%2040C26%2028%2030%2012%2040%203c12%209%2014%2024%200%2037z%22%2F%3E%3Cpath%20d%3D%22M52%2046c4-18%2018-24%2033-22-1%2016-12%2027-33%2022z%22%2F%3E%3C%2Fg%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%280%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%2872%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%28144%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%28216%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%28288%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%280%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%2872%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%28144%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%28216%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%28288%2062%2058%29%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2248%22%20r%3D%227%22%20fill%3D%22%23ffc23a%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2258%22%20r%3D%227%22%20fill%3D%22%23ffc23a%22%2F%3E%3C%2Fsvg%3E");--woodS:inset 0 2px 0 rgba(255,208,155,.5),inset 0 -4px 0 rgba(85,38,12,.4),0 8px 18px rgba(80,35,10,.28);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f9b294;overscroll-behavior:none}
@@ -282,10 +284,11 @@ function oops(t){const o=document.getElementById('oops');if(t)document.getElemen
 document.getElementById('oopsB').onclick=async()=>{try{if(navigator.onLine!==false){for(const k of await caches.keys())if(k.startsWith('mobile-crossing'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}location.reload()};
 addEventListener('error',e=>{if(!BOOT.ok&&(!e.target||e.target===window||e.target.tagName==='SCRIPT'))oops()},true);
 addEventListener('unhandledrejection',()=>{if(!BOOT.ok&&document.getElementById('tLoad'))oops()});
-setTimeout(()=>{if(!BOOT.ok)oops()},45000);
+setTimeout(()=>{if(!BOOT.ok)oops('Das Laden dauert ungewöhnlich lange. Warte noch kurz oder tippe auf „Neu laden“. Dein Spielstand ist sicher.')},25000);
+// Erst die Seite zeichnen, dann das Spiel laden: so bleibt der Bildschirm nie leer
+const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.appendChild(s)});
+requestAnimationFrame(()=>setTimeout(()=>load('three.min.js').then(()=>load('game.js')).catch(()=>oops()),30));
 </script>
-<script src="three.min.js"></script>
-<script src="game.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
