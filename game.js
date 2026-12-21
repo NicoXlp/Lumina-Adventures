@@ -1323,7 +1323,7 @@ let lastW=0,lastH=0,lvhP=null;
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
 const SF={t:0,px:new Uint8Array(4),on:false};
 function stripFill(now){if(now-SF.t<300)return;SF.t=now;
- const land=innerWidth>innerHeight,L=Math.max(screen.width,screen.height),Sx=Math.min(screen.width,screen.height),gap=(land?Sx:L)-innerHeight;
+ const land=VIEW.w>VIEW.h,L=Math.max(screen.width,screen.height),Sx=Math.min(screen.width,screen.height),gap=(land?Sx:L)-VIEW.h;
  if(!(isApp()&&gap>12)){if(SF.on){document.documentElement.style.background='';SF.on=false}return}
  const gl=R.getContext(),W=gl.drawingBufferWidth,ttl=!$('#title').classList.contains('hide'),cols=[];
  for(let i=0;i<9;i++){const f=(i+.5)/9;let r=0,g=0,b=0;for(const o of[1,4]){gl.readPixels(Math.floor(f*W),o,1,1,gl.RGBA,gl.UNSIGNED_BYTE,SF.px);r+=SF.px[0];g+=SF.px[1];b+=SF.px[2]}r/=2;g/=2;b/=2;
@@ -1331,7 +1331,7 @@ function stripFill(now){if(now-SF.t<300)return;SF.t=now;
  const de=document.documentElement;de.style.backgroundColor=cols[4];de.style.backgroundImage=`linear-gradient(to right,${cols.join(',')})`;SF.on=true}
 
 function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
-function viewSize(){const vv=window.visualViewport;return [Math.round(innerWidth),Math.round(Math.max(innerHeight,vv?vv.height:0))]}
+function viewSize(){const m=measureStage();return [m.w,m.h]}
 function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<1.1?1.15:a>1.7?1.22:1.08}
 addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
