@@ -13,6 +13,15 @@ const C=h=>new THREE.Color(h).convertSRGBToLinear();
 const MC={},G={};
 const WOOD='#c27a42',DWOOD='#8a4f29';// Holz wie Schild und Steg im Logo
 function woodM(h){return MC['wood'+h]||(MC['wood'+h]=new THREE.MeshStandardMaterial({roughness:.82,map:canvasTex(256,256,(x,s)=>{const b=new THREE.Color(h),sh=(k,w)=>'#'+b.clone().lerp(new THREE.Color(w),k).getHexString();x.fillStyle=h;x.fillRect(0,0,s,s);const r=mulberry(17);for(let i=0;i<34;i++){const y=r()*s,w=1.5+r()*4;x.strokeStyle=r()<.55?sh(.3,'#5a2a10'):sh(.28,'#ffd9a0');x.lineWidth=w;x.globalAlpha=.55;for(const o of[-s,0,s]){x.beginPath();for(let q=0;q<=s;q+=16)x.lineTo(q,y+o+Math.sin(q/s*TAU+i)*5);x.stroke()}}x.globalAlpha=1},[1,1])}))}
+// Alle Standard-Materialien teilen sich dasselbe Grafikprogramm (immer mit Textur und Eckfarben, notfalls weiß).
+// Jedes weitere Programm kostet ein iPhone beim Laden rund eine Sekunde. Dazu gehört doubleSided in three.min.js und vertexAlphas (drei Stellen angepasst).
+const WHITE=(()=>{const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,4,4);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+{const Std=THREE.MeshStandardMaterial;THREE.MeshStandardMaterial=class extends Std{constructor(p){super(p);this.vertexColors=true;if(!this.map)this.map=WHITE;this.defaultAttributeValues={color:[1,1,1],uv:[1,1]}}};}
+// Wiegen im Wind für alle vielfach gesetzten Teile, Stärke je Material (sway)
+function windy(s){s.uniforms.uT=U.t;s.uniforms.uSway={value:this.sway||0};s.vertexShader='uniform float uT,uSway;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;transformed.x+=sin(uT*1.8+ph)*.18*position.y*uSway;transformed.z+=cos(uT*1.4+ph)*.12*position.y*uSway;
+#endif`)}
 function M(h,o){if(!o&&(h===WOOD||h===DWOOD))return woodM(h);const k=h+(o?JSON.stringify(o):'');if(MC[k])return MC[k];const m=new THREE.MeshStandardMaterial({color:C(h),roughness:.82,metalness:0});if(o)for(const q in o){if(q==='emissive')m.emissive=C(o[q]);else m[q]=o[q]}return MC[k]=m}
 const geo=(k,f)=>G[k]||(G[k]=f());
 function mesh(g,m,x=0,y=0,z=0,sh=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o}
@@ -226,10 +235,7 @@ const groundTex=canvasTex(512,512,(x,s)=>{x.fillStyle='#e9e9e9';x.fillRect(0,0,s
 
 // Gras-Büschel (instanziert, wiegend)
 const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide});
-grassMat.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-#ifdef USE_INSTANCING
-float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;transformed.x+=sin(uT*1.8+ph)*.18*position.y;transformed.z+=cos(uT*1.4+ph)*.12*position.y;
-#endif`)};
+grassMat.sway=1;grassMat.onBeforeCompile=windy;
 {const pos=[],nor=[];for(let i=0;i<8;i++){const a=i*2.4,q=.05+i*.012,cx=Math.cos(a)*q,cz=Math.sin(a)*q,h=.3+(i%3)*.08,w=.035,tx=-Math.sin(a)*w,tz=Math.cos(a)*w;pos.push(cx-tx,0,cz-tz,cx+tx,0,cz+tz,cx*2.6,h,cz*2.6);for(let k=0;k<3;k++)nor.push(cx,1,cz)}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
  const N=5200,im=new THREE.InstancedMesh(tg,grassMat,N),d=new THREE.Object3D(),r=mulberry(77),cc=new THREE.Color();let k=0,tries=0;
@@ -239,9 +245,9 @@ float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;transformed.x+=sin(uT*1.8
  im.count=k;im.receiveShadow=true;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;scene.add(im)}
 
 // Wolken
-const clouds=new THREE.Group();scene.add(clouds);
+const CLOUDS=[],clouds=new THREE.Group();scene.add(clouds);
 const cloudM=new THREE.MeshStandardMaterial({color:C('#fff0dc'),roughness:1,emissive:C('#ffb596'),emissiveIntensity:.5,fog:false});cloudM.defines={NOCURVE:'',STANDARD:''};
-{const r=mulberry(12);for(let i=0;i<13;i++){const g=new THREE.Group(),a=i/13*TAU+r()*.3,d=95+r()*60;g.position.set(Math.cos(a)*d,20+r()*26,Math.sin(a)*d);const n=6+Math.floor(r()*3);for(let j=0;j<n;j++){const t=j/(n-1)*2-1,s=(1-t*t*.75)*(4.2+r()*2.2),m=mesh(sph(1,16,12),cloudM,t*11,s*.62,r()*3-1.5,false);m.receiveShadow=false;m.scale.set(s*1.25,s,s);g.add(m)}const b=mesh(sph(1,20,8),cloudM,0,.6,0,false);b.receiveShadow=false;b.scale.set(16,1.5,4.5);g.add(b);g.rotation.y=-a+PI/2;clouds.add(g)}}
+{const r=mulberry(12);for(let i=0;i<13;i++){const g=new THREE.Group(),a=i/13*TAU+r()*.3,d=95+r()*60;g.position.set(Math.cos(a)*d,20+r()*26,Math.sin(a)*d);const n=6+Math.floor(r()*3);for(let j=0;j<n;j++){const t=j/(n-1)*2-1,s=(1-t*t*.75)*(4.2+r()*2.2),m=mesh(sph(1,16,12),cloudM,t*11,s*.62,r()*3-1.5,false);m.receiveShadow=false;m.scale.set(s*1.25,s,s);g.add(m)}const b=mesh(sph(1,20,8),cloudM,0,.6,0,false);b.receiveShadow=false;b.scale.set(16,1.5,4.5);g.add(b);g.rotation.y=-a+PI/2;const q=g.position.clone(),w=g.rotation.y;g.position.set(0,0,0);g.rotation.y=0;CLOUDS.push(()=>{bake(g);g.children.forEach(c=>c.receiveShadow=false);g.position.copy(q);g.rotation.y=w});clouds.add(g)}}
 
 // ================= Bausteine =================
 const winMat=new THREE.MeshStandardMaterial({color:C('#ffd58a'),roughness:.4,emissive:C('#ffab3d'),emissiveIntensity:.6});
@@ -438,7 +444,7 @@ const bakeM={};
 function bakeMat(side){return bakeM[side]||(bakeM[side]=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side}))}
 function bake(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),B=new Map(),rest=[],mt=new THREE.Matrix4(),nm=new THREE.Matrix3(),v=new THREE.Vector3();
  const walk=o=>{if(o!==g&&(o.isSprite||o.userData.live)){mt.multiplyMatrices(inv,o.matrixWorld);mt.decompose(o.position,o.quaternion,o.scale);rest.push(o);return}
-  if(o.isMesh){const m=o.material,plain=m.isMeshStandardMaterial&&!m.map&&!m.transparent&&m.emissive.getHex()===0&&!m.flatShading&&m.metalness<.3;const mat=plain?bakeMat(m.side):m,key=mat.uuid+o.castShadow;let b=B.get(key);if(!b)B.set(key,b={mat,cast:o.castShadow,p:[],n:[],u:[],c:[],i:[]});
+  if(o.isMesh){const m=o.material,plain=m.isMeshStandardMaterial&&m.map===WHITE&&!m.transparent&&m.emissive.getHex()===0&&!m.flatShading&&m.metalness<.3;const mat=plain?bakeMat(m.side):m,key=mat.uuid+o.castShadow;let b=B.get(key);if(!b)B.set(key,b={mat,cast:o.castShadow,p:[],n:[],u:[],c:[],i:[]});
    const G=o.geometry,P=G.attributes.position,N=G.attributes.normal,UV=G.attributes.uv,Cc=G.attributes.color,base=b.p.length/3;mt.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(mt);const cr=plain?m.color:{r:1,g:1,b:1};
    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(mt);b.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.n.push(v.x,v.y,v.z);b.u.push(UV?UV.getX(i):0,UV?UV.getY(i):0);
     if(Cc&&m.vertexColors)b.c.push(cr.r*Cc.getX(i),cr.g*Cc.getY(i),cr.b*Cc.getZ(i));else b.c.push(cr.r,cr.g,cr.b)}
@@ -447,6 +453,7 @@ function bake(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().inver
  walk(g);while(g.children.length)g.remove(g.children[0]);
  B.forEach(b=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));q.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));q.setIndex(b.i);const m=mesh(q,b.mat,0,0,0,b.cast);m.userData.baked=1;g.add(m)});
  rest.forEach(o=>g.add(o));return g}
+CLOUDS.forEach(f=>f());// jede Wolke zu einem Teil verschmelzen
 const freeBaked=g=>g.traverse(o=>{if(o.userData.baked)o.geometry.dispose()});
 const BK={};
 // einmal bauen, danach nur noch Kopien mit gemeinsamer Geometrie
@@ -635,11 +642,19 @@ function mkPier(L){const g=new THREE.Group(),dk=M(DWOOD),n=Math.round(L/.24);for
  lampAt(g,-.78,0,L-.5,1.05);lampAt(g,.8,0,.7,.95);blooms(g,-.86,.06,.75,.26,3);const c=mesh(rbox(.45,.36,.4,.04),M(WOOD),.72,.18,L-.5);c.rotation.y=.3;g.add(c);for(let i=0;i<4;i++){const f=mkFruit(i%2?'apple':'pear');f.position.set(.6+(i%2)*.2,.32,L-.58+Math.floor(i/2)*.17);f.scale.setScalar(.6);g.add(f)}return bake(g)}
 
 // ================= Miniaturen (3D-Icons) =================
-const TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.outputEncoding=THREE.sRGBEncoding;TR.toneMapping=THREE.ACESFilmicToneMapping;TR.toneMappingExposure=.66;TR.setPixelRatio(1);TR.setSize(140,140);
-const TS=new THREE.Scene();TS.add(new THREE.HemisphereLight(0xfff0dc,0xb08a68,1.0));{const l=new THREE.DirectionalLight(0xffe2bc,1.8);l.position.set(3,6,5);TS.add(l)}
-const TC=new THREE.PerspectiveCamera(26,1,.01,100);const TH={};
-function shoot(o,size,dir){TR.setSize(size,size);TS.add(o);o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
- const d=r/Math.sin(THREE.MathUtils.degToRad(13))*.98;TC.position.copy(c).add(dir.clone().normalize().multiplyScalar(d));TC.lookAt(c);TR.render(TS,TC);TS.remove(o);nightGlowsClean();return TR.domElement.toDataURL('image/png')}
+// Gezeichnet wird mit demselben Renderer wie das Spiel. Licht und Nebel sind genauso aufgebaut wie in der Hauptszene,
+// damit dieselben Grafikprogramme passen und Menüs nicht erst neue einrichten müssen.
+const TS=new THREE.Scene();TS.fog=new THREE.Fog(0xffffff,1e5,2e5);TS.add(new THREE.HemisphereLight(0xfff0dc,0xb08a68,1.0));
+{const l=new THREE.DirectionalLight(0xffe2bc,1.8);l.position.set(3,6,5);l.castShadow=true;l.shadow.matrix.makeTranslation(99,99,99);TS.add(l);for(let i=0;i<2;i++)TS.add(new THREE.PointLight(0xffffff,0,1,2))}
+const TC=new THREE.PerspectiveCamera(26,1,.01,100);const TH={},TT={},TCV=document.createElement('canvas'),TCC=new THREE.Color();
+function shoot(o,size,dir){TS.add(o);o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+ const d=r/Math.sin(THREE.MathUtils.degToRad(13))*.98;TC.position.copy(c).add(dir.clone().normalize().multiplyScalar(d));TC.lookAt(c);
+ const t=TT[size]||(TT[size]=Object.assign(new THREE.WebGLMultisampleRenderTarget(size,size,{format:THREE.RGBAFormat}),{samples:4}));t.texture.encoding=THREE.sRGBEncoding;
+ const sm=R.shadowMap,k=[sm.autoUpdate,sm.needsUpdate,R.toneMappingExposure,R.getClearAlpha()];R.getClearColor(TCC);sm.autoUpdate=sm.needsUpdate=false;R.toneMappingExposure=.66;R.setClearColor(0,0);
+ const px=new Uint8Array(size*size*4);try{R.setRenderTarget(t);R.render(TS,TC);R.readRenderTargetPixels(t,0,0,size,size,px)}finally{R.setRenderTarget(null);R.setClearColor(TCC,k[3]);R.toneMappingExposure=k[2];sm.autoUpdate=k[0];sm.needsUpdate=k[1];TS.remove(o)}
+ nightGlowsClean();TCV.width=TCV.height=size;const x=TCV.getContext('2d'),im=x.createImageData(size,size),D=im.data;
+ for(let y=0;y<size;y++)for(let i=0;i<size;i++){const a=((size-1-y)*size+i)*4,e=(y*size+i)*4,al=px[a+3],f=al?255/al:0;D[e]=px[a]*f;D[e+1]=px[a+1]*f;D[e+2]=px[a+2]*f;D[e+3]=al}
+ x.putImageData(im,0,0);return TCV.toDataURL('image/png')}
 function thumb(key){if(TH[key])return TH[key];let o,dir=new THREE.Vector3(1,.85,1.6);
  if(FURN[key])o=mkFurn(key);else if(ITEMS[key]){const it=ITEMS[key];if(key==='shell')dir.set(.25,1.7,.8);if(it.cat==='fish'){o=mkFish(key);dir.set(.2,.3,1.6)}else if(it.cat==='bug'){o=mkBfly(key);o.userData.wings[0].rotation.z=.5;o.userData.wings[1].rotation.z=-.5;dir.set(.2,1.6,.9)}else o=({wood:mkLog,stone:mkStone,apple:()=>mkFruit('apple'),pear:()=>mkFruit('pear'),shell:mkShell,flower:()=>mkFlower('#ff9ec4'),weed:mkWeed})[key]()}
  else if(key.startsWith('tool:')){o=mkTool(key.slice(5));o.rotation.z=-.6}
@@ -691,7 +706,7 @@ function spawnNature(){
 // ---------- Küste, Steinwege, Lichterketten, Steg ----------
 W.smoke=[];const POSTS=[];let BOAT=null;
 const bulbM=new THREE.PointsMaterial({size:1.15,map:glowTex,color:C('#ffbe5c'),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.3,fog:false});
-function instances(g,m,list,cast=true){const im=new THREE.InstancedMesh(g,m,list.length),d=new THREE.Object3D(),c=new THREE.Color();list.forEach((q,i)=>{d.position.set(q.x,q.y,q.z);d.rotation.set(q.rx||0,q.ry||0,0);d.scale.set(q.sx,q.sy,q.sz);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.set(q.c).convertSRGBToLinear())});im.castShadow=cast;im.receiveShadow=true;im.frustumCulled=false;world.add(im);return im}
+function instances(g,m,list,cast=true){m=m.clone();m.onBeforeCompile=windy;const im=new THREE.InstancedMesh(g,m,list.length),d=new THREE.Object3D(),c=new THREE.Color();list.forEach((q,i)=>{d.position.set(q.x,q.y,q.z);d.rotation.set(q.rx||0,q.ry||0,0);d.scale.set(q.sx,q.sy,q.sz);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.set(q.c).convertSRGBToLinear())});im.castShadow=cast;im.receiveShadow=true;im.frustumCulled=false;world.add(im);return im}
 function buildCoast(){const r=mulberry(404),rk=[],lip=[],RC=['#ffffff','#e6dcd4','#cfc2b8','#fff2e4'],LC=['#8db03a','#a9bd48','#7a9f33','#bcc852'];
  const rock=(x,y,z,s)=>rk.push({x,y,z,sx:s*(.9+r()*.35),sy:s*(.75+r()*.35),sz:s*(.9+r()*.3),ry:r()*TAU,rx:(r()-.5)*.5,c:pick(RC,r)}),grass=(x,y,z,s=1)=>lip.push({x,y,z,sx:(.36+r()*.14)*s,sy:(.15+r()*.06)*s,sz:(.36+r()*.12)*s,ry:r()*TAU,c:pick(LC,r)});
  let a=0;while(a<TAU){const R=islandR(a),k=cliffK(a),p=e=>[Math.cos(a)*(R-e),Math.sin(a)*(R-e)],[mx,mz]=p(.3);if(riverE(mx,mz)>.1){if(k>.35){const [x,z]=p(.22+r()*.1);rock(x,.16+.16*k,z,.72+r()*.24);if(r()<.75){const [q,w]=p(-.2-r()*.25);rock(q,-.28,w,.75+r()*.45)}if(k>.6)for(let j=0;j<2;j++){const [q,w]=p(.56+r()*.22);if(riverE(q,w)>.1)grass(q,LAND-.04,w)}if(k>.8&&r()<.16){const [q,w]=p(.05);for(let j=0;j<4;j++)grass(q+(r()-.5)*.15,LAND-.15-j*.17,w+(r()-.5)*.15,.55)}}
@@ -816,7 +831,7 @@ function drawPattern(x,s,a,b,k){x.fillStyle=a;x.fillRect(0,0,s,s);x.fillStyle=b;
  if(k==='soft'){x.globalAlpha=.4;for(let i=0;i<400;i++)x.fillRect((i*137)%s,(i*89)%s,3,3);x.globalAlpha=1}
  if(k==='tile'){for(let i=0;i<s;i+=64){x.fillRect(i,0,3,s);x.fillRect(0,i,s,3)}}}
 function refreshRoom(){const wl=WALLS[S.room.wall%WALLS.length],fl=FLOORS[S.room.floor%FLOORS.length];
- if(roomWallMat.map)roomWallMat.map.dispose();if(roomFloorMat.map)roomFloorMat.map.dispose();
+ for(const m of[roomWallMat,roomFloorMat])if(m.map&&m.map!==WHITE)m.map.dispose();
  roomWallMat.map=canvasTex(512,512,(x,s)=>drawPattern(x,s,wl.a,wl.b,wl.k),[2,1]);roomFloorMat.map=canvasTex(512,512,(x,s)=>drawPattern(x,s,fl.a,fl.b,fl.k),[.25,.25]);
  roomWallMat.needsUpdate=roomFloorMat.needsUpdate=true}
 
@@ -1382,6 +1397,14 @@ function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button 
 let started=false;
 // Fortschritt beim Laden; danach kurz Luft lassen, damit Drehen und Tippen sofort ankommen
 async function step(p){BOOT.t=Date.now();const e=$('#tLoad');if(e)e.textContent='Insel wird geladen… '+Math.round(p*100)+' %';await pause(4)}
+// Alle Grafikprogramme auf einmal in Auftrag geben und im Hintergrund fertig werden lassen. three.js fragt sonst jedes
+// einzeln ab und hält dabei die Seite an. Deshalb: erst ohne Abfrage anlegen, abwarten, dann die Angaben nachtragen.
+async function buildPrograms(){const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile'),ask=gl.getProgramParameter;
+ gl.getProgramParameter=function(p,n){return n===gl.ACTIVE_UNIFORMS?0:ask.call(gl,p,n)};try{R.compile(scene,cam)}finally{delete gl.getProgramParameter}
+ const L=R.info.programs.slice(),t=Date.now();let open=L.slice();gl.flush();
+ while(open.length&&Date.now()-t<20000&&!gl.isContextLost()){await pause(ext?25:4);if(ext)open=open.filter(p=>!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR));else gl.getProgramParameter(open.shift().program,gl.LINK_STATUS);await step(.3+.4*(1-open.length/L.length))}
+ for(const p of L){p.usedTimes++;const u=p.getUniforms(),n=new u.constructor(gl,p.program);u.seq=n.seq;u.map=n.map;await pause(0)}// usedTimes: Programme bleiben dauerhaft bereit
+ scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.dispose())})}
 // Das erste Bild in kleinen Portionen zeichnen. Alles auf einmal hielt iPhones viele Sekunden lang komplett an.
 // Zuerst ein Teil je Materialart (das Einrichten der Materialien dauert am längsten), dann der Rest.
 async function warmUp(){const kinds=new Map(),rest=[],all=[];
@@ -1389,8 +1412,8 @@ async function warmUp(){const kinds=new Map(),rest=[],all=[];
   const m=Array.isArray(o.material)?o.material[0]:o.material,g=o.geometry,k=[m.type,!!m.map,m.vertexColors,m.transparent,m.side,m.flatShading,m.fog,m.toneMapped,!!m.emissiveMap,!!m.alphaMap,m.alphaTest,m.sizeAttenuation,!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!o.receiveShadow,!!(g&&g.attributes.color),m.onBeforeCompile.toString()].join('|');
   if(kinds.has(k))rest.push(o);else kinds.set(k,o)});
  const jobs=[...kinds.values()].map(o=>[o]);const dep=new Set();let cur=[],n=0;for(const o of rest){const g=o.geometry,c=g?(g.index?g.index.count:g.attributes.position?g.attributes.position.count:0)*(o.isInstancedMesh?o.count:1):0;cur.push(o);n+=c;if(n>4e5||cur.length>=90){jobs.push(cur);cur=[];n=0}}if(cur.length)jobs.push(cur);
- try{for(let i=0;i<jobs.length;i++){const j=jobs[i],one=i<kinds.size,fc=j[0].frustumCulled;for(const o of j)o.layers.mask=1;if(one)j[0].frustumCulled=false;const dk=!!j[0].castShadow+'|'+!!j[0].isInstancedMesh+'|'+(j[0].customDepthMaterial?j[0].uuid:'');R.shadowMap.autoUpdate=!i||(one&&j[0].castShadow&&!dep.has(dk));dep.add(dk);R.setViewport(0,0,80,40);R.render(scene,cam);j[0].frustumCulled=fc;for(const o of j)o.layers.mask=2;await gpuDone();await step(.3+.65*(i+1)/jobs.length)}}
- finally{for(const [o,m] of all)o.layers.mask=m;R.shadowMap.autoUpdate=true;R.setViewport(0,0,VIEW.w,VIEW.h)}}
+ try{for(let i=0;i<jobs.length;i++){const j=jobs[i],one=i<kinds.size,fc=j[0].frustumCulled;for(const o of j)o.layers.mask=1;if(one)j[0].frustumCulled=false;const dk=!!j[0].castShadow+'|'+!!j[0].isInstancedMesh+'|'+(j[0].customDepthMaterial?j[0].uuid:'');R.shadowMap.autoUpdate=!i||(one&&j[0].castShadow&&!dep.has(dk));dep.add(dk);R.setViewport(0,0,80,40);R.render(scene,cam);j[0].frustumCulled=fc;for(const o of j)o.layers.mask=2;await gpuDone();await step(.7+.28*(i+1)/jobs.length)}}
+ finally{for(const [o,m] of all)o.layers.mask=m;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;R.setViewport(0,0,VIEW.w,VIEW.h)}}
 let INSTALL_EV=window.__mcInstall||null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EV=e;try{if(S&&$('#tBtns button')&&!$('#title').classList.contains('hide'))titleButtons()}catch(_){}});addEventListener('appinstalled',()=>{INSTALL_EV=null});
 // Verliert das iPhone die 3D-Grafik, bliebe das Bild schwarz: Spielstand sichern und sparsamer neu starten
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.hidden){GM.lost=1;return}glLost()});
@@ -1409,8 +1432,8 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  await step(.05);applyQ();await step(.1);spawnNature();await step(.2);refreshBuildings();await step(.25);refreshPlaced();staticColPlaced();refreshRoom();rebuildPlayer();ensureBoard();for(let i=0;i<6;i++)spawnBfly();respawn();
  P.ch.position.set(S.pos[0],hAt(S.pos[0],S.pos[1]),S.pos[1]);await step(.3);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
- update(.016);await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
- let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
+ update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
+ let last=performance.now(),odd=false;const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);if(odd=!odd)R.shadowMap.needsUpdate=true;/* Schatten nur jedes zweite Bild neu, spart fast die Hälfte der Arbeit */R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
  window.__mc={R,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
