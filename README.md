@@ -182,6 +182,8 @@ Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends änder
 ## Technik
 - Reines HTML und JavaScript, keine Build-Schritte
 - 3D mit three.js r128 (MIT-Lizenz, siehe `LICENSE-three.txt`)
+- Schriften Baloo 2 und M PLUS Rounded 1c liegen im Projekt (SIL Open Font License, siehe `fonts/LICENSE-fonts.txt`)
+- Beim Spielen wird nichts von fremden Servern geladen
 - Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso Musik und Geräusche
 
 | Datei | Inhalt |
@@ -192,5 +194,6 @@ Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends änder
 | `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
 | `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
 | `icons/` | Logo und App-Symbole |
+| `fonts/` | Schriften |
 
 Zum Ausprobieren am Computer im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen. Das Fenster muss breiter als hoch sein.
