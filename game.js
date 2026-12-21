@@ -838,7 +838,7 @@ function updFish(dt){if(FISH.ph==='idle')return;if(IN.m>.3||movingKeys()){fishEn
  const b=FISH.bob;FISH.t-=dt;const tip=new THREE.Vector3();const tl=P.ch.getObjectByName('tool');if(tl){tl.localToWorld(tip.set(0,1.3,0))}
  const pos=FISH.line.geometry.attributes.position;pos.setXYZ(0,tip.x,tip.y,tip.z);pos.setXYZ(1,b.position.x,b.position.y+.05,b.position.z);pos.needsUpdate=true;
  if(FISH.ph==='wait'){b.position.y=.02+Math.sin(U.t.value*3)*.02;if(FISH.t<1.2&&FISH.t>1.1&&rnd()<.5)b.position.y-=.05;if(FISH.t<=0){FISH.ph='bite';FISH.t=.95;sfx('plop');splash(FISH.x,FISH.z);$('#bang').classList.remove('hide')}}
- else if(FISH.ph==='bite'){b.position.y=-.12+Math.sin(U.t.value*30)*.03;const v=b.position.clone();v.y+=.6;v.project(cam);const bg=$('#bang');bg.style.left=(v.x*.5+.5)*innerWidth+'px';bg.style.top=(-v.y*.5+.5)*innerHeight+'px';if(FISH.t<=0){toastText('Der Fisch ist entwischt…');fishEnd()}}}
+ else if(FISH.ph==='bite'){b.position.y=-.12+Math.sin(U.t.value*30)*.03;const v=b.position.clone();v.y+=.6;v.project(cam);const bg=$('#bang');bg.style.left=(v.x*.5+.5)*innerWidth+'px';bg.style.top=(-v.y*.5+.5)*innerHeight+'px';if(FISH.t<=0){toastText('Der Fisch ist entwischt...');fishEnd()}}}
 const movingKeys=()=>keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight;
 
 // ================= Schmetterlinge =================
@@ -891,11 +891,11 @@ $('#dlg').addEventListener('pointerdown',e=>{if(e.target.closest('#dch'))return;
 // ================= Story =================
 const holmChat=['Ist das nicht ein herrlicher Tag auf Lumina? Kauz findet das auch – stimmt’s, Kauz? „Hu-huu!“','Kauz und ich passen schon seit vierzig Jahren auf diese Insel auf.','Man sagt, weit draußen im Meer schwimmen Thunfische. Riesige!','Wenn du nicht weiterweißt, schau auf dein Muschelfon. Da steht dein Auftrag.','Ich habe früher Sterne gezählt. Bei 4.812 bin ich eingeschlafen.','Am Schwarzen Brett hängen immer Wünsche der Inselbewohner. Schau ruhig mal vorbei!'];
 const CHAT={mira:['Hihi, hast du die Blumen am Strand gesehen? So hübsch!','Ich backe heute Möhrenkuchen. Möchtest du später ein Stück?','Dein Outfit steht dir richtig gut, {name}!','Ich hab mir vorgenommen, jeden Tag eine Blume zu malen.'],
- bruno:['Hmpf. … Na gut. Schön, dich zu sehen.','Ich hab heute drei Bäume gezählt. Sind alle noch da.','Angeln ist gut für die Nerven. Probier’s mal.','Wenn du Holz brauchst: Bäume ohne Früchte geben mehr her.'],
+ bruno:['Hmpf. ... Na gut. Schön, dich zu sehen.','Ich hab heute drei Bäume gezählt. Sind alle noch da.','Angeln ist gut für die Nerven. Probier’s mal.','Wenn du Holz brauchst: Bäume ohne Früchte geben mehr her.'],
  pip:['Juhuu! Das Lichterfest war der Wahnsinn!','Ich liebe das Meer! Am liebsten würde ich den ganzen Tag schwimmen.','Wusstest du, dass Kugelfische sich aufblasen können? Puff!','Komm mich mal besuchen, {name}! Ich hab ein Aquarium-Poster!']};
 const STORY=[
  {t:'Willkommen auf Lumina',d:'Sprich mit Holm auf dem Platz in der Inselmitte.',who:'holm',
-  done:['Ah, da bist du ja! Du musst {name} sein – {neu}! Willkommen auf Lumina!','Ich bin Holm, und die kleine Eule auf meiner Schulter ist Kauz. Sag Hallo, Kauz! „Hu-huu!“','Ich Ich kümmere mich hier um… nun ja, um so ziemlich alles.','Die Insel ist ein wenig verwildert. Aber gemeinsam machen wir sie wieder richtig gemütlich!','Hier, nimm diese Werkzeuge: eine Axt, eine Angel und einen Kescher.','Und 500 Taler Startgeld. Dein Zelt steht schon dort drüben im Westen.'],
+  done:['Ah, da bist du ja! Du musst {name} sein – {neu}! Willkommen auf Lumina!','Ich bin Holm, und die kleine Eule auf meiner Schulter ist Kauz. Sag Hallo, Kauz! „Hu-huu!“','Ich kümmere mich hier um... nun ja, um so ziemlich alles.','Die Insel ist ein wenig verwildert. Aber gemeinsam machen wir sie wieder richtig gemütlich!','Hier, nimm diese Werkzeuge: eine Axt, eine Angel und einen Kescher.','Und 500 Taler Startgeld. Dein Zelt steht schon dort drüben im Westen.'],
   fx(){S.tools={axe:1,rod:1,net:1};addMoney(500)}},
  {t:'Erste Schritte',d:'Sammle 5 Holz (Axt an Bäumen ohne Früchte) und 3 Früchte (Obstbäume schütteln).',who:'holm',prog:()=>[[inv('wood'),5,'Holz'],[inv('apple')+inv('pear'),3,'Früchte']],
   hint:'Obstbäume schüttelst du mit A. Bäume ohne Früchte geben dir mit der Axt Holz. Heb alles auf, was herunterfällt!',
@@ -903,11 +903,11 @@ const STORY=[
  {t:'Frühjahrsputz',d:'Reiße 8 Unkraut aus, damit die Insel wieder blüht.',who:'holm',prog:()=>[[S.stats.weeds,8,'Unkraut']],hint:'Unkraut sind die dunkelgrünen, struppigen Büschel. Einfach davor A drücken!',
   done:['Wunderbar! Man kann die Blumen förmlich aufatmen hören.','Nimm diese zwei Blumenbeete. Damit wird es noch bunter!'],fx(){give('flowerbed',2);addMoney(200)}},
  {t:'Ein echtes Zuhause',d:'Bringe Holm 15 Holz und 8 Stein für dein eigenes Haus.',who:'holm',prog:()=>[[inv('wood'),15,'Holz'],[inv('stone'),8,'Stein']],take:{wood:15,stone:8},hint:'Steine klopfst du mit der Axt von den großen grauen Felsen.',
-  done:['Ausgezeichnet! Das reicht für ein kleines, feines Haus.','Hämmer, hämmer… Kauz, gib mir mal den Nagel… fertig! Dein Haus steht!','Ich habe dir ein Bett und eine Stehlampe hineingelegt. Richte dich ein, wie du magst!'],fx(){S.built.house=1;give('bed');give('lamp');refreshBuildings()}},
+  done:['Ausgezeichnet! Das reicht für ein kleines, feines Haus.','Hämmer, hämmer... Kauz, gib mir mal den Nagel... fertig! Dein Haus steht!','Ich habe dir ein Bett und eine Stehlampe hineingelegt. Richte dich ein, wie du magst!'],fx(){S.built.house=1;give('bed');give('lamp');refreshBuildings()}},
  {t:'Ein Laden für Lumina',d:'Fange 3 Fische und bringe Holm 10 Holz und 5 Stein für einen Laden.',who:'holm',prog:()=>[[S.stats.fish,3,'Fische geangelt'],[inv('wood'),10,'Holz'],[inv('stone'),5,'Stein']],take:{wood:10,stone:5},hint:'Stell dich ans Ufer, schau aufs Wasser und drück A. Wenn das ! erscheint, schnell nochmal A!',
   done:['Was für ein Fang! Meine Freundin Kiki wollte schon immer einen Laden eröffnen.','Ihr Marktstand steht jetzt im Osten. Dort kannst du Dinge verkaufen und Möbel und Kleidung kaufen!','Und die Friseurin Alma hat im Westen einen Friseursalon eröffnet. Dort gibt es neue Frisuren – und jeden Tag kommen Trendfrisuren dazu!'],fx(){S.built.shop=1;refreshBuildings()}},
  {t:'Insel verschönern',d:'Stelle 3 Möbel oder Deko-Objekte draußen auf. (Muschelfon → Deko)',who:'holm',prog:()=>[[S.outdoor.length,3,'Deko draußen']],hint:'Öffne dein Muschelfon und tippe auf „Deko“. Wähle ein Objekt und platziere es vor dir.',
-  done:['Wie hübsch es geworden ist! Das hat sich bis aufs Festland herumgesprochen…','Mira, eine liebe junge Malerin, ist gerade mit ihrem Hasen Wolke eingezogen! Sag ihr doch mal Hallo.'],fx(){S.villagers.push('mira');refreshBuildings()}},
+  done:['Wie hübsch es geworden ist! Das hat sich bis aufs Festland herumgesprochen...','Mira, eine liebe junge Malerin, ist gerade mit ihrem Hasen Wolke eingezogen! Sag ihr doch mal Hallo.'],fx(){S.villagers.push('mira');refreshBuildings()}},
  {t:'Ein Willkommensgruß',d:'Bringe Mira 5 Blumen als Willkommensgeschenk.',who:'mira',prog:()=>[[inv('flower'),5,'Blumen']],take:{flower:5},
   done:['Oh! Sind die für mich? Die sind ja wunderschön!','Ich fühle mich jetzt schon wie zu Hause. Hier, ein Strohhut für dich – der steht dir bestimmt!','Ach ja, mein alter Freund Bruno ist auch hergezogen. Er wirkt grummelig, ist aber ein Schatz.'],fx(){S.clothes.push('hat:straw');S.villagers.push('bruno');refreshBuildings();toast('hat:straw','Strohhut erhalten!',1)}},
  {t:'Das alte Leuchtfeuer',d:'Bringe Holm 20 Stein, 10 Holz und 5 Muscheln, um den Leuchtturm zu reparieren.',who:'holm',prog:()=>[[inv('stone'),20,'Stein'],[inv('wood'),10,'Holz'],[inv('shell'),5,'Muscheln']],take:{stone:20,wood:10,shell:5},hint:'Muscheln findest du am Strand rund um die Insel.',
@@ -930,7 +930,7 @@ function talkNPC(n){const id=n.id,s=cur();n.talk=3;sfx('tick');
  const q=S.vreq[id];
  if(q&&q.it){if(qHave(q)>=q.n){dialog([Lw(id,`Oh, hast du ${q.n}× ${qName(q)} für mich?`,[['Ja, hier!',()=>{qTake(q);addMoney(q.rw);S.vreq[id]={cd:now()};const g=q.gift?giftRandom():null;dialog([Lw(id,`Danke, danke! Hier sind ${q.rw} Taler${g?' und ein kleines Geschenk':''} für dich!`)]);sfx('coin');save()}],['Noch nicht',()=>{}]])]);return}
   dialog([Lw(id,`Ich wünsche mir immer noch ${q.n}× ${qName(q)}. Kein Stress!`)]);return}
- if((!q||now()-(q.cd||0)>90e3)&&rnd()<.6){const nq=genQuest();S.vreq[id]=nq;save();dialog([Lw(id,pick(CHAT[id])),Lw(id,`Sag mal… könntest du mir ${nq.n}× ${qName(nq)} besorgen? Ich gebe dir ${nq.rw} Taler dafür!`)]);return}
+ if((!q||now()-(q.cd||0)>90e3)&&rnd()<.6){const nq=genQuest();S.vreq[id]=nq;save();dialog([Lw(id,pick(CHAT[id])),Lw(id,`Sag mal... könntest du mir ${nq.n}× ${qName(nq)} besorgen? Ich gebe dir ${nq.rw} Taler dafür!`)]);return}
  dialog([Lw(id,pick(CHAT[id]))])}
 // Nebenaufträge
 const QPOOL=[['wood',3,8],['stone',3,6],['apple',2,5],['pear',2,5],['shell',2,5],['flower',3,6],['fish',1,3],['bug',1,2],['weed',2,4]];
@@ -1089,7 +1089,7 @@ function bindXfer(){const box=$('#xfer');
    $('#xiC').innerHTML=`<div class="card" style="margin-top:10px"><h3>Spielstand von ${esc(d.name||'?')} laden?</h3><p>Dein aktueller Spielstand auf diesem Gerät wird dabei ersetzt.</p><div class="row" style="margin-top:10px"><button class="btn warn" id="xiY">Ja, laden</button><button class="btn alt" id="xiN">Abbrechen</button></div></div>`;
    $('#xiN').onclick=()=>{$('#xiC').innerHTML=''};$('#xiY').onclick=()=>{S=Object.assign(defState(),d);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}saveT=0;location.reload()}}}}
 function openHelp(){openSheet('Hilfe',`<div class="card help"><h3>Steuerung</h3><ul style="padding-left:18px;margin:8px 0 0">
-<li><b>Laufen:</b> Joystick unten links. Ganz nach außen ziehen = rennen.</li><li><b>Umsehen:</b> Irgendwo auf den Bildschirm tippen und wischen – links/rechts dreht, hoch/runter neigt die Kamera. Doppeltippen setzt sie zurück.</li><li><b>A-Knopf:</b> Die Aktion über dem Knopf ausführen (schütteln, pflücken, sprechen…).</li>
+<li><b>Laufen:</b> Joystick unten links. Ganz nach außen ziehen = rennen.</li><li><b>Umsehen:</b> Irgendwo auf den Bildschirm tippen und wischen – links/rechts dreht, hoch/runter neigt die Kamera. Doppeltippen setzt sie zurück.</li><li><b>A-Knopf:</b> Die Aktion über dem Knopf ausführen (schütteln, pflücken, sprechen...).</li>
 <li><b>Zoomen:</b> Mit zwei Fingern auseinander- oder zusammenziehen.</li><li><b>Muschelfon:</b> Oben rechts – Rucksack, Aufträge, Garderobe, Deko und mehr.</li><li><b>Tastatur:</b> WASD laufen, Leertaste = A, Tab = Muschelfon.</li></ul></div>
 <div class="card"><h3>Tipps</h3><p>Obstbäume schütteln, Bäume ohne Früchte mit der Axt hacken, Felsen beklopfen. Zum Angeln ans Ufer stellen und A drücken – beim „!“ schnell nochmal A! Die Tageszeit auf Lumina folgt der echten Uhrzeit. Nachts tanzen Glühwürmchen und die Fenster leuchten.</p></div>`)}
 
@@ -1202,9 +1202,16 @@ function voice(p){if(!AU.ctx||!S||!S.sfx)return;tone(p*(.85+rnd()*.35),.07,'tria
 // ================= Qualität & Größe =================
 function applyQ(){const dpr=window.devicePixelRatio||1;const q=S?S.q:'ultra';R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
-let lastW=0,lastH=0;function onResize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;lastW=w;lastH=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
+let lastW=0,lastH=0,lvhP=null;
+function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
+function viewSize(){let w=innerWidth,h=innerHeight;const de=document.documentElement;w=Math.max(w,de.clientWidth||0);h=Math.max(h,de.clientHeight||0);
+ if(!lvhP){lvhP=document.createElement('div');lvhP.style.cssText='position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvhP)}
+ h=Math.max(h,lvhP.offsetHeight||0);
+ if(isApp()&&screen.width&&screen.height){const land=w>h,L=Math.max(screen.width,screen.height),S=Math.min(screen.width,screen.height);if(land){if(Math.abs(w-L)<200)w=Math.max(w,L);h=Math.max(h,S)}else{w=Math.max(w,S);if(Math.abs(h-L)<260)h=Math.max(h,L)}}
+ return [w,h]}
+function onResize(){const [w,h]=viewSize();lastW=w;lastH=h;cv.style.width=w+'px';cv.style.height=h+'px';R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<.75?1.42:a<1.1?1.15:a>1.7?1.22:1.08}
-addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{if(cv.clientWidth!==lastW||cv.clientHeight!==lastH)onResize()},400);
+addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
 function orientAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}if(typeof window.orientation==='number')return(window.orientation+360)%360;return null}
 function orientCheck(){const a=orientAngle(),land=innerWidth>innerHeight;const bad=land&&a===270;$('#rot').classList.toggle('hide',!bad);if(bad){IN.m=0;IN.x=IN.y=0}}
 addEventListener('resize',orientCheck);addEventListener('orientationchange',()=>setTimeout(orientCheck,250));try{screen.orientation.addEventListener('change',orientCheck)}catch(e){}
