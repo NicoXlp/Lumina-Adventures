@@ -271,6 +271,19 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
 <div id="title" class="solid"><h1 class="logo"><img src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false"></h1><div id="tBtns"><div id="tLoad">Insel wird geladen...</div></div></div>
 </div>
 
+<div id="oops" class="hide" role="alert"><div class="board"><h2>Das hat nicht geklappt</h2><p id="oopsT">Das Spiel konnte nicht geladen werden. Dein Spielstand ist sicher.</p><button id="oopsB">Neu laden</button></div></div>
+<style>#oops{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:#f9b294}
+#oops .board{max-width:440px;padding:24px 28px;border-radius:28px;text-align:center;color:#fff3d8;background:var(--wood)}
+#oops p{line-height:1.35}#oops button{margin-top:6px;padding:13px 26px;border-radius:20px;background:#fff0d4;color:#5a3018}</style>
+<script>
+// Startschutz: statt eines leeren Bildschirms gibt es eine Meldung. "Neu laden" holt alle Spieldateien frisch, der Spielstand bleibt.
+const BOOT={ok:false};
+function oops(t){const o=document.getElementById('oops');if(t)document.getElementById('oopsT').textContent=t;o.classList.remove('hide')}
+document.getElementById('oopsB').onclick=async()=>{try{if(navigator.onLine!==false){for(const k of await caches.keys())if(k.startsWith('mobile-crossing'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}location.reload()};
+addEventListener('error',e=>{if(!BOOT.ok&&(!e.target||e.target===window||e.target.tagName==='SCRIPT'))oops()},true);
+addEventListener('unhandledrejection',()=>{if(!BOOT.ok&&document.getElementById('tLoad'))oops()});
+setTimeout(()=>{if(!BOOT.ok)oops()},45000);
+</script>
 <script src="three.min.js"></script>
 <script src="game.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
