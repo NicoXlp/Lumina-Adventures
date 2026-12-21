@@ -726,7 +726,7 @@ const CAMR={yaw:0,pitch:.8,yawT:0,pitchT:.8};let lookId=null,lastTap=0;
 const touch=$('#touch');
 function joyCenter(){const r=joyEl.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:r.width/2}}
 function joyStart(e){joyId=e.pointerId;joyEl.classList.add('on');joyMove(e)}
-function joyMove(e){const c=joyCenter();let dx=e.clientX-c.x,dy=e.clientY-c.y;const d=Math.hypot(dx,dy),mx=c.r*.72;if(d>mx){dx*=mx/d;dy*=mx/d}knob.style.transform=`translate(${dx}px,${dy}px)`;IN.x=dx/mx;IN.y=dy/mx;IN.m=Math.min(1,d/mx)}
+function joyMove(e){const c=joyCenter();let [dx,dy]=toStage(e.clientX-c.x,e.clientY-c.y);const d=Math.hypot(dx,dy),mx=c.r*.72;if(d>mx){dx*=mx/d;dy*=mx/d}knob.style.transform=`translate(${dx}px,${dy}px)`;IN.x=dx/mx;IN.y=dy/mx;IN.m=Math.min(1,d/mx)}
 function joyEnd(){joyId=null;IN.m=0;IN.x=IN.y=0;knob.style.transform='';joyEl.classList.remove('on')}
 joyEl.addEventListener('pointerdown',e=>{e.preventDefault();auInit();try{joyEl.setPointerCapture(e.pointerId)}catch(_){}joyStart(e)});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
@@ -734,7 +734,7 @@ joyEl.addEventListener('pointerup',e=>{if(e.pointerId===joyId)joyEnd()});joyEl.a
 touch.addEventListener('pointerdown',e=>{auInit();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){lookId=null;const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)||1;GM.z0=zoomT;return}
  lookId=e.pointerId;const now=performance.now();if(now-lastTap<300){CAMR.yawT=P.in?0:CAMR.yawT-Math.atan2(Math.sin(CAMR.yawT),Math.cos(CAMR.yawT));CAMR.pitchT=.8;zoomT=1}lastTap=now});
-touch.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)return;const dx=e.clientX-pr.x,dy=e.clientY-pr.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+touch.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)return;const [dx,dy]=toStage(e.clientX-pr.x,e.clientY-pr.y);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];zoomT=clamp(GM.z0*pinch0/(Math.hypot(a.x-b.x,a.y-b.y)||1),.55,1.5);return}
  if(e.pointerId===lookId&&GM.mode==='play'){CAMR.yawT-=dx*.0065;CAMR.pitchT=clamp(CAMR.pitchT+dy*.004,P.in?.55:.18,P.in?1.05:1.2);if(P.in)CAMR.yawT=clamp(CAMR.yawT,-.6,.6)}});
 const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(e.pointerId===lookId)lookId=null};
@@ -838,7 +838,7 @@ function updFish(dt){if(FISH.ph==='idle')return;if(IN.m>.3||movingKeys()){fishEn
  const b=FISH.bob;FISH.t-=dt;const tip=new THREE.Vector3();const tl=P.ch.getObjectByName('tool');if(tl){tl.localToWorld(tip.set(0,1.3,0))}
  const pos=FISH.line.geometry.attributes.position;pos.setXYZ(0,tip.x,tip.y,tip.z);pos.setXYZ(1,b.position.x,b.position.y+.05,b.position.z);pos.needsUpdate=true;
  if(FISH.ph==='wait'){b.position.y=.02+Math.sin(U.t.value*3)*.02;if(FISH.t<1.2&&FISH.t>1.1&&rnd()<.5)b.position.y-=.05;if(FISH.t<=0){FISH.ph='bite';FISH.t=.95;sfx('plop');splash(FISH.x,FISH.z);$('#bang').classList.remove('hide')}}
- else if(FISH.ph==='bite'){b.position.y=-.12+Math.sin(U.t.value*30)*.03;const v=b.position.clone();v.y+=.6;v.project(cam);const bg=$('#bang');bg.style.left=(v.x*.5+.5)*innerWidth+'px';bg.style.top=(-v.y*.5+.5)*innerHeight+'px';if(FISH.t<=0){toastText('Der Fisch ist entwischt...');fishEnd()}}}
+ else if(FISH.ph==='bite'){b.position.y=-.12+Math.sin(U.t.value*30)*.03;const v=b.position.clone();v.y+=.6;v.project(cam);const bg=$('#bang');bg.style.left=(v.x*.5+.5)*VIEW.w+'px';bg.style.top=(-v.y*.5+.5)*VIEW.h+'px';if(FISH.t<=0){toastText('Der Fisch ist entwischt...');fishEnd()}}}
 const movingKeys=()=>keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight;
 
 // ================= Schmetterlinge =================
@@ -851,7 +851,7 @@ function updBflies(dt,night){for(const b of W.bflies){b.t+=dt;const sp=b.flee>0?
 // ================= Haus betreten =================
 function enterHouse(){fade(()=>{P.in=true;P.x=RX;P.z=RZ+2.8;P.rot=PI;camSnap=1;CAMR.yaw=CAMR.yawT=0;CAMR.pitch=CAMR.pitchT=.8;$('#dWall').classList.toggle('hide',!DECO.on);$('#dFloor').classList.toggle('hide',!DECO.on)});sfx('door')}
 function exitHouse(){fade(()=>{P.in=false;P.x=POS.house[0];P.z=POS.house[1]+2.4;P.rot=0;camSnap=1;CAMR.yaw=CAMR.yawT=0;CAMR.pitch=CAMR.pitchT=.8;$('#dWall').classList.add('hide');$('#dFloor').classList.add('hide')});sfx('door')}
-let fadeEl=null;function fade(mid){if(!fadeEl){fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#2a2018;opacity:0;pointer-events:none;transition:opacity .28s;z-index:35';document.body.appendChild(fadeEl)}fadeEl.style.opacity=1;P.lock=1;setTimeout(()=>{mid();setTimeout(()=>{fadeEl.style.opacity=0;P.lock=0},120)},300)}
+let fadeEl=null;function fade(mid){if(!fadeEl){fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#2a2018;opacity:0;pointer-events:none;transition:opacity .28s;z-index:35';$('#stage').appendChild(fadeEl)}fadeEl.style.opacity=1;P.lock=1;setTimeout(()=>{mid();setTimeout(()=>{fadeEl.style.opacity=0;P.lock=0},120)},300)}
 
 // ================= Deko-Modus =================
 const DECO={on:false,id:null,r:0,ghost:null,cells:null,ok:false};
@@ -1073,7 +1073,7 @@ function openMap(){openSheet('Inselkarte','<canvas id="mapc" width="900" height=
  const [px,py]=P.in?tp(POS.house[0],POS.house[1]):tp(P.x,P.z);x.fillStyle='#ffd24a';x.beginPath();x.arc(px,py,20,0,TAU);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=5;x.stroke();x.fillStyle='#4a3a28';x.font='800 30px "Baloo 2",sans-serif';x.fillText('Du',px,py+52)})}
 function openSettings(){const render=()=>{$('#shB').innerHTML=`<div class="lbl">Grafikqualität</div><div class="row">${[['ultra','Ultra'],['hoch','Hoch'],['akku','Akku sparen']].map(([k,n])=>`<button class="chip ${S.q===k?'on':''}" data-q="${k}">${n}</button>`).join('')}</div>
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Ultra nutzt die volle Auflösung und feine Schatten des iPhone 17 Pro Max und iPad.</p>
- <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Querformat: Gerät nach links drehen. Hochkant funktioniert auch.</p>
+ <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Mobile Crossing läuft immer im Querformat: Gerät nach links drehen.</p>
  <div class="lbl">Klang</div><div class="row"><button class="chip ${S.music?'on':''}" id="mu">Musik ${S.music?'an':'aus'}</button><button class="chip ${S.sfx?'on':''}" id="sx">Geräusche ${S.sfx?'an':'aus'}</button></div>
  <div class="lbl">Spielstand übertragen</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Kopiere deinen Spielstand als Code und füge ihn in der Web-App oder auf einem anderen Gerät wieder ein.</p><div class="row"><button class="btn alt" id="exS">Spielstand kopieren</button><button class="btn alt" id="imS">Spielstand einfügen</button></div><div id="xfer"></div>
  <div class="lbl">Spielstand</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><div class="row"><button class="btn warn" id="rs">Neu beginnen</button></div><div id="rsc"></div>`;
@@ -1203,20 +1203,20 @@ function voice(p){if(!AU.ctx||!S||!S.sfx)return;tone(p*(.85+rnd()*.35),.07,'tria
 function applyQ(){const dpr=window.devicePixelRatio||1;const q=S?S.q:'ultra';R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
 let lastW=0,lastH=0,lvhP=null;
-// iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des unteren Bildrands gefüllt
+// iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
 const SF={t:0,px:new Uint8Array(4),on:false};
 function stripFill(now){if(now-SF.t<300)return;SF.t=now;
  const land=innerWidth>innerHeight,L=Math.max(screen.width,screen.height),Sx=Math.min(screen.width,screen.height),gap=(land?Sx:L)-innerHeight;
  if(!(isApp()&&gap>12)){if(SF.on){document.documentElement.style.background='';SF.on=false}return}
- const gl=R.getContext(),W=gl.drawingBufferWidth,ttl=!$('#title').classList.contains('hide'),cols=[];
- for(let i=0;i<9;i++){const x=Math.min(W-1,Math.round((i+.5)/9*W));let r=0,g=0,b=0;for(const y of[1,4]){gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,SF.px);r+=SF.px[0];g+=SF.px[1];b+=SF.px[2]}r/=2;g/=2;b/=2;
-  if(ttl){r=r*.65+255*.35;g=g*.65+250*.35;b=b*.65+240*.35}cols.push(`rgb(${r|0},${g|0},${b|0})`)}
+ const gl=R.getContext(),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,ttl=!$('#title').classList.contains('hide'),cols=[];
+ for(let i=0;i<9;i++){const f=(i+.5)/9;let r=0,g=0,b=0;for(const o of[1,4]){gl.readPixels(VIEW.rot?W-1-o:Math.floor(f*W),VIEW.rot?Math.floor(f*H):o,1,1,gl.RGBA,gl.UNSIGNED_BYTE,SF.px);r+=SF.px[0];g+=SF.px[1];b+=SF.px[2]}r/=2;g/=2;b/=2;
+  if(ttl){const k=VIEW.rot?.35*Math.max(0,(.6-f)/.6):.35;r+=(255-r)*k;g+=(250-g)*k;b+=(240-b)*k}cols.push(`rgb(${r|0},${g|0},${b|0})`)}
  const de=document.documentElement;de.style.backgroundColor=cols[4];de.style.backgroundImage=`linear-gradient(to right,${cols.join(',')})`;SF.on=true}
 
 function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
 function viewSize(){const vv=window.visualViewport;return [Math.round(innerWidth),Math.round(Math.max(innerHeight,vv?vv.height:0))]}
-function onResize(){const [w,h]=viewSize();lastW=w;lastH=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?50:w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
-function camK(){const a=cam.aspect;return a<.75?1.42:a<1.1?1.15:a>1.7?1.22:1.08}
+function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
+function camK(){const a=cam.aspect;return a<1.1?1.15:a>1.7?1.22:1.08}
 addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
 function orientAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}if(typeof window.orientation==='number')return(window.orientation+360)%360;return null}
 function orientCheck(){const a=orientAngle(),land=innerWidth>innerHeight;const bad=land&&a===270;$('#rot').classList.toggle('hide',!bad);if(bad){IN.m=0;IN.x=IN.y=0}}

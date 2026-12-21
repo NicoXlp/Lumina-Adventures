@@ -29,6 +29,28 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 </head>
 <body>
 <style>
+/* Bühne: immer Querformat. Hält man das Handy hochkant, wird sie um 90° gedreht (.rot), sodass man es nach links dreht. */
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform:translate(0,0);transform-origin:0 0;container:stage/size}
+#stage.rot{--sal:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-left,0px)}
+#stage.rot #shB{touch-action:pan-x pan-y}
+</style>
+<div id="stage">
+<script>
+// VIEW: Größe der Bühne im Spiel (w,h), rot = um 90° gedreht
+const VIEW={w:0,h:0,rot:false,vw:0};
+function layoutStage(){const vv=window.visualViewport,w=Math.round(innerWidth),h=Math.round(Math.max(innerHeight,vv?vv.height:0)),st=document.getElementById('stage');
+ // Bildschirmtastatur kann das Fenster verkleinern: beim Tippen die Drehung beibehalten
+ const typing=/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')&&w===VIEW.vw;
+ const tall=typing?VIEW.rot:h>w;VIEW.vw=w;VIEW.rot=tall&&matchMedia('(pointer:coarse)').matches;
+ let x=0,y=0;
+ if(VIEW.rot){VIEW.w=h;VIEW.h=w;x=w}
+ else{VIEW.w=w;VIEW.h=h>w?Math.round(w*.625):h;y=Math.round((h-VIEW.h)/2)}
+ st.style.width=VIEW.w+'px';st.style.height=VIEW.h+'px';st.style.transform=`translate(${x}px,${y}px)`+(VIEW.rot?' rotate(90deg)':'');st.classList.toggle('rot',VIEW.rot)}
+// Bildschirm-Bewegung in Bühnen-Richtung umrechnen
+function toStage(dx,dy){return VIEW.rot?[dy,-dx]:[dx,dy]}
+layoutStage();
+</script>
+<style>
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #touch{position:fixed;inset:0}
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -42,7 +64,7 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 #phoneBtn{position:absolute;right:calc(12px + var(--sar));top:calc(8px + var(--sat));width:58px;height:58px;border-radius:50%;background:#fffbf0;box-shadow:0 4px 0 #e2d2ae,0 10px 20px rgba(60,40,10,.18);display:grid;place-items:center}
 #phoneBtn svg{width:30px;height:30px}
 #phoneBtn .dot{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:#ff4f6d;border:3px solid #fff}
-#quest{position:absolute;left:calc(12px + var(--sal));top:calc(62px + var(--sat));max-width:min(290px,60vw);background:rgba(255,251,240,.86);border-radius:20px;padding:9px 14px 10px;box-shadow:0 3px 0 rgba(170,140,90,.22),0 8px 18px rgba(60,40,10,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#quest{position:absolute;left:calc(12px + var(--sal));top:calc(62px + var(--sat));max-width:min(290px,60cqw);background:rgba(255,251,240,.86);border-radius:20px;padding:9px 14px 10px;box-shadow:0 3px 0 rgba(170,140,90,.22),0 8px 18px rgba(60,40,10,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #quest small{display:block;font-size:11.5px;color:var(--teal);font-weight:900;letter-spacing:.02em}
 #quest b{display:block;overflow-wrap:break-word;font:800 16px/1.15 'Baloo 2',sans-serif;margin-top:1px}
 #qp{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.16}
@@ -50,7 +72,7 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 #joy{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));width:140px;height:140px;border-radius:50%;background:rgba(255,251,240,.28);border:4px solid rgba(255,251,240,.85);box-shadow:0 6px 18px rgba(60,40,10,.15);touch-action:none;transition:background .15s}
 #joy.on{background:rgba(255,251,240,.45)}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#fffbf0;box-shadow:0 4px 0 #d9c49a,0 6px 14px rgba(0,0,0,.18);pointer-events:none}
-#actWrap{position:absolute;right:calc(18px + var(--sar));bottom:calc(24px + var(--sab));display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(50vw - 20px)}
+#actWrap{position:absolute;right:calc(18px + var(--sar));bottom:calc(24px + var(--sab));display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(50cqw - 20px)}
 #actLbl{background:#6b5436;color:#fffbf0;border-radius:16px;padding:6px 14px;font-size:14px;line-height:1.12;box-shadow:0 4px 12px rgba(0,0,0,.15);text-align:center;max-width:100%;transition:opacity .15s}
 #actLbl:empty{opacity:0}
 #btnA{width:88px;height:88px;border-radius:50%;background:#fffbf0;border:5px solid #f3e6c8;box-shadow:0 5px 0 #d9c49a,0 12px 22px rgba(60,40,10,.22);color:#6b5436;font:800 38px/1 'Baloo 2',sans-serif;padding-top:4px}
@@ -98,10 +120,10 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 #sheet{position:fixed;inset:0;background:rgba(40,30,15,.32);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .sh-in{width:min(760px,100%);max-height:calc(100% - 40px - var(--sat));background:var(--cream);border-radius:34px 34px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .28s cubic-bezier(.2,.9,.3,1.1);padding-bottom:var(--sab)}
-@media (min-width:820px) and (min-height:600px){#sheet{align-items:center}.sh-in{border-radius:34px;max-height:86%}}
+@container stage (min-width:820px) and (min-height:600px){#sheet{align-items:center}.sh-in{border-radius:34px;max-height:86%}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 .sh-in header{display:flex;align-items:center;gap:10px;padding:18px 18px 10px 24px}
-.sh-in h2{font-size:clamp(21px,6vw,28px);flex:1;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.sh-in h2{font-size:clamp(21px,6cqw,28px);flex:1;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 #shX{width:44px;height:44px;border-radius:50%;background:var(--cream2);font-size:26px;line-height:1}
 #shB{overflow:auto;padding:4px 18px 22px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;padding:6px 4px 10px}
@@ -133,7 +155,7 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 .btn:disabled{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ward{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:520px){.ward{grid-template-columns:minmax(0,1fr)}.ward .pv{max-width:180px;margin:0 auto}}
+@container stage (max-width:520px){.ward{grid-template-columns:minmax(0,1fr)}.ward .pv{max-width:180px;margin:0 auto}}
 .pv{background:radial-gradient(circle at 50% 40%,#fff,#f6ecd6);border-radius:26px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
 .pv img{width:100%;height:100%;object-fit:contain}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
@@ -154,10 +176,9 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
 <style>
 #title{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px calc(48px + var(--sab));background:linear-gradient(180deg,rgba(143,216,242,0) 40%,rgba(255,250,240,.35))}
 #title.solid{background:linear-gradient(180deg,#8fd8f2,#c9f0ff 55%,#fff4dc)}
-.logo{position:absolute;top:calc(6vh + var(--sat));left:0;right:0;display:flex;justify-content:center;padding:0 12px}
-.logo svg{width:min(92vw,560px,62vh);height:auto;display:block;filter:drop-shadow(0 14px 24px rgba(80,50,10,.22));animation:lgIn .8s cubic-bezier(.2,1.4,.4,1)}
+.logo{position:absolute;top:calc(6cqh + var(--sat));left:0;right:0;display:flex;justify-content:center;padding:0 12px}
+.logo img{width:min(92cqw,560px,62cqh);height:auto;display:block;filter:drop-shadow(0 14px 24px rgba(80,50,10,.22));animation:lgIn .8s cubic-bezier(.2,1.4,.4,1)}
 @keyframes lgIn{from{transform:scale(.85) translateY(-10px);opacity:0}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #tBtns{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:12px;align-items:center;width:min(340px,100%)}
 .inst{width:100%;box-sizing:border-box}
 #tBtns button{width:100%;padding:17px;border-radius:999px;font:800 22px/1 'Baloo 2',sans-serif;background:var(--cream);box-shadow:0 10px 26px rgba(0,0,0,.2),inset 0 -5px 0 rgba(0,0,0,.08)}
@@ -169,15 +190,14 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
 #rot>div{max-width:min(440px,100%)}
 #rot svg{width:110px;height:110px;animation:turnL 2.2s ease-in-out infinite}
 @keyframes turnL{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0deg)}}
-#rot h2{font-size:clamp(22px,5vw,30px);margin:14px 0 8px;color:#5a4630;overflow-wrap:break-word}
+#rot h2{font-size:clamp(22px,5cqw,30px);margin:14px 0 8px;color:#5a4630;overflow-wrap:break-word}
 #rot p{margin:0;color:#8a7558;font-size:16px;line-height:1.18;overflow-wrap:break-word}
 #fsBtn{font:800 16px/1 'M PLUS Rounded 1c',sans-serif!important;padding:12px!important;background:rgba(255,251,240,.8)!important;box-shadow:0 3px 0 #d9c49a!important}
-@media (orientation:landscape) and (max-height:540px){
- .logo{top:calc(2vh + var(--sat))}
- .logo svg{width:min(58vw,86vh)}
- #title{padding-bottom:calc(16px + var(--sab))}
- #tBtns{flex-direction:row;flex-wrap:wrap;width:min(520px,100%)}
- #tBtns .inst{flex-basis:100%}
+@container stage (max-height:540px){
+ .logo{top:var(--sat);bottom:var(--sab);left:var(--sal);right:46cqw;align-items:center}
+ .logo img{width:min(50cqw,92cqh)}
+ #title{align-items:flex-end;justify-content:center;padding:var(--sat) calc(5cqw + var(--sar)) var(--sab)}
+ #tBtns{width:min(340px,36cqw)}
  #tBtns button{padding:14px;font-size:19px}
  #tl{gap:6px;top:calc(8px + var(--sat))}
  .pill{padding:5px 12px;gap:6px}
@@ -185,7 +205,7 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  #clock span{font-size:12px}
  #phoneBtn{width:50px;height:50px;top:calc(6px + var(--sat))}
  #phoneBtn svg{width:26px;height:26px}
- #quest{top:calc(50px + var(--sat));max-width:min(240px,30vw);padding:6px 12px 7px;cursor:pointer}
+ #quest{top:calc(50px + var(--sat));max-width:min(240px,30cqw);padding:6px 12px 7px;cursor:pointer}
  #quest small{display:none}
  #quest b{font-size:15px}
  #quest:not(.open) #qp{display:none}
@@ -197,55 +217,16 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  .sh-in{max-height:calc(100% - 12px - var(--sat));width:min(820px,calc(100% - 24px - var(--sal) - var(--sar)))}
  .sh-in header{padding:12px 16px 6px 22px}
  .ward{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
- #mapc{max-width:min(520px,72vh)}
+ #mapc{max-width:min(520px,72cqh)}
  #joy{width:112px;height:112px;left:calc(14px + var(--sal));bottom:calc(12px + var(--sab))}
  #knob{width:54px;height:54px;margin:-27px 0 0 -27px}
  #btnA{width:74px;height:74px;font-size:32px}
  #actWrap{right:calc(14px + var(--sar));bottom:calc(14px + var(--sab))}
 }
 </style>
-<div id="rot" class="hide" role="alert"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="6" fill="#fffbf0" stroke="#6b5436" stroke-width="3"/><rect x="24" y="12" width="16" height="38" rx="2" fill="#8fd8f2"/><circle cx="32" cy="54" r="1.8" fill="#6b5436"/></svg><h2>Bitte nach links drehen</h2><p>Im Querformat spielt sich Mobile Crossing, wenn du dein Gerät nach links drehst. Hochkant geht natürlich auch.</p></div></div>
-<div id="title" class="solid"><div class="logo"><h1 class="sr">Mobile Crossing</h1>
-<svg viewBox="0 0 600 400" role="img" aria-label="Mobile Crossing">
- <defs>
-  <linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8f2"/><stop offset="1" stop-color="#d8f3ff"/></linearGradient>
-  <clipPath id="lgClip"><circle cx="300" cy="118" r="96"/></clipPath>
- </defs>
- <circle cx="300" cy="124" r="104" fill="#d9c49a"/>
- <circle cx="300" cy="118" r="104" fill="#fffbf0"/>
- <g clip-path="url(#lgClip)">
-  <rect x="190" y="10" width="220" height="220" fill="url(#lgSky)"/>
-  <circle cx="352" cy="74" r="26" fill="#ffd96a"/><circle cx="352" cy="74" r="36" fill="#ffd96a" opacity=".25"/>
-  <path d="M220 62c8-10 26-10 32 0 10-2 18 6 14 14h-52c-6-6 0-14 6-14z" fill="#fff" opacity=".9"/>
-  <rect x="190" y="150" width="220" height="80" fill="#4fc0dc"/>
-  <path d="M190 160q18-8 36 0t36 0 36 0 36 0 36 0 36 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
-  <path d="M206 166q94-58 188 0z" fill="#f4e2b2"/>
-  <path d="M226 158q74-46 148 0q-74 6-148 0z" fill="#58b84a"/>
-  <path d="M286 152q4-38 18-62" fill="none" stroke="#a8703c" stroke-width="9" stroke-linecap="round"/>
-  <g fill="#4aa83f"><path d="M304 90q-34-6-48 14q22-8 48-14z"/><path d="M304 90q30-14 50 4q-24-4-50-4z"/><path d="M304 90q-12-26-36-28q18 12 36 28z"/><path d="M304 90q20-22 42-18q-22 4-42 18z"/></g>
-  <circle cx="300" cy="96" r="5" fill="#8a9a4a"/><circle cx="309" cy="98" r="5" fill="#8a9a4a"/>
-  <path d="M248 146c0-6 6-10 12-10s10 6 10 10" fill="#ff8fb0"/><path d="M340 148c0-5 5-9 10-9s9 5 9 9" fill="#ffd23a"/>
-  <path d="M190 196q18-8 36 0t36 0 36 0 36 0 36 0 36 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
- </g>
- <circle cx="300" cy="118" r="96" fill="none" stroke="#fffbf0" stroke-width="10"/>
- <g font-family="'Baloo 2',sans-serif" font-weight="800" text-anchor="middle" paint-order="stroke" stroke-linejoin="round">
-  <text x="300" y="262" font-size="92" fill="#ff9a5c" stroke="#7a4a24" stroke-width="20" transform="rotate(-4 300 240)">Mobile</text>
-  <text x="300" y="262" font-size="92" fill="#ffb06c" stroke="#fffbf0" stroke-width="8" transform="rotate(-4 300 240)">Mobile</text>
-  <text x="300" y="338" font-size="84" fill="#3fbf9b" stroke="#2a5a48" stroke-width="20" transform="rotate(-2 300 320)">Crossing</text>
-  <text x="300" y="338" font-size="84" fill="#4fd0aa" stroke="#fffbf0" stroke-width="8" transform="rotate(-2 300 320)">Crossing</text>
- </g>
- <g transform="translate(300 370)">
-  <path d="M-200 -4 L-150 -12 L-150 24 L-200 30 L-182 13 Z" fill="#e08a40"/>
-  <path d="M200 -4 L150 -12 L150 24 L200 30 L182 13 Z" fill="#e08a40"/>
-  <path d="M-150 -12 L-130 -2 L-130 28 L-150 24 Z" fill="#b8692c"/>
-  <path d="M150 -12 L130 -2 L130 28 L150 24 Z" fill="#b8692c"/>
-  <path d="M-142 -16 Q0 0 142 -16 L142 22 Q0 38 -142 22 Z" fill="#f4a862"/>
-  <path d="M-142 -16 Q0 0 142 -16 L142 -9 Q0 7 -142 -9 Z" fill="#ffc48a"/>
-  <path d="M-134 -8 Q0 8 134 -8" fill="none" stroke="#fffbf0" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>
-  <path d="M-134 15 Q0 31 134 15" fill="none" stroke="#fffbf0" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>
-  <path d="M-86.0,-2.0 L-83.9,3.1 L-78.4,3.5 L-82.6,7.1 L-81.3,12.5 L-86.0,9.6 L-90.7,12.5 L-89.4,7.1 L-93.6,3.5 L-88.1,3.1Z" fill="#fffbf0"/><path d="M0.0,-1.0 L2.9,6.0 L10.5,6.6 L4.7,11.5 L6.5,18.9 L0.0,14.9 L-6.5,18.9 L-4.7,11.5 L-10.5,6.6 L-2.9,6.0Z" fill="#fffbf0"/><path d="M86.0,-2.0 L88.1,3.1 L93.6,3.5 L89.4,7.1 L90.7,12.5 L86.0,9.6 L81.3,12.5 L82.6,7.1 L78.4,3.5 L83.9,3.1Z" fill="#fffbf0"/><circle cx="-43" cy="9" r="3.2" fill="#fffbf0" opacity=".85"/><circle cx="43" cy="9" r="3.2" fill="#fffbf0" opacity=".85"/><circle cx="-122" cy="2" r="3.2" fill="#fffbf0" opacity=".85"/><circle cx="122" cy="2" r="3.2" fill="#fffbf0" opacity=".85"/>
- </g>
-</svg></div><div id="tBtns"><div id="tLoad">Insel wird geladen...</div></div></div>
+<div id="rot" class="hide" role="alert"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="6" fill="#fffbf0" stroke="#6b5436" stroke-width="3"/><rect x="24" y="12" width="16" height="38" rx="2" fill="#8fd8f2"/><circle cx="32" cy="54" r="1.8" fill="#6b5436"/></svg><h2>Bitte nach links drehen</h2><p>Im Querformat spielt sich Mobile Crossing, wenn du dein Gerät nach links drehst.</p></div></div>
+<div id="title" class="solid"><h1 class="logo"><img src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false"></h1><div id="tBtns"><div id="tLoad">Insel wird geladen...</div></div></div>
+</div>
 
 <script src="three.min.js"></script>
 <script src="game.js"></script>
