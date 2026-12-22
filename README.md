@@ -116,7 +116,7 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 
 | Name | Wer ist das? | Tier |
 |---|---|---|
-| **Holm** | kümmert sich um die Insel und gibt dir die Hauptaufträge | Eule Kauz |
+| **Holm** | kümmert sich um die Insel und gibt dir die Hauptaufträge | Eule Kauz, fliegt neben Holm her |
 | **Kiki** | führt den Laden | Katze Mango |
 | **Alma** | führt den Friseursalon | Hund Locke |
 | **Mira** | Malerin, liebt Blumen | Hase Wolke |
@@ -126,7 +126,7 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 Nicht alle sind von Anfang an da. Sie ziehen im Lauf der Geschichte ein.
 
 ## Haus und Deko
-Sobald dein Haus steht, kannst du es betreten und einrichten. Auch die Insel selbst darfst du schmücken.
+Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
 - **21 Möbel und Deko-Objekte**, zum Beispiel Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
 - **Deko-Modus:** Objekt auswählen, drehen und vor dir abstellen. Die Vorschau zeigt, ob der Platz frei ist. Mit A hebst du Dinge wieder auf.
@@ -137,15 +137,18 @@ Sobald dein Haus steht, kannst du es betreten und einrichten. Auch die Insel sel
 Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ändern:
 
 - männlich, weiblich oder divers
+- **6 Körperformen:** Schlank, Dünn, Trainiert, Normal, Curvy und Chubby
 - Hautton, Augenform, Augenfarbe, Bart und Brille
 - **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
 - **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
 - Hüte, Oberteile, Unterteile und Schuhe, frei kombinierbar
 
-Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen.
+Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
+
+Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Lange Haare schwingen beim Laufen mit und wehen im Wind.
 
 ## Dein Haustier
-Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fellfarbe und eigenem Namen. Dein Tier folgt dir überallhin und lässt sich gern streicheln. Du kannst es jederzeit wechseln oder ohne Haustier spielen.
+Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fellfarbe und eigenem Namen. Dein Tier folgt dir überallhin und lässt sich gern streicheln. Dabei gehst du in die Hocke, und dein Tier freut sich mit kleinen Herzen. Du kannst es jederzeit wechseln oder ohne Haustier spielen.
 
 ## Läden und Taler
 Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
@@ -169,7 +172,7 @@ Dein Handy auf der Insel:
 | Hilfe | Steuerung und Tipps |
 
 ## Tag und Nacht
-Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends ändern sich Himmel und Licht. Nachts funkeln Sterne und Glühwürmchen, Laternen und Fenster leuchten, und der reparierte Leuchtturm scheint über das Meer.
+Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends ändern sich Himmel, Wolken und Licht. Nachts steht der Mond am Himmel. Nachts funkeln Sterne und Glühwürmchen, Laternen und Fenster leuchten, und der reparierte Leuchtturm strahlt warm über die Insel.
 
 ## Spielstand und Einstellungen
 - **Automatisch gespeichert:** Dein Fortschritt liegt nur auf deinem Gerät. Es gibt kein Konto und keine Anmeldung.
