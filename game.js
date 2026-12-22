@@ -319,7 +319,7 @@ const scene=new THREE.Scene();scene.onBeforeRender=blickAn;scene.onAfterRender=(
 // Nahes zuerst, dann der Boden, zuletzt der Himmel: Verdecktes muss die Grafikkarte nicht ausrechnen
 R.setOpaqueSort((a,b)=>a.renderOrder-b.renderOrder||(a.object._nah||0)-(b.object._nah||0)||a.program.id-b.program.id||a.material.id-b.material.id||a.z-b.z||a.id-b.id);
 scene.fog=new THREE.Fog(0xffe0bd,60,200);
-const cam=new THREE.PerspectiveCamera(30,1,.1,1000);
+const cam=new THREE.PerspectiveCamera(30,1,.4,1000);
 const U={t:{value:0}};scene.add(cam);
 const tint=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshBasicMaterial({color:0xffffff,blending:THREE.MultiplyBlending,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false}));tint.position.z=-.6;tint.renderOrder=999;tint.frustumCulled=false;cam.add(tint);const TINT=C('#d9d2ea');
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a7a5a,.7);scene.add(hemi);
@@ -483,11 +483,11 @@ const imDaw=(x,z,m)=>beiDaw(x,z,m)||imFlor(x,z,m);
 function beiDaw(x,z,m){x-=POS.dawson[0];z-=POS.dawson[1];const X=x*Math.cos(DAWA)-z*Math.sin(DAWA),Z=x*Math.sin(DAWA)+z*Math.cos(DAWA);return Math.abs(X)<2.2+m&&Math.abs(Z)<2.15+m||Math.abs(X)<.6+m&&Z>0&&Z<3.3+m}
 function imBau(x,z,m){return BAU.some(([a,b,w,d,q])=>{x-=a;z-=b;const X=d?x*Math.cos(q)-z*Math.sin(q):0,Z=d?x*Math.sin(q)+z*Math.cos(q):0,r=d?Math.abs(X)<w+m&&Math.abs(Z)<d+m:Math.hypot(x,z)<w+m;x+=a;z+=b;return r})}
 // Viele gleiche Dinge (Gras, Steine, Laub) nach Gegend aufteilen, damit nur die sichtbaren Gegenden gezeichnet werden
-function gegenden(im,wo){const G=im.geometry,n=im.count,F=20,K=new Map(),m=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();if((G.index?G.index.count:G.attributes.position.count)/3*n<6e3){wo.add(im);return}
+const GEG=[];function gegenden(im,wo){GEG.push(im);const G=im.geometry,n=im.count,F=20,K=new Map(),m=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();if((G.index?G.index.count:G.attributes.position.count)/3*n<6e3){wo.add(im);return}
  if(!G.boundingSphere)G.computeBoundingSphere();const s=new THREE.Sphere();for(let i=0;i<n;i++){im.getMatrixAt(i,m);v.setFromMatrixPosition(m);const k=Math.floor(v.x/F)+','+Math.floor(v.z/F);K.has(k)?K.get(k).push(i):K.set(k,[i])}
  for(const L of K.values()){const g=new THREE.BufferGeometry();for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.setIndex(G.index);const q=new THREE.InstancedMesh(g,im.material,L.length),b=new THREE.Box3(),e=new THREE.Vector3();
   L.forEach((i,j)=>{im.getMatrixAt(i,m);q.setMatrixAt(j,m);if(im.instanceColor){im.getColorAt(i,c);q.setColorAt(j,c)}s.copy(G.boundingSphere).applyMatrix4(m);g.mass=Math.max(g.mass||0,m.getMaxScaleOnAxis());e.setScalar(s.radius+.3);b.expandByPoint(v.copy(s.center).add(e));b.expandByPoint(v.copy(s.center).sub(e))});
-  g.kasten=b;g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());q.frustumCulled=true;wo.add(q)}}
+  g.kasten=b;g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());q.frustumCulled=true;wo.add(q);GEG.push(q)}GEG.splice(GEG.indexOf(im),1)}
 // Gras-Büschel (instanziert, wiegend)
 const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide});
 grassMat.sway=1;grassMat.onBeforeCompile=windy;
@@ -1594,8 +1594,8 @@ function mkHouse(wall,roof,sign,o={}){const g=new THREE.Group(),W=3.1,H=o.og?3.2
  const ang=Math.atan2(GH,W/2),L=Math.hypot(GH,W/2)+.36,RD=D+.75,ry=b+H+GH+.12;for(const s of[-1,1]){const q=dachSlope(L,RD,roof,o.art);q.position.set(0,ry,0);q.rotation.set(0,s<0?PI:0,-ang);g.add(q);for(const z of[-1,1]){const f=mesh(rbox(L+.05,.17,.1,.04),M(WOOD),0,0,0);f.position.set(s*Math.cos(ang)*L/2,ry-.17-Math.sin(ang)*L/2,z*(RD/2-.02));f.rotation.z=-s*ang;g.add(f)}}
  const sh=shades(roof);for(let i=0;i<10;i++){const t=mesh(cyl(.17,.2,RD/9.2,12),o.art==='stroh'?T('#c79a48','straw'):o.art==='holz'?M(dachTon(roof)[i%3]):T((o.art?dachTon(roof):sh)[i%4],'clay'),0,ry+.03,-RD/2+(i+.5)*RD/10);t.rotation.x=PI/2-.05;g.add(t)}
  for(let k=0;k<6;k++)for(let i=0;i<4;i++){const a=i/4*TAU+(k%2)*.4,s=mesh(rockGeo(),ROCKM,-.85+Math.cos(a)*.15,b+H+.75+k*.2,-.5+Math.sin(a)*.15);s.scale.set(.26,.19,.26);s.rotation.y=k+i;g.add(s)}g.add(mesh(rbox(.62,.13,.62,.05),T('#b38762','clay'),-.85,b+H+1.95,-.5));g.userData.smoke=[-.85,b+H+2.05,-.5];hausDetail(g,{W,H,D,b,ang,L,RD,ry});
- if(o.uk){const l=mkLuke();l.position.set(-W/2-.02,0,-.72);g.add(l)}if(o.og){g.add(mesh(rbox(W+.16,.13,D+.16,.03),M(DWOOD),0,b+1.72,0));for(const s of[-1,1]){woodWin(g,s*.78,2.72,D/2+.02);woodWin(g,s*(W/2+.02),2.72,.1,s*PI/2);woodWin(g,s*.78,2.72,-D/2-.02,PI)}}
- o.tuer?mkTuer(g,.86,1.42,b-.02,D/2+.03,o.tuer):archDoor(g,.86,1.42,b-.02,D/2+.03);for(const s of[-1,1]){woodWin(g,s*1.03,1.28,D/2+.02);woodWin(g,s*(W/2+.02),1.3,.1,s*PI/2);woodWin(g,s*.78,1.3,-D/2-.02,PI)}
+ if(o.uk){const l=mkLuke();l.position.set(-W/2-.02,0,-.72);g.add(l)}if(o.og){g.add(mesh(rbox(W+.16,.13,D+.16,.03),M(DWOOD),0,b+1.72,0));for(const s of[-1,1]){woodWin(g,s*.78,2.72,D/2+.02);woodWin(g,s*(W/2+.07),2.72,.1,s*PI/2);woodWin(g,s*.78,2.72,-D/2-.02,PI)}}
+ o.tuer?mkTuer(g,.86,1.42,b-.02,D/2+.03,o.tuer):archDoor(g,.86,1.42,b-.02,D/2+.03);for(const s of[-1,1]){woodWin(g,s*1.03,1.28,D/2+.02);woodWin(g,s*(W/2+.07),1.3,.1,s*PI/2);woodWin(g,s*.78,1.3,-D/2-.02,PI)}
  if(!sign){const r=mesh(tor(.17,.05,TAU,8,22),M('#d8b58c'),0,H+.77,D/2+.05);g.add(r);const w=mesh(cyl(.16,.16,.04,20),winMat,0,H+.77,D/2+.03,false);w.rotation.x=PI/2;g.add(w)}
  if(!(o.wand&&o.wand.art)&&!o.og)[[-1.3,.55,.38],[1.05,1.97,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
  lampAt(g,-.78,b+.02,D/2+.42,1.05);[[.0,2.0,.36],[.12,2.58,.31],[-.08,3.1,.33]].forEach(([x,z,r],i)=>{const m=mesh(trittGeo(i%4,'#e9d3ac'),ROCKH,x,.03,z);m.scale.set(r/.35,1,r/.35*.8);m.rotation.y=i*.35;g.add(m)});
@@ -1986,7 +1986,7 @@ function updPets(dt){if(!W.pets)return;for(const p of W.pets){p.t+=dt;const o=p.
  if(p.def.sit&&p.owner==='kiki'){p.x=POS.shop[0]+.85;p.z=POS.shop[1]+.5;p.ch.position.set(p.x,hAt(p.x,p.z)+1.07,p.z);p.ch.rotation.y=.3;animPet(p.ch,p.t,false,true,0,dt);continue}
  if(p.pet>0){p.pet-=dt;const a=Math.atan2(P.x-p.x,P.z-p.z),wx=P.x+Math.sin(P.rot)*.74-Math.cos(P.rot)*.16,wz=P.z+Math.cos(P.rot)*.74+Math.sin(P.rot)*.16,e=1-Math.exp(-dt*7);let dr=a-p.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.rot+=dr*e;if(P.in||walkE(wx,wz)>.05||onBridge(wx,wz)){p.x=lerp(p.x,wx,e);p.z=lerp(p.z,wz,e)}
   p.hz=(p.hz||0)-dt;if(p.hz<=0&&p.pet>.5){p.hz=.34;const y=P.in?0:gY(p.x,p.z);spark(p.x+(rnd()-.5)*.5,y+.85,p.z+(rnd()-.5)*.3,'herz',{vx:(rnd()-.5)*.35,vy:.75+rnd()*.35,g:-.15,drag:.5,life:1.4,s:.26})}
-  p.ch.position.set(p.x,P.in?0:gY(p.x,p.z),p.z);p.ch.rotation.y=p.rot;animPet(p.ch,p.t,false,true,p.pet>.35?1:0,dt);continue}
+  p.ch.position.set(p.x,(P.in?0:gY(p.x,p.z))+teppY(p.x,p.z,P.in),p.z);p.ch.rotation.y=p.rot;animPet(p.ch,p.t,false,true,p.pet>.35?1:0,dt);continue}
  const inside=P.in&&(p.owner==='player'||!!o.drin);const orot=o.rot||0;let tx=o.x-Math.sin(orot)*1.1+Math.cos(orot)*.55,tz=o.z-Math.cos(orot)*1.1-Math.sin(orot)*.55;
  const N=(inside===P.in)&&netz(1),da=(x,z)=>begeh(N,...zelle(N,x,z));if(N)for(let i=0;i<4&&!da(tx,tz);i++){const a=orot+[1.57,-1.57,.5,0][i];tx=o.x+Math.sin(a)*.8;tz=o.z+Math.cos(a)*.8}
  let dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
@@ -1995,7 +1995,7 @@ function updPets(dt){if(!W.pets)return;for(const p of W.pets){p.t+=dt;const o=p.
   if(w){dx=w[0]-p.x;dz=w[1]-p.z;d=Math.hypot(dx,dz);const q=Math.min(d,Math.max(sp,1.5)*dt);if(d>1e-3){p.x+=dx/d*q;p.z+=dz/d*q;let r=Math.atan2(dx,dz)-p.rot;p.rot+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*12);mv=true}}else p.lauf=0}
  else{p.lauf=0;p.weg=null;const a=Math.atan2(o.x-p.x,o.z-p.z);let dr=a-p.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.rot+=dr*Math.min(1,dt*3)}
  if(!inside){const a=p.x-BRUNNEN.x,b=p.z-BRUNNEN.z,q=Math.hypot(a,b)||.01,m=BRUNNEN.r+.34;if(q<m){p.x=BRUNNEN.x+a/q*m;p.z=BRUNNEN.z+b/q*m}}// ums Becken herum
- p.ch.position.set(p.x,inside?0:gY(p.x,p.z),p.z);p.ch.rotation.y=p.rot;animPet(p.ch,p.t,mv,!mv&&p.t%9<5,0,dt)}}
+ p.ch.position.set(p.x,(inside?0:gY(p.x,p.z))+teppY(p.x,p.z,inside),p.z);p.ch.rotation.y=p.rot;animPet(p.ch,p.t,mv,!mv&&p.t%9<5,0,dt)}}
 function refreshNPCs(){kinderDef();const want=['holm'];if(S.built.shop)want.push('kiki','alma');want.push(...S.villagers,...S.kinder.map((_,i)=>'kind'+i));
  for(const k in W.npcs)if(!want.includes(k)){dyn.remove(W.npcs[k].ch);delete W.npcs[k]}
  for(const k of want){if(W.npcs[k])continue;const d=NPCDEF[k];const ch=fuss(buildChar(d.L,d.O),d.kind?.33:.52);if(d.pet&&d.pet.type==='owl'){const ow=buildOwlPet();ow.scale.setScalar(.25);dyn.add(ow);ch.userData.owl=ow}
@@ -2012,7 +2012,18 @@ function anDieWand(o,cx,cz,w,d){const F=form(o.id),wd=o.wd||[0,0],bx=[0,1,0,-1][
 function refreshPlaced(nurIn){for(const p of W.placed)if(!nurIn||p.where==='in'){dyn.remove(p.m);freeBaked(p.m)}W.placed=nurIn?W.placed.filter(p=>p.where!=='in'):[];nightGlowsClean();
  const addOne=(o,where)=>{const f=FURN[o.id];if(!f)return;const {w,d}=cellsFor(o.x,o.z,f.fp,o.r);const m=mkFurn(o.id);let cx=o.x+(w-1)/2,cz=o.z+(d-1)/2;if(where==='in'){const [a,b]=anDieWand(o,cx,cz,w,d);cx+=a;cz+=b}
   const wx=where==='in'?RX+cx:cx,wz=where==='in'?RZ+cz:cz;m.position.set(wx,where==='in'?0:hAt(wx,wz),wz);m.rotation.y=-o.r*PI/2;dyn.add(m);W.placed.push({o,m,where,x:wx,z:wz,w,d})};
- if(!nurIn)S.outdoor.forEach(o=>addOne(o,'out'));raum().items.forEach(o=>addOne(o,'in'))}
+ if(!nurIn)S.outdoor.forEach(o=>addOne(o,'out'));raum().items.forEach(o=>addOne(o,'in'));teppiche()}
+// Teppiche: draußen der Neigung der Wiese folgen, darunter wächst nichts durch, und wer darauf steht, steht obenauf
+let TEPP=[],teppK='';
+function teppLegen(p){const {m,x,z}=p,h=hAt(x,z),a=(hAt(x+1,z)-hAt(x-1,z))/2,b=(hAt(x,z+1)-hAt(x,z-1))/2;let u=0;for(let i=0;i<24;i++)for(const q of[.35,.7,1.03]){const X=Math.cos(i*TAU/24)*q,Z=Math.sin(i*TAU/24)*q;u=Math.max(u,hAt(x+X,z+Z)-h-a*X-b*Z)}
+ p.u=h+u+.015;p.a=a;p.b=b;m.position.y=p.u;m.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),V3(-a,1,-b).normalize()))}
+function teppiche(){TEPP=W.placed.filter(p=>FURN[p.o.id].flat);const L=TEPP.filter(p=>p.where==='out'),k=L.map(p=>p.x+','+p.z).join(';');for(const p of L)teppLegen(p);if(k===teppK)return;teppK=k;
+ const M0=new THREE.Matrix4(),v=V3(),nix=new THREE.Matrix4().makeScale(0,0,0);for(const q of GEG){const alt=q.userData.weg,weg=[];if(alt)for(const [i,m] of alt)q.setMatrixAt(i,m);
+  if(L.length)for(let i=0;i<q.count;i++){q.getMatrixAt(i,M0);v.setFromMatrixPosition(M0);const R=q.material===grassMat?1.25:1;if(L.some(p=>Math.abs(p.x-v.x)<R&&Math.hypot(p.x-v.x,p.z-v.z)<R)&&v.y<hAt(v.x,v.z)+.3)weg.push([i,M0.clone()])}
+  for(const [i] of weg)q.setMatrixAt(i,nix);if(alt||weg.length)q.instanceMatrix.needsUpdate=true;q.userData.weg=weg.length?weg:null}respawn()}
+const aufTepp=(x,z,m)=>TEPP.some(p=>p.where==='out'&&Math.hypot(p.x-x,p.z-z)<m);
+// Wie weit eine Figur angehoben wird, wenn sie auf einem Teppich steht
+function teppY(x,z,drin){for(const p of TEPP){if((p.where==='in')!==!!drin)continue;const d=Math.hypot(p.x-x,p.z-z);if(d<1.08){const o=drin?0:p.u+p.a*(x-p.x)+p.b*(z-p.z)-gY(x,z);return Math.max(0,o+.036)*Math.min(1,(1.08-d)/.12)}}return 0}
 function refreshDrin(){refreshPlaced(1);staticColPlaced(1)}
 function nightGlowsClean(){for(let i=nightGlows.length-1;i>=0;i--){let p=nightGlows[i];let inScene=false;while(p){if(p===scene){inScene=true;break}p=p.parent}if(!inScene&&nightGlows[i].userData.keep!==1)nightGlows.splice(i,1)}}
 // ---------- Innenraum ----------
@@ -2033,7 +2044,7 @@ function raumAuf(k){RAUM=k;const T=tueren(k),key=T.map(d=>d.to).join();let b=RBA
 function durchgang(b,l,art){const d=M(DWOOD),w=M(WOOD),T=art==='tuer'?1.2:1.75,ab=art==='ab',u=ab?-1.5:0,pw=M('#e6c99c'),st=M('#b9824c'),ad=(g,m,x,y,z)=>{const q=mesh(g,m,l+x,y,z);b.add(q);return q};
  for(const s of[-1,1]){ad(rbox(.17,2.3,.42,.05),d,s*.73,1.15,.02);ad(rbox(.06,2.3-u,T,.01),pw,s*.7,(2.3+u)/2,-.15-T/2);ad(rbox(.08,2.5-u,T+.12,.005),SCHWARZ,s*.785,(2.34+u)/2,-.23-T/2)}
  ad(rbox(1.75,.2,.46,.06),d,0,2.29,.03);ad(rbox(1.5,.06,T,.01),d,0,2.28,-.15-T/2);ad(rbox(1.65,.08,T+.12,.005),SCHWARZ,0,2.355,-.23-T/2);ad(rbox(1.5,2.3-u,.05,.01),pw,0,(2.3+u)/2,-.15-T);ad(rbox(1.65,2.5-u,.08,.005),SCHWARZ,0,(2.34+u)/2,-.22-T);ad(rbox(1.46,.14,.46,.04),d,0,-.06,-.02);
- if(art==='tuer'){for(let i=0;i<5;i++)ad(rbox(.27,.06,T,.012),i%2?w:st,-.56+i*.28,-.03,-.15-T/2);const f=ad(rbox(.86,.03,T-.2,.01),fabric('#c8623c','weave'),0,.01,-.15-T/2);f.receiveShadow=true;for(const s of[-1,1])ad(rbox(.06,.034,T-.2,.01),fabric('#f3dfba','weave'),s*.34,.011,-.15-T/2);const p=ad(rbox(.5,.4,.03,.01),d,0,1.45,-.09-T);ad(rbox(.42,.32,.03,.008),M('#bfe0d0'),0,1.45,-.075-T);const h=flowerHead('#f58a7c',1);h.position.set(l,1.47,-.05-T);h.rotation.x=PI/2;b.add(h);ad(rbox(1.4,.1,.04,.01),w,0,.05,-.11-T)}
+ if(art==='tuer'){for(let i=0;i<5;i++)ad(rbox(.27,.06,T,.012),i%2?w:st,-.56+i*.28,-.03,-.15-T/2);const f=ad(rbox(.86,.03,T-.2,.01),fabric('#c8623c','weave'),0,.01,-.15-T/2);f.receiveShadow=true;for(const s of[-1,1])ad(rbox(.06,.034,T-.2,.01),fabric('#f3dfba','weave'),s*.34,.018,-.15-T/2);const p=ad(rbox(.5,.4,.03,.01),d,0,1.45,-.09-T);ad(rbox(.42,.32,.03,.008),M('#bfe0d0'),0,1.45,-.075-T);const h=flowerHead('#f58a7c',1);h.position.set(l,1.47,-.05-T);h.rotation.x=PI/2;b.add(h);ad(rbox(1.4,.1,.04,.01),w,0,.05,-.11-T)}
  else for(let i=0;i<7;i++){const z=-.28-i*.24,y=ab?-.02-(i+1)*.19:(i+1)*.19;ad(rbox(1.36,.05,.29,.015),st,0,y,z+.02);ad(rbox(1.34,.17,.03,.008),w,0,ab?y+.11:y-.1,ab?z+.13:z+.13);for(const s of[-1,1])ad(rbox(.05,.05,.27,.01),d,s*.655,y+.05,z+.02)}
  if(art!=='tuer'){const y0=ab?.75:1.02,k=ab?-1:1;for(const s of[-1,1]){stab(b,[l+s*.6,y0,-.2],[l+s*.6,y0+k*1.05,-1.55],.028,d,10);for(let i=0;i<4;i++){const z=-.28-i*.36,y=y0+k*(-.2-z)*.777*1;stab(b,[l+s*.6,y-.85,z],[l+s*.6,y,z],.014,w,8)}b.add(mesh(sph(.045,12,8),M('#e8b04a',{roughness:.35}),l+s*.6,y0+.03,-.19))}}}
 // Fenster und Wandschmuck je Raum und Wand; was einer Tür im Weg wäre, entfällt
@@ -2063,7 +2074,7 @@ function raumBau(k,TL){const g=new THREE.Group(),W=[],holz=(z,f)=>{const q=new T
  if(k==='eg')holz(g,b=>{const st=['#d9c3a0','#cdb48d','#e2cfae','#c7ab86'],d=M(DWOOD),w=M(WOOD);b.add(mesh(rbox(1.6,.14,.5,.04),d,0,-.05,3.95));b.add(mesh(rbox(3.5,.24,1.75,.1),T('#a98a68','rock'),0,-.17,4.85));
   let nr=0;for(let j=0;j<3;j++)for(let i=0;i<5;i++){const o=j%2?.17:0,x=-1.36+i*.66+o,W=i===4&&o?.4:.6;b.add(mesh(rbox(W,.06,.48,.025),T(st[(nr++*7+j)%4],'rock'),x-(W<.6?.1:0),-.045,4.32+j*.53))}
   b.add(mesh(rbox(2,.16,.5,.06),T('#b89a76','rock'),0,-.25,5.9));
-  b.add(mesh(rbox(1.15,.05,.7,.02),fabric('#c8623c','weave'),0,.005,4.62));b.add(mesh(rbox(.95,.05,.5,.02),fabric('#f3dfba','weave'),0,.01,4.62));{const f=flowerHead('#f58a7c',1.2);f.position.set(0,.04,4.62);b.add(f)}
+  b.add(mesh(rbox(1.15,.05,.7,.02),fabric('#c8623c','weave'),0,.005,4.62));b.add(mesh(rbox(.95,.05,.5,.02),fabric('#f3dfba','weave'),0,.016,4.62));{const f=flowerHead('#f58a7c',1.2);f.position.set(0,.04,4.62);b.add(f)}
   for(const s of[-1,1]){b.add(mesh(cyl(.2,.15,.3,18),T('#c8623c','clay'),s*1.42,.13,5.35));b.add(mesh(cyl(.22,.22,.06,18),T('#d5734a','clay'),s*1.42,.27,5.35));b.add(mesh(sph(.2,14,10),M('#6f9a3c'),s*1.42,.36,5.35));blooms(b,s*1.42,.5,5.35,.3,6);
    b.add(mesh(rbox(.22,.05,.22,.02),d,s*1.45,.01,4.25));b.add(mesh(rbox(.16,.24,.16,.02),lampMat,s*1.45,.16,4.25));for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]])b.add(mesh(rbox(.03,.28,.03,.008),d,s*1.45+x*.085,.16,4.25+z*.085));b.add(mesh(cyl(.03,.16,.1,4),d,s*1.45,.34,4.25))}
   for(const [x,r] of[[-.98,.15],[-.8,.05]]){const q=mesh(sph(.09,14,10),T('#7a4326','leather'),x,.045,4.75);q.scale.set(.75,.65,1.45);q.rotation.y=r;b.add(q);const o=mesh(cyl(.055,.065,.14,14),T('#7a4326','leather'),x,.11,4.69);b.add(o)}
@@ -2881,7 +2892,7 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
   else P.mv=lerp(P.mv,0,dt*10);
   // Im Bett bleibt der Hut am Haken
   {const o=!!(P.sit&&P.sit.lie&&S.outfit.hat!=='none');if(o!==!!P.ohneHut){P.ohneHut=o;rebuildPlayer()}}
-  const y=P.in?0:gY(P.x,P.z);P.ch.position.set(P.x,y,P.z);P.ch.rotation.y=P.rot;P.ch.userData.sit=P.sit?(P.sit.lie?2:1):0;animChar(P.ch,t,P.mv>.3,P.run);
+  const y=P.in?0:gY(P.x,P.z);P.ch.position.set(P.x,y+(P.sit?0:teppY(P.x,P.z,P.in)),P.z);P.ch.rotation.y=P.rot;P.ch.userData.sit=P.sit?(P.sit.lie?2:1):0;animChar(P.ch,t,P.mv>.3,P.run);
   // Schritt genau dann, wenn in der Laufbewegung ein Fuß aufsetzt
   {const u=P.ch.userData,k=Math.floor(u.ph/PI+.5)%16;if(k!==P.fuss){if(P.fuss!==undefined&&u.amp>.4&&P.mv>.3&&!P.sit&&!P.steckt)fussTritt(bodenArt(P.x,P.z),P.run,k&1);P.fuss=k}}
   const u=P.ch.userData;
@@ -2914,7 +2925,7 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
     if(g<=0||n.staut>1.5){n.staut=0;n.weg=null;n.wait=2+rnd()*5;n.blick=blickFrei(n);const N=netz(0),R=d.range||2;n.tx=n.home[0];n.tz=n.home[1];for(let i=0;i<8;i++){const a=rnd()*TAU,r=rnd()*R,x=n.home[0]+Math.cos(a)*r,z=n.home[1]+Math.sin(a)*r;if(begeh(N,...zelle(N,x,z))&&Math.hypot(x-n.x,z-n.z)>.5&&!leute(n).some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+.2)){n.tx=x;n.tz=z;break}}}}
    else if(n.blick!==undefined)drehZu(n,n.blick,1-Math.exp(-dt*3))}
   if(n.mvT>0){n.mvT-=dt;mv=true}if(mv)n.staut=0;
-  n.ch.position.set(n.x,n.drin?0:gY(n.x,n.z),n.z);n.ch.visible=!(NACHT.on&&wohnt(n.id));if(n.fest&&!n.schau&&n.da)n.ch.position.y+=Math.abs(Math.sin(t*6+n.x))*.18;
+  n.ch.position.set(n.x,(n.drin?0:gY(n.x,n.z))+teppY(n.x,n.z,n.drin),n.z);n.ch.visible=!(NACHT.on&&wohnt(n.id));if(n.fest&&!n.schau&&n.da)n.ch.position.y+=Math.abs(Math.sin(t*6+n.x))*.18;
   n.ch.rotation.y=n.rot;animChar(n.ch,n.t,mv,run);if(n.arm>0||n.froh>0)armPose(n,dt)}
  // Bäume, Steine
  // Bäume wiegen sich mit den Böen, Palmen stärker; beim Schütteln schwingen sie gedämpft aus
@@ -2933,9 +2944,9 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
  updAmbient(dt,t);updParts(dt);updFest(dt);updHoch(dt);updNacht(dt);updDlg(dt);updCam(dt);updLicht(dt);
  accT+=dt;if(accT>1){accT=0;if(GM.mode==='play'){updHud();respawn();updSaat();updFamilie()}}
 }
-function respawn(){for(const t of W.trees){const r=fruitReady(t);t.fr.forEach(f=>f.visible=r)}for(const f of W.flowers)f.g.visible=avail(f,3*60e3);for(const s of W.shells)s.g.visible=avail(s,2*60e3);
+function respawn(){for(const t of W.trees){const r=fruitReady(t);t.fr.forEach(f=>f.visible=r)}for(const f of W.flowers)f.g.visible=avail(f,3*60e3)&&!aufTepp(f.x,f.z,1.15);for(const s of W.shells)s.g.visible=avail(s,2*60e3)&&!aufTepp(s.x,s.z,1.1);
  // Unkraut wächst nach 10 Minuten nach, aber nicht unter aufgestellter Deko
- for(const w of W.weeds)w.g.visible=avail(w,10*60e3)&&!placedCol.some(c=>Math.hypot(c.x-w.x,c.z-w.z)<.8);
+ for(const w of W.weeds)w.g.visible=avail(w,10*60e3)&&!aufTepp(w.x,w.z,1.2)&&!placedCol.some(c=>Math.hypot(c.x-w.x,c.z-w.z)<.8);
 if(W.bflies.length<6&&dayV>.3&&rnd()<.3)spawnBfly();
  for(const k of Object.keys(S.inv))if(ITEMS[k]&&(ITEMS[k].cat==='fish'||ITEMS[k].cat==='bug')&&!S.seen[k]){S.seen[k]=1;save()}updQuest()}
 
