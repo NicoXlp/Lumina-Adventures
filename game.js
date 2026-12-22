@@ -1951,7 +1951,8 @@ function updDeco(){if(!DECO.on||!DECO.id||!DECO.ghost)return;const f=FURN[DECO.i
  const m=ok?ghostOk:ghostBad;DECO.ghost.traverse(o=>{if(o.isMesh)o.material=m});cellMark.visible=true;cellMark.scale.set(w,1,d);cellMark.position.set(wx,(P.in?0:hAt(wx,wz))+.04,wz);cellMark.material.color.copy(ok?C('#ffffff'):C('#ff9a9a'))}
 function decoPlace(){if(!DECO.ok){toastText('Hier ist kein Platz.');sfx('no');return}const o={id:DECO.id,x:DECO.cx,z:DECO.cz,r:DECO.r};if(P.in&&(DECO.wd[0]||DECO.wd[1]))o.wd=DECO.wd;(P.in?S.room.items:S.outdoor).push(o);take(DECO.id);refreshPlaced();staticColPlaced();ausweichen();sfx('place');sparkle(DECO.ghost.position.x,.5,DECO.ghost.position.z,'#fff6b0',14);const id=DECO.id;decoSel(inv(id)>0?id:null);updQuest();save()}
 // Steht nach dem Aufstellen jemand zu nah am neuen Möbelstück, tritt die Figur einen Schritt beiseite
-function ausweichen(){const N=netz(0);if(eng(P.x,P.z,.32,kopfR(P.ch))>0){const q=freiBei(N,P.x,P.z,8);if(q)[P.x,P.z]=mitte(N,...q)}}
+function ausweichen(){const N=netz(0),rh=kopfR(P.ch);if(eng(P.x,P.z,.32,rh)<=0)return;for(let r=.1;r<1.8;r+=.1)for(let k=0;k<24;k++){const x=P.x+Math.sin(k/24*TAU)*r,z=P.z+Math.cos(k/24*TAU)*r;if(begeh(N,...zelle(N,x,z))&&eng(x,z,.32,rh)<=0&&!leute(P).some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2])){P.x=x;P.z=z;return}}
+ const q=freiBei(N,P.x,P.z,8);if(q)[P.x,P.z]=mitte(N,...q)}
 function decoPickup(p){const arr=p.where==='in'?S.room.items:S.outdoor;const i=arr.indexOf(p.o);if(i<0)return;arr.splice(i,1);give(p.o.id,1);refreshPlaced();staticColPlaced();sfx('pick');updQuest();save()}
 let placedCol=[];function staticColPlaced(){placedCol=[];for(const p of W.placed){if(FURN[p.o.id].flat)continue;const {c}=cellsFor(p.o.x,p.o.z,FURN[p.o.id].fp,p.o.r);c.forEach(([x,z])=>placedCol.push({x:p.where==='in'?RX+x:x,z:p.where==='in'?RZ+z:z,r:.42}))}wegeNeu()}
 $('#dRot').onclick=()=>{DECO.r=(DECO.r+1)%4;sfx('tick')};$('#dDone').onclick=decoEnd;$('#dPick').onclick=()=>openFurnPicker();
