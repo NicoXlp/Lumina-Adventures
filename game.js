@@ -102,7 +102,7 @@ vec3 sk=up>0.?mix(uEv[0].rgb,uEv[1].rgb,sqrt(up)):mix(uEv[0].rgb,vec3(.16,.13,.0
 `;
 const CURVE_GLSL=`vec2 cf=vec2(viewMatrix[0][2],viewMatrix[2][2]);float cl=length(cf);float dd=cl>1e-3?-dot(w.xz-cameraPosition.xz,cf/cl):0.;float cdz=max(dd-${CURVE_OFF.toFixed(1)},0.);w.y-=${CURVE_K.toFixed(5)}*cdz*cdz;`;
 // Lampenschein, Rauch und Lichtpunkte wölben sich mit der Insel. three.js gibt ihnen keine Kameradaten mit, darum reicht BLICK sie nach
-const BLICK=[new THREE.Matrix4()],blickAn=(r,s,c)=>{BLICK[0].copy(c.matrixWorldInverse);SICHT.an(c)};
+const BLICK=[new THREE.Matrix4()],blickAn=(r,s,c)=>{BLICK[0].copy(c.matrixWorldInverse);SICHT.an(c);LOD.an(c)};
 // Nur zeichnen, was man sieht. SICHT kennt die Wölbung der Welt: Ferne Dinge sinken im Bild ab und verschwinden irgendwann hinter dem Horizont.
 // Das Bild bleibt dabei Punkt für Punkt gleich.
 const GRUND=-3.4,SICHT={dt:99,akt:false,alle:false,p:new THREE.Vector3(),fx:0,fz:0,ks:new THREE.Sphere(),h:new THREE.Vector3(),
@@ -114,9 +114,69 @@ const GRUND=-3.4,SICHT={dt:99,akt:false,alle:false,p:new THREE.Vector3(),fx:0,fz
   // Absinken als Gerade genähert: für den oberen Rand die Sehne (nie zu wenig), für den unteren die Tangente (nie zu viel)
   for(let i=0;i<6;i++){const n=P[i].normal,o=n.y<=0,h=o?(d0+d1)/2:CURVE_K*q*q,t=-n.y*(o?(w>0?(d1-d0)/(2*w):0):2*CURVE_K*q),x=n.x+t*X,z=n.z+t*Y;
    if(n.x*c.x+n.y*(c.y-h)+n.z*c.z+P[i].constant<-(k?Math.abs(x)*k.x+Math.abs(n.y)*k.y+Math.abs(z)*k.z:r*Math.sqrt(x*x+n.y*n.y+z*z)))return true}return false}};
-{const alt=THREE.Frustum.prototype.intersectsObject;THREE.Frustum.prototype.intersectsObject=function(o){const S=SICHT;if(!S.akt)return alt.call(this,o);if(S.alle)return true;
- const g=o.geometry,k=S.ks,B=g.kasten;if(B)return!S.frei(this.planes,B.getCenter(k.center),0,B.getSize(S.h).multiplyScalar(.5));
- if(g.boundingSphere===null)g.computeBoundingSphere();k.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);return!S.frei(this.planes,k.center,k.radius,null)}}
+{const alt=THREE.Frustum.prototype.intersectsObject;THREE.Frustum.prototype.intersectsObject=function(o){const S=SICHT;if(!S.akt){if(o.geometry.basis)o.geometry=o.geometry.basis;return alt.call(this,o)}if(S.alle){if(LOD.zw>=0)LOD.wahl(o,1,S.p,null);return true}
+ const g=o.geometry,k=S.ks,B=g.kasten;if(B){if(S.frei(this.planes,B.getCenter(k.center),0,B.getSize(S.h).multiplyScalar(.5)))return false;LOD.wahl(o,0,null,B);return true}
+ if(g.boundingSphere===null)g.computeBoundingSphere();k.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(S.frei(this.planes,k.center,k.radius,null))return false;LOD.wahl(o,k.radius,k.center,null);
+ // Winzige Teile (unter einem Bildpunkt) kosten nur Zeit
+ return!o.isMesh||k.radius*LOD.k>.7*k.center.distanceTo(S.p)}}
+// ================= Ferne Dinge schlanker zeichnen =================
+// Zu jeder größeren Form rechnet ein Hintergrund-Thread zwei schlankere Fassungen aus (gleiche Eckpunkte, weniger Dreiecke, Abweichung höchstens
+// LOD.E Meter). Gezeichnet wird die schlankste, deren Abweichung im Bild unter gut einem halben Punkt bleibt.
+function schlank(P,N,C,I,G,E,rand,LM,KW){const nv=P.length/3,H=new Map(),pid=new Int32Array(nv).fill(-1),rep=[];
+ for(const i of I){if(pid[i]>=0)continue;const k=((Math.round(P[i*3]*2e3)+131072)*262144+Math.round(P[i*3+1]*2e3)+131072)*131072+(Math.round(P[i*3+2]*1e3)+65536);let p=H.get(k);if(p===undefined){p=rep.length;rep.push(i);H.set(k,p)}pid[i]=p}H.clear();
+ const n=rep.length,X=new Float64Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)X[i*3+k]=P[rep[i]*3+k];
+ let T=[],TG=[];(G||[[0,I.length]]).forEach(([s,c],g)=>{for(let i=s;i<s+c;i+=3){const a=I[i],b=I[i+1],d=I[i+2];if(pid[a]!==pid[b]&&pid[b]!==pid[d]&&pid[a]!==pid[d]){T.push(a,b,d);TG.push(g)}}});
+ const Q=new Float64Array(n*10),W=new Float64Array(n),nr=new Float64Array(3);
+ const norm=(a,b,c)=>{const x=X[b*3]-X[a*3],y=X[b*3+1]-X[a*3+1],z=X[b*3+2]-X[a*3+2],u=X[c*3]-X[a*3],v=X[c*3+1]-X[a*3+1],w=X[c*3+2]-X[a*3+2];nr[0]=y*w-z*v;nr[1]=z*u-x*w;nr[2]=x*v-y*u;const l=Math.hypot(nr[0],nr[1],nr[2]);if(l>0){nr[0]/=l;nr[1]/=l;nr[2]/=l}return l/2};
+ const plane=(p,x,y,z,d,w)=>{const q=p*10;Q[q]+=w*x*x;Q[q+1]+=w*x*y;Q[q+2]+=w*x*z;Q[q+3]+=w*x*d;Q[q+4]+=w*y*y;Q[q+5]+=w*y*z;Q[q+6]+=w*y*d;Q[q+7]+=w*z*z;Q[q+8]+=w*z*d;Q[q+9]+=w*d*d};
+ const err=(q,t)=>{const x=X[t*3],y=X[t*3+1],z=X[t*3+2];q*=10;return Q[q]*x*x+Q[q+4]*y*y+Q[q+7]*z*z+Q[q+9]+2*(Q[q+1]*x*y+Q[q+2]*x*z+Q[q+3]*x+Q[q+5]*y*z+Q[q+6]*y+Q[q+8]*z)};
+ // Kantentabelle: Schlüssel aus beiden Ecken -> (Gruppe+1)*4 + wie oft benutzt (höchstens 3). Eigene Streutabelle, weil Map hier zu langsam ist
+ let hb=1;while(hb<T.length*2)hb*=2;const hk=new Float64Array(hb),hv=new Int32Array(hb),hl=new Int32Array(T.length+1);let hn=0;
+ const ort=q=>{let h=(Math.imul(q%4294967296|0,-1640531535)^Math.imul(q/n|0,40503))>>>0&hb-1;while(hv[h]&&hk[h]!==q)h=h+1&hb-1;return h};
+ const kanten=()=>{for(let i=0;i<hn;i++)hv[hl[i]]=0;hn=0;for(let i=0;i<T.length;i+=3){const g=TG[i/3]+1;for(let k=0;k<3;k++){const a=pid[T[i+k]],b=pid[T[i+(k===2?0:k+1)]],q=a<b?a*n+b:b*n+a,h=ort(q),e=hv[h];if(!e){hk[h]=q;hv[h]=g*4+1;hl[hn++]=h}else hv[h]=e>>2!==g?e|3:(e&3)<3?e+1:e}}};
+ for(let i=0;i<T.length;i+=3){const a=pid[T[i]],b=pid[T[i+1]],c=pid[T[i+2]],A=norm(a,b,c),d=-(nr[0]*X[a*3]+nr[1]*X[a*3+1]+nr[2]*X[a*3+2]);for(const p of[a,b,c]){plane(p,nr[0],nr[1],nr[2],d,A);W[p]+=A}}
+ const out=[],kf=new Int32Array(T.length*2),kt=new Int32Array(T.length*2),ks=new Float64Array(T.length*2),kb=new Uint8Array(T.length*2),kr=new Int32Array(T.length*2),neu=new Int32Array(nv).fill(-1),na_=new Int32Array(8),nb_=new Int32Array(8),o=[0,0,0],fest=new Uint8Array(n),AE=new Float64Array(n);// AE: schon angesammelte Abweichung von Farbe und Rundung
+ if(rand){kanten();for(let i=0;i<hn;i++)if((hv[hl[i]]&3)!==2){const q=hk[hl[i]];fest[Math.floor(q/n)]=1;fest[q%n]=1}}
+ else{kanten();for(let i=0;i<T.length;i+=3){for(let k=0;k<3;k++){const a=pid[T[i+k]],b=pid[T[i+(k+1)%3]],e=hv[ort(a<b?a*n+b:b*n+a)];if((e&3)!==1)continue;const A=norm(a,b,pid[T[i+(k+2)%3]]);let x=X[b*3]-X[a*3],y=X[b*3+1]-X[a*3+1],z=X[b*3+2]-X[a*3+2],u=y*nr[2]-z*nr[1],v=z*nr[0]-x*nr[2],w=x*nr[1]-y*nr[0];const l=Math.hypot(u,v,w)||1;u/=l;v/=l;w/=l;const d=-(u*X[a*3]+v*X[a*3+1]+w*X[a*3+2]);plane(a,u,v,w,d,A*25);plane(b,u,v,w,d,A*25)}}}
+ for(const tol of E){const t2=tol*tol;for(let pass=0;pass<14;pass++){const nt=T.length/3,cnt=new Int32Array(n+1);for(const v of T)cnt[pid[v]+1]++;for(let i=0;i<n;i++)cnt[i+1]+=cnt[i];const at=cnt.slice(),adj=new Int32Array(T.length);for(let i=0;i<T.length;i++)adj[at[pid[T[i]]]++]=i/3|0;
+  kanten();const rk=new Uint8Array(n);for(let i=0;i<hn;i++)if((hv[hl[i]]&3)!==2){const q=hk[hl[i]];rk[Math.floor(q/n)]=1;rk[q%n]=1}
+  // Kandidaten in 256 Fächer nach Abweichung sortieren
+  let m=0;for(let i=0;i<hn;i++){const q=hk[hl[i]],r=(hv[hl[i]]&3)!==2,a=Math.floor(q/n),b=q%n;for(let z=0;z<2;z++){const f=z?b:a,t=z?a:b;if(fest[f]||rk[f]&&!r)continue;const w=W[f]+W[t];if(!(w>0))continue;let c=Math.max(0,err(f,t)+err(t,t))/w;if(c>t2)continue;
+    const i=rep[f]*3,j=rep[t]*3;let s=0;if(C){const x=C[i]-C[j],y=C[i+1]-C[j+1],z=C[i+2]-C[j+2];s+=(x*x+y*y+z*z)*KW}if(N){const o=1-(N[i]*N[j]+N[i+1]*N[j+1]+N[i+2]*N[j+2]);s+=o*o*.0011}s+=AE[f];c+=s;if(c<=t2){kf[m]=f;kt[m]=t;ks[m]=s;kb[m++]=Math.sqrt(c/t2)*255}}}
+  const fa=new Int32Array(257);for(let i=0;i<m;i++)fa[kb[i]+1]++;for(let i=0;i<256;i++)fa[i+1]+=fa[i];for(let i=0;i<m;i++)kr[fa[kb[i]]++]=i;const zu=new Uint8Array(n);let k=0;for(let i=0;i<nt*3;i++)neu[T[i]]=-1;
+  next:for(let l=0;l<m;l++){const f=kf[kr[l]],t=kt[kr[l]],ae=ks[kr[l]];if(zu[f]||zu[t])continue;const A0=cnt[f],A1=cnt[f+1];let na=0;// jede Naht-Fassung von f braucht eine Entsprechung bei t im selben Dreieck
+   for(let i=A0;i<A1;i++){const q=adj[i]*3;let a=-1,b=-1;for(let j=0;j<3;j++){const v=T[q+j];if(pid[v]===f)a=v;else if(pid[v]===t)b=v}if(b>=0){let y=0;while(y<na&&na_[y]!==a)y++;if(y===na&&na<8)na_[na++]=a;nb_[y&7]=b}}
+   for(let i=A0;i<A1;i++){const q=adj[i]*3;let w=-1,has=false;for(let j=0;j<3;j++){const v=T[q+j],p=o[j]=pid[v];if(p===f)w=v;if(p===t)has=true}let y=0;while(y<na&&na_[y]!==w)y++;if(y===na)continue next;if(has)continue;
+    const A=norm(o[0],o[1],o[2]),x=nr[0],yy=nr[1],z=nr[2];for(let j=0;j<3;j++){if(o[j]===f)o[j]=t;else{const u=X[o[j]*3]-X[t*3],v=X[o[j]*3+1]-X[t*3+1],w=X[o[j]*3+2]-X[t*3+2];if(u*u+v*v+w*w>LM*LM)continue next}}
+    const B=norm(o[0],o[1],o[2]);if(A>1e-9&&(B<1e-9||x*nr[0]+yy*nr[1]+z*nr[2]<.55))continue next}
+   for(let i=A0;i<A1;i++)for(let j=0;j<3;j++)zu[pid[T[adj[i]*3+j]]]=1;for(let i=cnt[t];i<cnt[t+1];i++)for(let j=0;j<3;j++)zu[pid[T[adj[i]*3+j]]]=1;
+   for(let y=0;y<na;y++)neu[na_[y]]=nb_[y];for(let i=0;i<10;i++)Q[t*10+i]+=Q[f*10+i];W[t]+=W[f];if(ae>AE[t])AE[t]=ae;k++}
+  if(!k)break;let nw=0;for(let i=0;i<nt;i++){let a=T[i*3],b=T[i*3+1],c=T[i*3+2];if(neu[a]>=0)a=neu[a];if(neu[b]>=0)b=neu[b];if(neu[c]>=0)c=neu[c];if(pid[a]!==pid[b]&&pid[b]!==pid[c]&&pid[a]!==pid[c]){T[nw*3]=a;T[nw*3+1]=b;T[nw*3+2]=c;TG[nw++]=TG[i]}}
+  T.length=nw*3;TG.length=nw;if(k<nt*.012)break}
+  // Nach Gruppen geordnet ausgeben
+  const ng=G?G.length:1,B=[];for(let g=0;g<ng;g++)B.push([]);for(let i=0;i<TG.length;i++)B[TG[i]].push(T[i*3],T[i*3+1],T[i*3+2]);out.push({I:(nv>65535?Uint32Array:Uint16Array).from([].concat(...B)),G:B.map(b=>b.length)})}
+ return out}
+const LOD={E:[.007,.02],Q:new WeakMap(),reihe:[],w:null,busy:null,k:0,aus:false,zw:-1,
+ // Bildpunkte je Meter in einem Meter Abstand; einmal je Bild
+ an(c){this.k=c.projectionMatrix.elements[5]*VIEW.h/2;this.c=c.matrixWorld.elements},
+ wahl(o,r,c,B){const g=o.geometry.basis||o.geometry;let e=g.lod;if(e===undefined)e=this.neu(g,o);let l=0;if(e){const p=this.c;let d,s;
+   if(B){const b=g.kasten,x=Math.max(b.min.x-p[12],p[12]-b.max.x,0),y=Math.max(b.min.y-p[13],p[13]-b.max.y,0),z=Math.max(b.min.z-p[14],p[14]-b.max.z,0);d=Math.sqrt(x*x+y*y+z*z);s=g.mass||1}
+   else{const q=o.matrixWorld.elements;d=Math.hypot(c.x-p[12],c.y-p[13],c.z-p[14])-r;s=Math.sqrt(Math.max(q[0]*q[0]+q[1]*q[1]+q[2]*q[2],q[4]*q[4]+q[5]*q[5]+q[6]*q[6]))}
+   const alt=o.geometry.stufe||0,n=e.length;for(let i=0;i<n;i++)if(this.E[i]*s*this.k<.54*(i<alt?.92:1)*d)l=i+1;if(this.zw>=0)l=Math.min(this.zw,n);o.geometry=l?e[l-1]:g}else if(o.geometry!==g)o.geometry=g},
+ // Nur feste, größere Formen. Gleiche Dreieckslisten (Gras in mehreren Gegenden) werden einmal berechnet
+ neu(g,o){if(this.aus)return g.lod=null;const P=g.attributes.position,I=g.index,n=I?I.count:P.count;if(n<(o.isInstancedMesh?90:600)||P.version>0&&!(g.kasten&&g.groups.length)||P.usage!==THREE.StaticDrawUsage||P.isInterleavedBufferAttribute||g.morphAttributes.position||!o.isMesh||o.material&&o.material.isShaderMaterial)return g.lod=null;
+  for(let u=o;u&&!g.fein;u=u.parent)if(u.fein)g.fein=true;// Figuren und Haustiere: nur behutsam vereinfachen
+  const key=I||P;let q=this.Q.get(key);if(!q){q={key,g,geo:[]};this.Q.set(key,q);this.reihe.push(q);this.los()}if(q.r){this.fertig(g,q);return g.lod}q.geo.push(g);return g.lod=null},
+ fertig(g,q){g.lod=q.r.map((a,i)=>{if(!a)return g;const l=new THREE.BufferGeometry();for(const k in g.attributes)l.setAttribute(k,g.attributes[k]);l.setIndex(a.at);if(g.groups.length)a.G.reduce((s,c,j)=>{l.addGroup(s,c,g.groups[j].materialIndex);return s+c},0);g.boundingSphere||g.computeBoundingSphere();l.boundingSphere=g.boundingSphere;l.kasten=g.kasten;l.basis=g;l.stufe=i+1;return l})
+  if(!g.lodFrei){g.lodFrei=1;g.addEventListener('dispose',()=>{for(const l of g.lod||[])if(l!==g)l.dispose()})}},
+ // Nach dem Laden: alles Sichtbare vormerken, das Größte zuerst, damit beim ersten Zoomen schon alles bereitliegt
+ alles(w){const n=g=>g.index?g.index.count:0;w.traverseVisible(o=>{if(o.isMesh&&o.geometry.lod===undefined&&!o.geometry.basis){this.halt=true;this.neu(o.geometry,o)}});this.halt=false;this.reihe.sort((a,b)=>n(b.g)-n(a.g));this.los()},
+ los(){if(this.halt||this.busy||!this.reihe.length||this.aus)return;try{if(!this.w){const u=URL.createObjectURL(new Blob([schlank.toString()+';onmessage=e=>{const d=e.data;let r=null;try{r=schlank(...d)}catch(x){}postMessage(r)}'],{type:'text/javascript'}));this.w=new Worker(u);this.w.onmessage=e=>this.da(e.data);this.w.onerror=()=>{this.aus=true;this.w.terminate()}}
+   const q=this.busy=this.reihe.shift(),g=q.g,a=g.attributes,f=k=>a[k]&&a[k].itemSize>=3&&!a[k].isInterleavedBufferAttribute?a[k].itemSize===3?a[k].array:null:null,I=g.index?g.index.array:Uint32Array.from({length:a.position.count},(_,i)=>i),E=g.fein?this.E.map(x=>x*.3):this.E;
+   this.w.postMessage([f('position'),f('normal'),f('color'),I,g.groups.length?g.groups.map(x=>[x.start,x.count]):null,E,!!g.kasten&&g.groups.length>0,g.groups.length?1.1:3,g.groups.length?.004:.06])}catch(e){this.aus=true}},
+ da(r){const q=this.busy;this.busy=null;const n=q.g.index?q.g.index.count:q.g.attributes.position.count;let v=n;q.r=(r||[]).map(a=>{if(a.I.length>v*.8)return null;v=a.I.length;a.at=new THREE.BufferAttribute(a.I,1);return a});
+  // Bringt eine Stufe nichts, gilt die davor
+  if(q.r[1]===null&&q.r[0])q.r[1]=q.r[0];if(!q.r.some(Boolean))q.r=[];for(const g of q.geo)if(q.r.length)this.fertig(g,q);q.geo=[];q.g=null;this.los()}};
 // Ortsangaben nur neu berechnen, wenn sich wirklich etwas bewegt hat; Häuser, Deko und Steine stehen ja still
 {const O=THREE.Object3D.prototype,U0=O.updateMatrix,add=O.add,rem=O.remove;O.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,m=this._ort;
   if(!m)this._ort=[p.x,p.y,p.z,q._x,q._y,q._z,q._w,s.x,s.y,s.z];
@@ -407,7 +467,7 @@ function imBau(x,z,m){return BAU.some(([a,b,w,d,q])=>{x-=a;z-=b;const X=d?x*Math
 function gegenden(im,wo){const G=im.geometry,n=im.count,F=20,K=new Map(),m=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();if((G.index?G.index.count:G.attributes.position.count)/3*n<6e3){wo.add(im);return}
  if(!G.boundingSphere)G.computeBoundingSphere();const s=new THREE.Sphere();for(let i=0;i<n;i++){im.getMatrixAt(i,m);v.setFromMatrixPosition(m);const k=Math.floor(v.x/F)+','+Math.floor(v.z/F);K.has(k)?K.get(k).push(i):K.set(k,[i])}
  for(const L of K.values()){const g=new THREE.BufferGeometry();for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.setIndex(G.index);const q=new THREE.InstancedMesh(g,im.material,L.length),b=new THREE.Box3(),e=new THREE.Vector3();
-  L.forEach((i,j)=>{im.getMatrixAt(i,m);q.setMatrixAt(j,m);if(im.instanceColor){im.getColorAt(i,c);q.setColorAt(j,c)}s.copy(G.boundingSphere).applyMatrix4(m);e.setScalar(s.radius+.3);b.expandByPoint(v.copy(s.center).add(e));b.expandByPoint(v.copy(s.center).sub(e))});
+  L.forEach((i,j)=>{im.getMatrixAt(i,m);q.setMatrixAt(j,m);if(im.instanceColor){im.getColorAt(i,c);q.setColorAt(j,c)}s.copy(G.boundingSphere).applyMatrix4(m);g.mass=Math.max(g.mass||0,m.getMaxScaleOnAxis());e.setScalar(s.radius+.3);b.expandByPoint(v.copy(s.center).add(e));b.expandByPoint(v.copy(s.center).sub(e))});
   g.kasten=b;g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());q.frustumCulled=true;wo.add(q)}}
 // Gras-Büschel (instanziert, wiegend)
 const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide});
@@ -686,7 +746,7 @@ function offenHemd(put,bd,tm,trim,c){const kr=(y,a)=>.0028*Math.sin(a*31+Math.si
  put(bd,geo('kette',()=>{const P=[],n=30;for(let i=0;i<n;i++){const a=i/n*TAU-PI,q=Math.abs(a),y=lerp(.795,.972,smooth3(0,1.25,q));P.push(rumpfP(y,a*(q<1.25?.86:lerp(.86,1,(q-1.25)/1.9)),lerp(.006,-.022,smooth3(.95,1.2,q)),V3(0,0,0)))}P.push(P[0].clone());return strand('kette0',P,u=>.0033*(1+.4*Math.sin(u*TAU*62)),{n:248,seg:6,rid:1})}),M('#e6eaf0',{roughness:.22,metalness:.45}),0,0,0,false)}
 function buildChar(L,O){
  L=Object.assign({g:'d',skin:SKINS[1],hair:'kurz',hairC:HAIRC[1],eyes:'rund',eyeC:EYEC[0],beard:'none',acc:'none'},L);
- const G0=L.gear||{},g=new THREE.Group(),b=new THREE.Group(),bd=new THREE.Group();g.add(b);b.add(bd);const W=G0.w||1,skin=M(L.skin,{roughness:.48});
+ const G0=L.gear||{},g=new THREE.Group(),b=new THREE.Group(),bd=new THREE.Group();g.fein=true;g.add(b);b.add(bd);const W=G0.w||1,skin=M(L.skin,{roughness:.48});
  const off=G0.offen,fa=(q,c)=>c?Object.assign({},q,{c}):q,top=off?{n:'offen',c:off}:CL.top[O.top]||CL.top.tee,bot=fa(CL.bot[O.bot]||CL.bot.shorts,G0.hose),shoe=fa(CL.shoe[O.shoe]||CL.shoe.sneaker,G0.schuh),dress=top.dress;
  const tm=G0.shirt?clothMat(G0.shirt):clothMat(top),tc=G0.shirt?G0.shirt.c:top.c,trim=fabric(top.c2&&!top.pat?top.c2:darker(tc,.84),'knit'),bm=fabric(bot.c,O.bot==='shorts'||O.bot==='cargo'?'denim':'weave'),bdk=fabric(darker(bot.c,.8),'denim');
  const put=(p,ge,m,x=0,y=0,z=0,sh=true)=>{const o=mesh(ge,m,x,y,z,sh);p.add(o);return o},gold=M('#e8b04a',{roughness:.35,metalness:.2});
@@ -800,7 +860,7 @@ function bake(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().inver
  walk(g);while(g.children.length)g.remove(g.children[0]);
  B.forEach(b=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));q.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));q.setIndex(b.i);const m=mesh(q,b.mat,0,0,0,b.cast);m.userData.baked=1;g.add(m)});
  rest.forEach(o=>g.add(o));return g}
-const freeBaked=g=>g.traverse(o=>{if(o.userData.baked)o.geometry.dispose()});
+const freeBaked=g=>g.traverse(o=>{if(o.userData.baked)(o.geometry.basis||o.geometry).dispose()});
 const BK={};
 // einmal bauen, danach nur noch Kopien mit gemeinsamer Geometrie
 function baked(key,build){if(!BK[key]){const g=new THREE.Group();build(g);bake(g);BK[key]=g}const o=new THREE.Group();BK[key].children.forEach(c=>{const m=c.clone();m.userData={};o.add(m)});return o}
@@ -844,7 +904,8 @@ function treeTop(kind,g){
  else{g.add(mesh(geo('stamm',()=>{const q=[[.6,-.04],[.5,.05],[.42,.16],[.365,.32],[.325,.6],[.29,1],[.26,1.4],[.25,1.8]];const g=new THREE.LatheGeometry(q.map(a=>new THREE.Vector2(a[0],a[1])),20),p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z),w=1+.09*Math.sin(a*5+1)*Math.exp(-y*3)+.025*Math.sin(a*7+y*3);p.setXYZ(i,x*w,y,z*w);const f=(.66+.34*sstep(0,.45,y))*(1-.3*sstep(1.2,1.75,y));c.push(f,f,f)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}),barkM));for(let i=0;i<4;i++){const a=i/4*TAU+.4,rt=mesh(sph(.2,10,8),barkM,Math.cos(a)*.46,.06,Math.sin(a)*.46);rt.scale.set(1.5,.55,1);rt.rotation.y=-a;g.add(rt)}for(const [a,y,q] of[[.5,.95,.075],[2.7,1.28,.055],[4.4,.7,.06]]){const R=.335-.055*y,k=new THREE.Group();k.position.set(Math.sin(a)*R,y,Math.cos(a)*R);k.rotation.y=a;const t=mesh(tor(q,q*.34,TAU,6,14),barkM);t.scale.y=1.3;k.add(t);const m=mesh(sph(q*.86,10,6),barkD);m.scale.set(1,1.3,.3);k.add(m);g.add(k)}
   const b=CROWNB=[[0,2.4,0,1.25]];for(let i=0;i<8;i++){const a=i/8*TAU+.2;b.push([Math.cos(a)*1.2,2.02+(i%2)*.22,Math.sin(a)*1.2,.66])}for(let i=0;i<6;i++){const a=i/6*TAU+.6;b.push([Math.cos(a)*.78,2.92+(i%2)*.15,Math.sin(a)*.78,.62])}b.push([.1,3.42,0,.6]);
   g.add(kind==='oak'?crown(b,'#37662a','#6d9a34','#b7bd45',22,15,190,.21):crown(b,'#2f6a2c','#62962f','#aebf40',22,15,190,.21))}}
-function mkTree(kind){const g=new THREE.Group(),top=baked('tree'+(kind==='pear'?'apple':kind),q=>treeTop(kind,q));g.add(top);const fr=[];
+function mkTree(kind){const g=new THREE.Group(),top=baked('tree'+(kind==='pear'?'apple':kind),q=>treeTop(kind,q));g.add(top);if(kind==='pine')top.traverse(o=>{if(o.isMesh)o.geometry.fein=true});// Nadelzweige: nur behutsam vereinfachen
+ const fr=[];
  // Früchte sitzen groß und außen auf dem Laub (nicht darin), rundum verteilt. Es hängen wenige, damit es locker aussieht; beim Schütteln fallen immer 6 (dropItem)
  if(kind==='apple'||kind==='pear'){const f=baked('fr'+kind,q=>{const B=CROWNB,o=V3(0,2.35,0);for(let i=0;i<7;i++){const a=i*2.4+.5,el=-.1+.8*((i*3)%7)/7,d=V3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));let D=0;
   for(const [x,y,z,r,sy] of B){const k=sy||.9,ox=o.x-x,oy=(o.y-y)/k,oz=o.z-z,dy=d.y/k,A=d.x*d.x+dy*dy+d.z*d.z,b=ox*d.x+oy*dy+oz*d.z,c=ox*ox+oy*oy+oz*oz-r*r,q2=b*b-A*c;if(q2>0)D=Math.max(D,(-b+Math.sqrt(q2))/A)}
@@ -1600,7 +1661,7 @@ function animPet(c,t,mv,sit,st=0,dt=.016){const u=c.userData,k=u.k,ty=u.type,rab
  if(u.rig)for(const {p,ix,w,bp} of u.rig){const P=p.array;for(let j=0;j<ix.length;j++){const i=ix[j]*3,v=w[j],s=Math.sin(u.wp-v*(ty==='dog'?.9:2.3));P[i]=bp[i]+s*v*(ty==='dog'?1:v)*k.wa*1.25;P[i+1]=bp[i+1]-(ty==='cat'?.02*v*(1+Math.cos(u.wp*2-v*3)):.012*v*(1-Math.cos(u.wp*2)))}p.needsUpdate=true}
  const zu=G>.45||(t+u.bl)%(3.1+u.bl*.4)<.13;if(u.eyes[1].visible!==zu){u.eyes[0].visible=!zu;u.eyes[1].visible=zu}}
 function refreshPets(){if(W.pets)for(const p of W.pets){dyn.remove(p.ch);freeBaked(p.ch)}W.pets=[];
- const add=(owner,def)=>{if(!def||!PETS[def.type])return;const ch=fuss(buildPet(def.type,def.c||PETS[def.type].cols[0]),.3,.42);dyn.add(ch);const o=owner==='player'?P:W.npcs[owner];let x=(o?o.x:0)+.7,z=(o?o.z:0)+.7;if(o&&Math.abs(gY(x,z)-gY(o.x,o.z))>.3){x=o.x-.7;z=o.z}W.pets.push({owner,ch,x,z,rot:0,t:rnd()*9,def,name:def.n||PETS[def.type].def})};
+ const add=(owner,def)=>{if(!def||!PETS[def.type])return;const ch=fuss(Object.assign(buildPet(def.type,def.c||PETS[def.type].cols[0]),{fein:true}),.3,.42);dyn.add(ch);const o=owner==='player'?P:W.npcs[owner];let x=(o?o.x:0)+.7,z=(o?o.z:0)+.7;if(o&&Math.abs(gY(x,z)-gY(o.x,o.z))>.3){x=o.x-.7;z=o.z}W.pets.push({owner,ch,x,z,rot:0,t:rnd()*9,def,name:def.n||PETS[def.type].def})};
  if(S.pet)add('player',S.pet);for(const k in W.npcs){const d=NPCDEF[k];if(d.pet&&d.pet.type!=='owl')add(k,d.pet)}}
 function updPets(dt){if(!W.pets)return;for(const p of W.pets){p.t+=dt;const o=p.owner==='player'?P:W.npcs[p.owner];if(!o)continue;let mv=false;
  if(p.def.sit&&p.owner==='kiki'){p.x=POS.shop[0]+.85;p.z=POS.shop[1]+.5;p.ch.position.set(p.x,hAt(p.x,p.z)+1.07,p.z);p.ch.rotation.y=.3;animPet(p.ch,p.t,false,true,0,dt);continue}
@@ -1710,8 +1771,20 @@ touch.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)r
 const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(e.pointerId===lookId)lookId=null};
 touch.addEventListener('pointerup',endP);touch.addEventListener('pointercancel',endP);
 touch.addEventListener('wheel',e=>{zoomT=clamp(zoomT+e.deltaY*.001,.55,1.5)},{passive:true});
-addEventListener('keydown',e=>{if(e.code==='KeyQ')CAMR.yawT+=.25;if(e.code==='KeyE'&&GM.mode==='play'&&false)CAMR.yawT-=.25;if(e.code==='KeyR')CAMR.yawT-=.25});
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(['Space','KeyE','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)pressA()}if(e.code==='Escape')closeSheet();if(e.code==='Tab'&&GM.mode==='play'&&!uiBusy()){e.preventDefault();openPhone()}});
+// Tasten für die Fenster des Muschelfons; nochmal drücken schließt sie wieder
+const KEYH={lauf:0,n:0};// Tastenleiste unten links verschwindet, sobald man etwas gelaufen ist
+const TASTEN={KeyI:['Rucksack',()=>openInv()],KeyJ:['Aufträge',()=>openQuests()],KeyF:['Freunde & Familie',()=>openFreunde()],KeyG:['Garderobe',()=>openWardrobe()],KeyM:['Inselkarte',()=>openMap()],KeyO:['Optionen',()=>openSettings()],F1:['Hilfe',()=>openHelp()],Tab:['Muschelfon',()=>openPhone()]};
+function tastenAus(){for(const k in keys)keys[k]=0}
+addEventListener('blur',tastenAus);document.addEventListener('visibilitychange',tastenAus);// sonst läuft die Figur nach einem Fensterwechsel von selbst weiter
+// Laufen oder Zoomen mit der Tastatur; Q und R drehen, solange sie gedrückt sind
+function tastKamera(dt){if(uiBusy()||GM.mode!=='play')return;const d=(keys.KeyQ?1:0)-(keys.KeyR?1:0);if(d)CAMR.yawT+=d*dt*2.2;const z=(keys.NumpadSubtract||keys.Minus||keys.Slash?1:0)-(keys.NumpadAdd||keys.Equal||keys.BracketRight?1:0);if(z)zoomT=clamp(zoomT+z*dt*.9,.55,1.5)}
+if(PC){const f=e=>document.documentElement.classList.toggle('finger',e.pointerType==='touch');addEventListener('pointerdown',f,true);touch.addEventListener('contextmenu',e=>e.preventDefault());
+ touch.addEventListener('pointerdown',e=>{try{touch.setPointerCapture(e.pointerId)}catch(_){}touch.classList.add('zieh');if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()});for(const k of['pointerup','pointercancel'])touch.addEventListener(k,()=>touch.classList.remove('zieh'))}
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){if(e.code==='Escape')e.target.blur();return}if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const kn=e.target.tagName==='BUTTON'&&e.target.closest('#sheet,#dlg,#title,#deco');if(kn&&(e.code==='Space'||e.code==='Enter')&&e.target.matches(':focus-visible'))return;// mit Tab angewählter Knopf
+ if(!$('#dlg').classList.contains('hide')&&/^(Digit|Numpad)[1-9]$/.test(e.code)){const b=$('#dch').querySelectorAll('button')[+e.code.slice(-1)-1];if(b){e.preventDefault();b.click()}return}
+ if(TASTEN[e.code]&&GM.mode==='play'&&!e.repeat){const [n,f]=TASTEN[e.code],auf=!$('#sheet').classList.contains('hide');if(e.code==='F1')e.preventDefault();if(auf&&$('#shT').textContent===n){e.preventDefault();closeSheet();return}if(!uiBusy()&&!NACHT.on&&FISH.ph==='idle'&&$('#deco').classList.contains('hide')&&!(HOCH.on&&!HOCH.t)){e.preventDefault();auInit();f();return}if(e.code!=='Tab')return}
+ if(e.code.startsWith('Arrow')&&!uiBusy())e.preventDefault();keys[e.code]=1;if(['Space','KeyE','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)pressA()}if(e.code==='Escape')closeSheet()});
 addEventListener('keyup',e=>{keys[e.code]=0});
 $('#btnA').addEventListener('pointerdown',e=>{e.preventDefault();auInit();pressA()});
 $('#phoneBtn').addEventListener('click',()=>{auInit();openPhone()});
@@ -2194,11 +2267,13 @@ function openMap(){openSheet('Inselkarte','<canvas id="mapc" width="900" height=
  const [px,py]=P.in?tp(POS.house[0],POS.house[1]):tp(P.x,P.z);x.fillStyle='#ffd24a';x.beginPath();x.arc(px,py,20,0,TAU);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=5;x.stroke();x.fillStyle='#4a3a28';x.font='800 30px "Baloo 2",sans-serif';x.fillText('Du',px,py+52)})}
 function openSettings(){const render=()=>{$('#shB').innerHTML=`<div class="lbl">Grafikqualität</div><div class="row">${[['ultra','Ultra'],['hoch','Hoch'],['akku','Akku sparen']].map(([k,n])=>`<button class="chip ${S.q===k?'on':''}" data-q="${k}">${n}</button>`).join('')}</div>
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Ultra nutzt die volle Auflösung. Wird dein Gerät warm, passt sich die Schärfe von selbst an, damit es flüssig bleibt.</p>
- <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Mobile Crossing läuft immer im Querformat, egal in welche Richtung du dein Gerät drehst.</p>
+ <div class="lbl">Bildrate</div><div class="row">${[[30,'30 fps'],[60,'60 fps']].map(([k,n])=>`<button class="chip ${fps()===k?'on':''}" data-fps="${k}">${n}</button>`).join('')}</div>
+ <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Mit 60 Bildern pro Sekunde bewegt sich alles am flüssigsten. Mit 30 bleibt dein Gerät kühler und der Akku hält länger.</p>
+ <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">${PC?'Am PC passt sich das Spiel jeder Fenstergröße an.':'Mobile Crossing läuft immer im Querformat, egal in welche Richtung du dein Gerät drehst.'}</p>
  <div class="lbl">Klang</div><div class="row"><button class="chip ${S.music?'on':''}" id="mu">Musik ${S.music?'an':'aus'}</button><button class="chip ${S.sfx?'on':''}" id="sx">Geräusche ${S.sfx?'an':'aus'}</button></div>
  <div class="lbl">Spielstand übertragen</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Kopiere deinen Spielstand als Code und füge ihn in der Web-App oder auf einem anderen Gerät wieder ein.</p><div class="row"><button class="btn alt" id="exS">Spielstand kopieren</button><button class="btn alt" id="imS">Spielstand einfügen</button></div><div id="xfer"></div>
  <div class="lbl">Spielstand</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><div class="row"><button class="btn warn" id="rs">Neu beginnen</button></div><div id="rsc"></div>`;
- const b=$('#shB');b.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{S.q=el.dataset.q;SAFE.n=0;taktNeu();applyQ();save();render()});if($('#fsB'))$('#fsB').onclick=goFull;bindXfer();$('#mu').onclick=()=>{S.music=S.music?0:1;save();render()};$('#sx').onclick=()=>{S.sfx=S.sfx?0:1;save();render()};
+ const b=$('#shB');b.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{S.q=el.dataset.q;SAFE.n=0;taktNeu();applyQ();save();render()});b.querySelectorAll('[data-fps]').forEach(el=>el.onclick=()=>{S.fps=+el.dataset.fps;taktNeu();applyQ();save();render()});if($('#fsB'))$('#fsB').onclick=goFull;bindXfer();$('#mu').onclick=()=>{S.music=S.music?0:1;save();render()};$('#sx').onclick=()=>{S.sfx=S.sfx?0:1;save();render()};
  $('#rs').onclick=()=>{$('#rsc').innerHTML='<div class="card" style="margin-top:10px"><h3>Wirklich alles löschen?</h3><p>Deine Insel, dein Haus und alle Gegenstände gehen verloren.</p><div class="row" style="margin-top:10px"><button class="btn warn" id="rsy">Ja, neu beginnen</button><button class="btn alt" id="rsn">Abbrechen</button></div></div>';$('#rsy').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;location.reload()};$('#rsn').onclick=()=>{$('#rsc').innerHTML=''}}};openSheet('Optionen','');render()}
 function saveCode(){try{S.pos=[P.x,P.z]}catch(e){}return 'MC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function bindXfer(){const box=$('#xfer');
@@ -2211,7 +2286,8 @@ function bindXfer(){const box=$('#xfer');
    $('#xiN').onclick=()=>{$('#xiC').innerHTML=''};$('#xiY').onclick=()=>{S=Object.assign(defState(),d);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}saveT=0;location.reload()}}}}
 function openHelp(){openSheet('Hilfe',`<div class="card help"><h3>Steuerung</h3><ul style="padding-left:18px;margin:8px 0 0">
 <li><b>Laufen:</b> Joystick unten links. Ganz nach außen ziehen = rennen.</li><li><b>Umsehen:</b> Irgendwo auf den Bildschirm tippen und wischen – links/rechts dreht, hoch/runter neigt die Kamera. Doppeltippen setzt sie zurück.</li><li><b>A-Knopf:</b> Die Aktion über dem Knopf ausführen (schütteln, pflücken, sprechen...).</li>
-<li><b>Zoomen:</b> Mit zwei Fingern auseinander- oder zusammenziehen.</li><li><b>Muschelfon:</b> Oben rechts – Rucksack, Aufträge, Garderobe, Deko und mehr.</li><li><b>Tastatur:</b> WASD laufen, Leertaste = A, Tab = Muschelfon.</li></ul></div>
+<li><b>Zoomen:</b> Mit zwei Fingern auseinander- oder zusammenziehen.</li><li><b>Muschelfon:</b> Oben rechts – Rucksack, Aufträge, Garderobe, Deko und mehr.</li></ul></div>
+<div class="card help"><h3>Am PC</h3><ul style="padding-left:18px;margin:8px 0 0"><li><b>Laufen:</b> WASD oder Pfeiltasten, mit Umschalt rennen.</li><li><b>Aktion:</b> Leertaste, E oder Enter. Antworten in Gesprächen mit 1 bis 9.</li><li><b>Kamera:</b> Maus ziehen oder Q und R, Mausrad zoomt. Doppelklick setzt sie zurück.</li><li><b>Fenster:</b> Tab Muschelfon, I Rucksack, J Aufträge, F Freunde, G Garderobe, M Karte, O Optionen, F1 Hilfe. Esc schließt.</li></ul></div>
 <div class="card"><h3>Tipps</h3><p>Obstbäume schütteln, Bäume ohne Früchte mit der Axt hacken, Felsen beklopfen. Zum Angeln ans Ufer stellen und A drücken – beim „!“ schnell nochmal A! Die Tageszeit auf Lumina folgt der echten Uhrzeit. Nachts tanzen Glühwürmchen und die Fenster leuchten.</p></div>
 <div class="card"><h3>Freundschaft & Liebe</h3><p>Sprich mit den Bewohnern: plaudern, Aufgaben erledigen, essen, schenken und gemeinsam etwas unternehmen bringt Freundschaft. Achte auf ihre Bedürfnisse und Vorlieben. Ab Freundschaftsstufe 2 kannst du mit Erwachsenen flirten. Liebesstufe 3: ein Paar werden, Stufe 4: zusammenziehen, Stufe 5: heiraten und gemeinsame Nächte im eigenen Haus. Deine Figur ist erwachsen (18+).</p></div>`)}
 
@@ -2251,14 +2327,15 @@ const ffMat=new THREE.PointsMaterial({size:.4,map:glowTex,color:C('#d6ff7a'),tra
 const GLASM=new Map();const glas=m=>{let q=GLASM.get(m);if(!q){q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.colorWrite=q.depthWrite=false;GLASM.set(m,q)}return q};
 function baumFrei(){for(const t of W.trees){const s=t.g.scale.x,p=t.g.position,h=(camP.y-p.y)/s,r=t.kind==='pine'?1.75:t.kind==='palm'?1.9:2.25,in_=!P.in&&h>.6&&h<4.9&&Math.hypot(camP.x-p.x,camP.z-p.z)/s<r;if(in_===!!t.glas)continue;t.glas=in_;t.g.traverse(o=>{if(!o.isMesh)return;if(in_){o.userData.voll=o.material;o.material=glas(o.material)}else if(o.userData.voll){o.material=o.userData.voll;o.userData.voll=null}})}}
 let camSnap=1;const BG_IN=new THREE.Color(0);const camT=new THREE.Vector3(),camP=new THREE.Vector3();
-function updCam(dt){zoom=lerp(zoom,zoomT*( !$('#dlg').classList.contains('hide')?.8:1)*(FEST.on?1.45:HOCH.on&&!HOCH.t?.8:1),Math.min(1,dt*4));let tx,ty,tz,px,py,pz;
- const ks=Math.min(1,dt*7);CAMR.yaw=lerp(CAMR.yaw,CAMR.yawT,ks);CAMR.pitch=lerp(CAMR.pitch,CAMR.pitchT,ks);
+let camEilt=false;
+function updCam(dt){tastKamera(dt);const zz=zoomT*( !$('#dlg').classList.contains('hide')?.8:1)*(FEST.on?1.45:HOCH.on&&!HOCH.t?.8:1);camEilt=Math.abs(zz-zoom)>.012;zoom=lerp(zoom,zz,1-Math.exp(-dt*7));let tx,ty,tz,px,py,pz;
+ const ks=1-Math.exp(-dt*8);CAMR.yaw=lerp(CAMR.yaw,CAMR.yawT,ks);CAMR.pitch=lerp(CAMR.pitch,CAMR.pitchT,ks);
  if(NACHT.on){const [hx,hz]=POS.house,a=.16+Math.sin(NACHT.t*.22)*.12;tx=hx;ty=LAND+2.3;tz=hz;px=hx+Math.sin(a)*13;py=LAND+4.6;pz=hz+Math.cos(a)*13}
  else if(P.in){updRoom(dt);const sy=Math.sin(CAMR.yaw),cy=Math.cos(CAMR.yaw);tx=RX+sy*.5+(P.x-RX)*lerp(.3,.15,sy*sy);ty=.5;tz=RZ+cy*.5+(P.z-RZ)*lerp(.3,.15,cy*cy);const D=12*zoom*camK()*1.08,hd=D*Math.cos(CAMR.pitch);px=tx+Math.sin(CAMR.yaw)*hd;py=ty+D*Math.sin(CAMR.pitch);pz=tz+Math.cos(CAMR.yaw)*hd}
  else if(GM.mode==='title'){GM.titleT+=dt*.12;const a=Math.sin(GM.titleT)*.5;tx=-10;ty=1.9;tz=10;px=-12+Math.sin(a)*8;py=6.4;pz=39.5}
  else{const fy=-Math.sin(CAMR.yaw),fz=-Math.cos(CAMR.yaw),low=1-sstep(.35,.8,CAMR.pitch);tx=P.x+Math.sin(P.rot)*.6*P.mv+fy*low*1.5;ty=gY(P.x,P.z)+.8+low*1.1;tz=P.z+Math.cos(P.rot)*.6*P.mv+fz*low*1.5;
   if(FEST.on){tx=lerp(tx,LH[0],.6);tz=lerp(tz,LH[1]+7,.6);ty=4.5}const D=15.9*zoom*camK()*(1-low*.25),hd=D*Math.cos(CAMR.pitch);px=tx+Math.sin(CAMR.yaw)*hd;py=ty+D*Math.sin(CAMR.pitch);pz=tz+Math.cos(CAMR.yaw)*hd}
- const s=camSnap?1:Math.min(1,dt*(GM.mode==='title'?1:6));camSnap=0;camT.lerp(new THREE.Vector3(tx,ty,tz),s);camP.lerp(new THREE.Vector3(px,py,pz),s);cam.position.copy(camP);cam.lookAt(camT);baumFrei();
+ const s=camSnap?1:1-Math.exp(-dt*(GM.mode==='title'?1:6.4));camSnap=0;camT.lerp(new THREE.Vector3(tx,ty,tz),s);camP.lerp(new THREE.Vector3(px,py,pz),s);cam.position.copy(camP);cam.lookAt(camT);baumFrei();
  skyG.position.copy(cam.position);skyG.visible=!P.in;scene.background=P.in?BG_IN:null;
  sun.position.set(0,0,0).addScaledVector(GM.sunDir||new THREE.Vector3(0,1,0),70)}
 
@@ -2270,7 +2347,7 @@ let accT=0;
 function update(dt){U.t.value+=dt;const t=U.t.value;
  const night=dayCycle();ffMat.opacity=night;if(night>.05){for(let i=0;i<ffN;i++){const b=ffBase[i];ffPos[i*3]=b[0]+Math.sin(t*.4+b[2])*1.5;ffPos[i*3+1]=hAt(b[0],b[1])+.7+Math.sin(t*1.3+b[2]*2)*.4;ffPos[i*3+2]=b[1]+Math.cos(t*.35+b[2])*1.5}ffGeo.attributes.position.needsUpdate=true}
  // Spieler
- if(GM.mode==='play'&&P.ch){let ix=IN.x,iy=IN.y,im=IN.m;if(keys.KeyA||keys.ArrowLeft)ix=-1;if(keys.KeyD||keys.ArrowRight)ix=1;if(keys.KeyW||keys.ArrowUp)iy=-1;if(keys.KeyS||keys.ArrowDown)iy=1;if(movingKeys()){im=keys.ShiftLeft?1:.7;const l=Math.hypot(ix,iy)||1;ix/=l;iy/=l}
+ if(GM.mode==='play'&&P.ch){let ix=IN.x,iy=IN.y,im=IN.m;if(keys.KeyA||keys.ArrowLeft)ix=-1;if(keys.KeyD||keys.ArrowRight)ix=1;if(keys.KeyW||keys.ArrowUp)iy=-1;if(keys.KeyS||keys.ArrowDown)iy=1;if(movingKeys()){im=keys.ShiftLeft||keys.ShiftRight?1:.7;KEYH.lauf+=dt;const l=Math.hypot(ix,iy)||1;ix/=l;iy/=l}
   if(uiBusy()||P.lock||NACHT.on||HOCH.on&&!HOCH.t||P.act==='stroke'&&P.actT>0)im=0;
   if(P.sit&&im>.2)P.sit=null;
   if(im>.15&&!P.sit){const run=im>.9;const sp=(run?6.2:3.6)*Math.min(1,im*1.2);const cy=Math.cos(CAMR.yaw),sy=Math.sin(CAMR.yaw);const a=Math.atan2(ix*cy+iy*sy,-ix*sy+iy*cy);let dr=a-P.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.rot+=dr*Math.min(1,dt*12);
@@ -2353,12 +2430,17 @@ function safeOk(){if(GM.lost)return;safeMark(0);if(SAFE.n&&S){S.q=qNow();SAFE.n=
 function qNow(){const L=['ultra','hoch','akku'];return L[Math.min(2,Math.max(L.indexOf(S?S.q:'ultra'),0)+SAFE.n)]}
 // Hält Hoch und Ultra flüssig: Schafft das Gerät die Bilder nicht mehr (warm, viel los), sinkt nur die Auflösung in kleinen Schritten und steigt später wieder.
 // Bringt weniger Auflösung nichts (Stromsparmodus begrenzt auf 30 Bilder), bleibt das Bild scharf.
-const TAKT={K:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:40,fest:false};
-function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:40,fest:false});TAKT.b.length=0}
-function taktSetz(i){TAKT.i=i;TAKT.weg=12;TAKT.gut=0;applyQ()}
-function takt(ms){const T=TAKT;if(T.fest||qNow()==='akku')return;if(ms>150){T.b.length=0;T.weg=12;return}if(T.weg>0){T.weg--;return}T.b.push(ms);if(T.b.length<60)return;
+const fps=()=>S&&S.fps===30?30:60;// Bildrate aus den Optionen
+const TAKT={K:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:40,fest:false,soll:-1,K0:'mobileCrossing.takt'};
+try{const [q,i]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.i0=clamp(+i||0,0,3)}catch(e){}// zuletzt passende Schärfe: spart das Umschalten nach jedem Start
+function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:40,fest:false,soll:-1});TAKT.b.length=0;taktMerk()}
+function taktMerk(){try{localStorage.setItem(TAKT.K0,qNow()+':'+TAKT.i)}catch(e){}}
+const zoomt=()=>ptrs.size>1||camEilt;// Umschalten kostet kurz Zeit, deshalb nie mitten im Zoomen
+function taktSetz(i){TAKT.soll=i;TAKT.weg=12;TAKT.gut=0}
+function taktJetzt(){const T=TAKT;if(T.soll<0||zoomt())return;const n=T.soll!==T.i;T.i=T.soll;T.soll=-1;T.weg=12;if(n){applyQ();taktMerk()}}
+function takt(ms){const T=TAKT;if(T.fest||qNow()==='akku')return;if(ms>150){T.b.length=0;T.weg=12;return}if(T.weg>0||T.soll>=0){T.weg--;return}T.b.push(ms);if(T.b.length<60)return;
  const a=T.b.sort((x,y)=>x-y).slice(0,54),m=a.reduce((x,y)=>x+y,0)/54;T.b=[];
- if(m>19.5){T.gut=0;if(!T.ref)T.ref=m;if(T.i<T.K.length-1)taktSetz(T.i+1);else if(m>T.ref*.88){T.fest=true;taktSetz(0)}}
+ if(m>1170/fps()){T.gut=0;if(!T.ref)T.ref=m;if(T.i<T.K.length-1)taktSetz(T.i+1);else if(m>T.ref*.88){T.fest=true;taktSetz(0)}}
  else{T.ref=0;if(T.i&&++T.gut>=T.warte){T.warte=Math.min(T.warte*2,600);taktSetz(T.i-1)}}}
 function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixelRatio(q==='akku'?Math.min(dpr,1.25):Math.max(Math.min(dpr,q==='ultra'?3:2)*TAKT.K[TAKT.i],Math.min(dpr,1.25)));onResize()}
 let lastW=0,lastH=0,lvhP=null;const RS={w:0,h:0,r:0};// zuletzt gesetzte Bildgröße: gleiche Größe nicht noch einmal setzen, das leert das Bild
@@ -2453,10 +2535,14 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  if(Math.hypot(S.pos[0],S.pos[1]-BRUNNEN.z)<BRUNNEN.r+.4)S.pos=[0,4];P.ch.position.set(S.pos[0],gY(S.pos[0],S.pos[1]),S.pos[1]);await step(.3);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
  update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
- let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;if(PAUSED){TAKT.weg=40;return}takt(ms);update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
+ LOD.alles(scene);if(PC){const iv=setInterval(()=>{if(KEYH.lauf>6){$('#keys').classList.add('weg');clearInterval(iv)}},500)}
+ let last=performance.now(),faellig=0;if(TAKT.q0===qNow()&&TAKT.i0){TAKT.i=TAKT.i0;applyQ()}
+ // Bilder im festen Takt von 30 oder 60 je Sekunde. Kleine Schwankungen der Zeitmessung werden geglättet, damit Bewegungen gleichmäßig laufen
+ const loop=now=>{requestAnimationFrame(loop);const Z=1000/fps();if(now<faellig-4&&faellig-now<Z*1.5)return;faellig=now<faellig||now-faellig>Z*.5?now+Z:faellig+Z;
+  let ms=now-last;last=now;if(PAUSED){TAKT.weg=40;return}takt(ms);taktJetzt();if(Math.abs(ms-Z)<Z*.2)ms=Z;update(Math.min(.05,ms/1000));R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);

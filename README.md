@@ -37,13 +37,17 @@ Gespielt wird nur im Querformat. Im Hochformat siehst du einen Hinweis, und das 
 | Aktion | Touch | Tastatur |
 |---|---|---|
 | Laufen | Joystick unten links | WASD oder Pfeiltasten |
-| Rennen | Joystick ganz nach außen ziehen | linke Umschalttaste halten |
+| Rennen | Joystick ganz nach außen ziehen | Umschalttaste halten |
 | Aktion (sprechen, sammeln, angeln …) | A-Knopf | Leertaste, E oder Enter |
-| Umsehen | über den Bildschirm wischen | Q und R |
-| Zoomen | mit zwei Fingern | Mausrad |
-| Kamera zurücksetzen | doppelt tippen | – |
+| Umsehen | über den Bildschirm wischen | Maus ziehen oder Q und R |
+| Zoomen | mit zwei Fingern | Mausrad oder + und − |
+| Kamera zurücksetzen | doppelt tippen | Doppelklick |
 | Muschelfon öffnen | Knopf oben rechts | Tab |
+| Antwort im Gespräch wählen | antippen | 1 bis 9 |
+| Fenster direkt öffnen | über das Muschelfon | I Rucksack, J Aufträge, F Freunde, G Garderobe, M Karte, O Optionen, F1 Hilfe |
 | Fenster schließen | X oder daneben tippen | Esc |
+
+Am PC läuft das Spiel in jedem aktuellen Browser und passt sich der Fenstergröße an. Der Joystick ist dort ausgeblendet und erscheint nur, wenn du einen Berührungsbildschirm benutzt.
 
 Über dem A-Knopf steht immer, was er gerade tut.
 
@@ -201,6 +205,7 @@ Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends änder
 - **Übertragen:** Muschelfon → Optionen → **Spielstand kopieren**. Auf dem anderen Gerät **Spielstand einfügen** wählen. Der Code ersetzt den Spielstand, der dort liegt.
 - **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
 - **Grafik:** Ultra, Hoch oder Akku sparen. Auf Ultra und Hoch passt sich die Schärfe von selbst an, wenn das Gerät nicht mehr hinterherkommt. Ruckelt es trotzdem, wähle eine niedrigere Stufe.
+- **Bildrate:** 30 oder 60 Bilder pro Sekunde (fps). 60 ist am flüssigsten, 30 schont Akku und Wärme.
 - **Ton:** Musik und Geräusche einzeln an- und ausschalten.
 - **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
