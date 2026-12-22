@@ -185,10 +185,28 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 ## Haus und Deko
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
-- **22 Möbel und Deko-Objekte**, zum Beispiel Küche, Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
+- **21 Möbel und Deko-Objekte**, zum Beispiel Küche, Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
 - **Deko-Modus:** Objekt auswählen, drehen und vor dir abstellen. Die Vorschau zeigt, ob der Platz frei ist. Mit A hebst du Dinge wieder auf.
 - **6 Tapeten und 5 Böden**, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, am Radio die Musik an- und ausschalten, sich an der Kommode umziehen
+
+### Haus ausbauen
+Am Briefkasten vor deinem Haus oder im Muschelfon unter „Haus“ baust du an. Die Räume werden nacheinander frei: Der nächste Ausbau ist erst möglich, wenn der vorige fertig ist.
+
+| Ausbau | Taler | Holz | Stein |
+|---|---|---|---|
+| 1. Linker Raum | 2.500 | 10 | 5 |
+| 2. Rechter Raum | 4.000 | 15 | 10 |
+| 3. Hinterer Raum | 6.000 | 20 | 15 |
+| 4. Obergeschoss | 10.000 | 30 | 20 |
+| 5. Keller | 8.000 | 20 | 30 |
+
+Durch Türen und über Treppen wechselst du den Raum. Jeder Raum hat eigene Möbel, eine eigene Tapete und einen eigenen Boden. Familie und Haustier kommen mit.
+
+### Haus von außen gestalten
+- **9 Dächer:** sieben Ziegelfarben, Holzschindeln und Stroh
+- **11 Fassaden:** Putz, Holz, Klinker und Naturstein
+- **6 Haustüren** und **5 Briefkästen**. Der erste Briefkasten gehört zum Haus und kostet nichts.
 
 ## Deine Figur
 Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ändern:
