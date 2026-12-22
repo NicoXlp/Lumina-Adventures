@@ -1955,7 +1955,12 @@ function dialog(seq,end){DLG.seq=seq;DLG.i=0;DLG.end=end;$('#dlg').classList.rem
 function showLine(){const l=DLG.seq[DLG.i];const d=l.w&&NPCDEF[l.w];DLG.who=l.w;$('#dname').textContent=d?d.n:(l.w==='me'?S.name:'');$('#dname').style.display=l.w?'':'none';$('#dname').style.background=d?d.col:'#ff8a5c';
  DLG.full=l.t.replace('{name}',S.name).replace('{neu}',{m:'unser neuer Inselbewohner',w:'unsere neue Inselbewohnerin',d:'die neue Person auf unserer Insel'}[S.look.g||'d']);DLG.n=0;DLG.typing=true;$('#dtext').textContent='';$('#dch').innerHTML='';$('#dnext').style.display='none'}
 function updDlg(dt){if(!DLG.typing)return;const before=Math.floor(DLG.n);DLG.n+=dt*48;const k=Math.floor(DLG.n);if(k!==before&&k%2===0&&DLG.who)voice(NPCDEF[DLG.who]?NPCDEF[DLG.who].pitch:420);$('#dtext').textContent=DLG.full.slice(0,k);if(k>=DLG.full.length)finishLine()}
-function finishLine(){DLG.typing=false;$('#dtext').textContent=DLG.full;const l=DLG.seq[DLG.i];if(l.ch){$('#dch').innerHTML=l.ch.map((c,i)=>`<button data-i="${i}">${esc(c[0])}</button>`).join('');$('#dch').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=l.ch[+b.dataset.i];sfx('tick');closeDlg();c[1]&&c[1]()})}else $('#dnext').style.display=''}
+function finishLine(){DLG.typing=false;$('#dtext').textContent=DLG.full;const l=DLG.seq[DLG.i];if(l.ch){$('#dch').innerHTML=l.ch.map((c,i)=>`<button data-i="${i}">${esc(c[0])}</button>`).join('');$('#dch').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=l.ch[+b.dataset.i];sfx('tick');closeDlg();c[1]&&c[1]()});wahlPasst()}else $('#dnext').style.display=''}
+// Antworten immer vollständig zeigen: erst untereinander, dann kompakter, dann zweispaltig, zuletzt zum Wischen
+function wahlPasst(){const d=$('#dch');d.className='';d.style.maxHeight='';if(!d.firstChild||$('#dlg').classList.contains('hide'))return;
+ const z=d.offsetWidth?d.getBoundingClientRect().width/d.offsetWidth:1,top=$('#stage').getBoundingClientRect().top+Math.max(8,$('#phoneBtn').offsetTop)*z,frei=()=>d.getBoundingClientRect().top-top;
+ for(const k of['','eng','zwei','zwei eng']){d.className=k;if(frei()>=0)return}
+ d.className='zwei eng roll';d.style.maxHeight=Math.max(60,(d.getBoundingClientRect().bottom-top)/z)+'px';d.scrollTop=0}
 function dlgTap(){if(DLG.typing){finishLine();return}const l=DLG.seq[DLG.i];if(l.ch)return;DLG.i++;sfx('tick');if(DLG.i>=DLG.seq.length){const e=DLG.end;closeDlg();e&&e()}else showLine()}
 function closeDlg(){$('#dlg').classList.add('hide');DLG.typing=false}
 $('#dlg').addEventListener('pointerdown',e=>{if(e.target.closest('#dch'))return;e.preventDefault();dlgTap()});
@@ -2501,7 +2506,7 @@ function readyShot(){if(!PAUSED||!BOOT.ok)return;R.render(scene,cam);strip()}
 
 function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)}
 function viewSize(){const m=measureStage();return [m.w,m.h]}
-function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;if(w===RS.w&&h===RS.h&&R.getPixelRatio()===RS.r)return;RS.w=w;RS.h=h;RS.r=R.getPixelRatio();R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
+function onResize(){[lastW,lastH]=viewSize();layoutStage();if(!DLG.typing)wahlPasst();const {w,h}=VIEW;if(w===RS.w&&h===RS.h&&R.getPixelRatio()===RS.r)return;RS.w=w;RS.h=h;RS.r=R.getPixelRatio();R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<1.1?1.15:a>1.7?1.22:1.08}
 addEventListener('resize',PC?applyQ:onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{if(PAUSED)return;const [w,h]=viewSize();if(w!==lastW||h!==lastH)PC?applyQ():onResize()},400);
 // Hochkant pausiert das Spiel, der Dreh-Hinweis (#turn) liegt darüber. Die Erkennung (orientFix) steht in index.html
