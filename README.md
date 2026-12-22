@@ -49,6 +49,8 @@ Gespielt wird nur im Querformat. Im Hochformat siehst du einen Hinweis, und das 
 
 Am PC läuft das Spiel in jedem aktuellen Browser und passt sich der Fenstergröße an. Der Joystick ist dort ausgeblendet und erscheint nur, wenn du einen Berührungsbildschirm benutzt.
 
+**Ruckelt es am PC?** Das Spiel passt die Schärfe nach wenigen Sekunden selbst an. Unter Muschelfon → Optionen steht, welche Grafikkarte der Browser nutzt. Steht dort ein Hinweis, dass sie nicht genutzt wird, schalte in den Browser-Einstellungen unter „System“ die Grafik- bzw. Hardwarebeschleunigung ein und starte den Browser neu.
+
 Über dem A-Knopf steht immer, was er gerade tut.
 
 ## Was du auf der Insel machen kannst
