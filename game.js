@@ -2527,7 +2527,18 @@ async function goFull(){const el=document.documentElement,d=document;const isFs=
 function startIntro(){GM.mode='play';$('#hud').classList.remove('hide');$('#title').classList.add('hide');P.x=0;P.z=6;P.rot=PI;camSnap=1;updHud();updQuest();
  dialog([L0('Nach einer langen Bootsfahrt erreichst du die kleine Insel Lumina.'),L0('Die Luft riecht nach Meer und Blumen. Irgendwo ruft eine kleine Eule: „Hu-huu!“'),L0('Geh zum Platz in der Inselmitte und sprich mit Holm.')])}
 function enterGame(){GM.mode='play';$('#hud').classList.remove('hide');$('#title').classList.add('hide');P.x=S.pos[0];P.z=S.pos[1];if(walkE(P.x,P.z)<0||aufWand(P.x,P.z)||col.some(c=>Math.hypot(c.x-P.x,c.z-P.z)<c.r+.3)){P.x=0;P.z=4}camSnap=1;updHud();updQuest();toastText(`Willkommen zurück, ${S.name}!`,1);if(GM.neuDaw){GM.neuDaw=0;setTimeout(()=>toastText('Neu auf Lumina: Dawson! Er wohnt im Haus mit dem blauen Dach.',1),GM.newHair?3200:1600)}if(GM.newHair)setTimeout(()=>toastText(`Neu in Almas Salon: ${GM.newHair}`,1),1600)}
-function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button class="pri" id="tCont">Weiterspielen</button>`:`<button class="pri" id="tNew">Neues Spiel</button>`)+(fsOK()?`<button id="fsBtn">Vollbild</button>`:'');if(fsOK())$('#fsBtn').onclick=goFull;$('#title').classList.remove('solid');
+// ---------- Neues ----------
+// Beiträge für "Neues" auf der Startseite, der neueste steht oben. d: Datum, t: Überschrift, p: Punkte mit Art ('neu' = neue Funktion, 'fix' = Bugfix) und Text
+const NEUES=[
+ {d:'2026-12-22',t:'Hier gibt es Neues!',p:[['neu','Ab jetzt erfährst du auf der Startseite, welche neuen Funktionen dazugekommen sind und welche Fehler behoben wurden.'],['neu','Ein roter Punkt am Knopf zeigt dir, dass es einen neuen Beitrag gibt.']]}
+];
+const NEUES_K='mobileCrossing.neues',neuesId=b=>b.d+' '+b.t;
+function neuesOffen(){let g=null;try{g=localStorage.getItem(NEUES_K)}catch(e){}const i=NEUES.findIndex(b=>neuesId(b)===g);return i<0?NEUES.length:i}
+function openNeues(){const n=neuesOffen();try{NEUES[0]&&localStorage.setItem(NEUES_K,neuesId(NEUES[0]))}catch(e){}
+ const tag=d=>{const [j,m,t]=d.split('-').map(Number);return `${t}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][m-1]} ${j}`};
+ openSheet('Neues',NEUES.map((b,i)=>`<article class="card neu"><small>${tag(b.d)}${i<n?'<b>Ungelesen</b>':''}</small><h3>${esc(b.t)}</h3><ul>${b.p.map(([a,x])=>`<li><i class="${a}">${a==='fix'?'Bugfix':'Neue Funktion'}</i><span>${esc(x)}</span></li>`).join('')}</ul></article>`).join('')||'<div class="card"><p>Noch keine Beiträge.</p></div>');
+ $('#shB').scrollTop=0;const p=$('#neuBtn b');if(p)p.remove()}
+function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button class="pri" id="tCont">Weiterspielen</button>`:`<button class="pri" id="tNew">Neues Spiel</button>`)+`<button id="neuBtn">Neues${neuesOffen()?'<b aria-label="ungelesen"></b>':''}</button>`+(fsOK()?`<button id="fsBtn">Vollbild</button>`:'');$('#neuBtn').onclick=()=>{auInit();openNeues()};if(fsOK())$('#fsBtn').onclick=goFull;$('#title').classList.remove('solid');
  let inFrame=true;try{inFrame=window.top!==window}catch(e){}const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  if(GRAFIK.art===2)$('#tBtns').insertAdjacentHTML('beforeend','<div class="inst">'+OHNEKARTE+'</div>');
  if(!inFrame&&!standalone){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),android=/Android/.test(ua);let t='';

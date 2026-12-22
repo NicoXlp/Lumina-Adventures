@@ -192,7 +192,7 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 <div id="deco" class="hide"><div class="cur" id="dCur"></div><button id="dPick">Auswählen</button><button id="dRot">Drehen</button><button id="dWall" class="hide">Tapete</button><button id="dFloor" class="hide">Boden</button><button id="dDone" class="pri">Fertig</button></div>
 
 <style>
-#sheet{position:fixed;inset:0;background:rgba(40,30,15,.32);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+#sheet{position:fixed;inset:0;background:rgba(40,30,15,.32);z-index:55;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .sh-in{width:min(760px,100%);max-height:calc(100% - 40px - var(--sat));background:var(--cream);border:5px solid #b8683a;border-bottom:0;border-radius:32px 32px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .28s cubic-bezier(.2,.9,.3,1.1);padding-bottom:var(--sab)}
 @container stage (min-width:820px) and (min-height:600px){#sheet{align-items:center}.sh-in{border-radius:32px;border-bottom:5px solid #b8683a;max-height:86%}}
@@ -283,7 +283,11 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
 #tLoad{color:#8a4526;font:800 19px 'Baloo 2',sans-serif}
 </style>
 <style>
-#tBtns #fsBtn,#tBtns #instBtn{font-size:17px;padding:12px;color:#7a3e22;text-shadow:none;background:#fff0d4;box-shadow:0 4px 0 #cf9a62,0 10px 18px rgba(90,38,12,.25)}
+#neuBtn b{position:absolute;right:-5px;top:-6px;width:20px;height:20px;border-radius:50%;background:#e8433f;border:3px solid #fff6e4;box-shadow:0 2px 5px rgba(90,38,12,.35)}
+.neu small{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px;margin-bottom:4px}.neu small b{background:#e8433f;color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;line-height:1.1}
+.neu ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:9px}.neu li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.25;color:var(--ink)}
+.neu li span{flex:1;min-width:0;overflow-wrap:break-word;padding-top:2px}.neu li i{flex:none;width:104px;text-align:center;font-style:normal;font-weight:800;font-size:12px;line-height:1.1;color:#fff;border-radius:999px;padding:5px 4px;background:#5f7d28}.neu li i.fix{background:#b84a24}
+#tBtns #neuBtn,#tBtns #fsBtn,#tBtns #instBtn{font-size:17px;padding:12px;color:#7a3e22;text-shadow:none;background:#fff0d4;box-shadow:0 4px 0 #cf9a62,0 10px 18px rgba(90,38,12,.25)}
 @container stage (max-height:540px){
  .logo{top:var(--sat);bottom:var(--sab);left:var(--sal);right:45cqw;align-items:center}
  #title{background:radial-gradient(circle at 28% 48%,rgba(255,236,204,.42) 0,rgba(255,214,170,.12) 32%,rgba(255,200,150,0) 56%),linear-gradient(180deg,rgba(249,160,130,.1),rgba(110,40,20,.16))}
