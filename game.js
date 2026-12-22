@@ -35,6 +35,8 @@ THREE.ShaderChunk.normal_fragment_maps+=`
 #if defined(STANDARD) && defined(USE_MAP)
 {float rl=dot(texelColor.rgb,vec3(.3,.6,.1));vec2 dh=vec2(dFdx(rl),dFdy(rl))*.0045*smoothstep(.5,.8,roughness);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);dt*=float(gl_FrontFacing)*2.-1.;vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(max(abs(dt),1e-7)*normal-gr);}
 #endif`;
+// Lampen ohne Reichweite bis hierher nicht berechnen (sieht gleich aus, spart viel Rechenzeit)
+THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace('RE_Direct( directLight, geometry, material, reflectedLight );','if(directLight.visible&&directLight.color.r>0.){RE_Direct( directLight, geometry, material, reflectedLight );}');
 const geo=(k,f)=>G[k]||(G[k]=f());
 function mesh(g,m,x=0,y=0,z=0,sh=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o}
 const sph=(r,w=20,h=14)=>geo(`s${r},${w},${h}`,()=>new THREE.SphereGeometry(r,w,h));
@@ -156,10 +158,11 @@ function schlank(P,N,C,I,G,E,rand,LM,KW){const nv=P.length/3,H=new Map(),pid=new
   // Nach Gruppen geordnet ausgeben
   const ng=G?G.length:1,B=[];for(let g=0;g<ng;g++)B.push([]);for(let i=0;i<TG.length;i++)B[TG[i]].push(T[i*3],T[i*3+1],T[i*3+2]);out.push({I:(nv>65535?Uint32Array:Uint16Array).from([].concat(...B)),G:B.map(b=>b.length)})}
  return out}
+const g0=(b,p)=>Math.log2(Math.hypot(Math.max(b.min.x-p[12],p[12]-b.max.x,0),Math.max(b.min.y-p[13],p[13]-b.max.y,0),Math.max(b.min.z-p[14],p[14]-b.max.z,0))+1)*3|0;// Entfernungsstufe eines Kastens
 const LOD={E:[.007,.02],Q:new WeakMap(),reihe:[],w:null,busy:null,k:0,aus:false,zw:-1,
  // Bildpunkte je Meter in einem Meter Abstand; einmal je Bild
- an(c){this.k=c.projectionMatrix.elements[5]*VIEW.h/2;this.c=c.matrixWorld.elements},
- wahl(o,r,c,B){const g=o.geometry.basis||o.geometry;let e=g.lod;if(e===undefined)e=this.neu(g,o);let l=0;if(e){const p=this.c;let d,s;
+ an(c){this.k=c.projectionMatrix.elements[5]*VIEW.h/2*Math.min(1,R.getPixelRatio());this.c=c.matrixWorld.elements},
+ wahl(o,r,c,B){if(!B){const p=this.c;o._nah=Math.max(0,Math.log2(Math.hypot(c.x-p[12],c.y-p[13],c.z-p[14])-r+1)*3|0)}else o._nah=g0(B,this.c);const g=o.geometry.basis||o.geometry;let e=g.lod;if(e===undefined)e=this.neu(g,o);let l=0;if(e){const p=this.c;let d,s;
    if(B){const b=g.kasten,x=Math.max(b.min.x-p[12],p[12]-b.max.x,0),y=Math.max(b.min.y-p[13],p[13]-b.max.y,0),z=Math.max(b.min.z-p[14],p[14]-b.max.z,0);d=Math.sqrt(x*x+y*y+z*z);s=g.mass||1}
    else{const q=o.matrixWorld.elements;d=Math.hypot(c.x-p[12],c.y-p[13],c.z-p[14])-r;s=Math.sqrt(Math.max(q[0]*q[0]+q[1]*q[1]+q[2]*q[2],q[4]*q[4]+q[5]*q[5]+q[6]*q[6]))}
    const alt=o.geometry.stufe||0,n=e.length;for(let i=0;i<n;i++)if(this.E[i]*s*this.k<.54*(i<alt?.92:1)*d)l=i+1;if(this.zw>=0)l=Math.min(this.zw,n);o.geometry=l?e[l-1]:g}else if(o.geometry!==g)o.geometry=g},
@@ -301,6 +304,8 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.94;
 R.debug.checkShaderErrors=false;// Prüfen hält das Laden an
 const scene=new THREE.Scene();scene.onBeforeRender=blickAn;scene.onAfterRender=()=>{SICHT.akt=false};
+// Nahes zuerst, dann der Boden, zuletzt der Himmel: Verdecktes muss die Grafikkarte nicht ausrechnen
+R.setOpaqueSort((a,b)=>a.renderOrder-b.renderOrder||(a.object._nah||0)-(b.object._nah||0)||a.program.id-b.program.id||a.material.id-b.material.id||a.z-b.z||a.id-b.id);
 scene.fog=new THREE.Fog(0xffe0bd,60,200);
 const cam=new THREE.PerspectiveCamera(30,1,.1,1000);
 const U={t:{value:0}};scene.add(cam);
@@ -340,7 +345,7 @@ gl_FragColor=vec4(c,1.);
 #include <encodings_fragment>
 }`});
 const skyG=new THREE.Group();scene.add(skyG);
-skyG.add(new THREE.Mesh(new THREE.SphereGeometry(450,32,16),skyMat));
+{const h=new THREE.Mesh(new THREE.SphereGeometry(450,32,16),skyMat);h.renderOrder=900;skyG.add(h)}// zuletzt: nur dort rechnen, wo wirklich Himmel zu sehen ist
 const starGeo=new THREE.BufferGeometry();{const a=[],q=[],r=mulberry(9);for(let i=0;i<1100;i++){const th=r()*TAU,ph=Math.acos(-.14+r()*1.1),v=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)),b=.18+.82*Math.pow(r(),2.4),w=r();if(v.dot(MOOND)>.994)continue;a.push(v.x*420,v.y*420,v.z*420);q.push(b*(w<.25?1:.82),b*.88,b*(w>.6?1:.8))}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(a,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(q,3))}
 const starMat=new THREE.PointsMaterial({size:2.4,sizeAttenuation:false,color:0xffffff,vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,opacity:0,fog:false,depthWrite:false});starMat.defines={NOCURVE:''};
 skyG.add(new THREE.Points(starGeo,starMat));
@@ -456,8 +461,8 @@ function strandMix(s){s.uniforms.uSand={value:sandTex};s.vertexShader='attribute
  const m=new THREE.Mesh(g,[groundTex,sandTex,cliffTex].map(q=>new THREE.MeshStandardMaterial({vertexColors:true,map:q,roughness:1})));m.material[0].onBeforeCompile=strandMix;
  // Boden in Kacheln: Was neben oder hinter der Kamera liegt, wird nicht gezeichnet
  {const Z=4,K=new Map(),J=g.index.array;for(const q of g.groups)for(let i=q.start;i<q.start+q.count;i+=3){const f=v=>clamp(Math.floor((v/SZ+.5)*Z),0,Z-1),k=f(p.getX(J[i]))+Z*f(p.getZ(J[i]));let e=K.get(k);if(!e)K.set(k,e=[[],[],[]]);e[q.materialIndex].push(J[i],J[i+1],J[i+2])}
-  for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color','sa'])t.setAttribute(n,g.attributes[n]);let o=0;const b=new THREE.Box3(),v=new THREE.Vector3(),I=[].concat(...e);e.forEach((q,i)=>{if(q.length)t.addGroup(o,q.length,i);o+=q.length});t.setIndex(I);for(const i of I)b.expandByPoint(v.fromBufferAttribute(p,i));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const c=new THREE.Mesh(t,m.material);scene.add(c)}}
- const sf=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:C('#2a8a86')}));sf.position.y=-3;scene.add(sf)}
+  for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color','sa'])t.setAttribute(n,g.attributes[n]);let o=0;const b=new THREE.Box3(),v=new THREE.Vector3(),I=[].concat(...e);e.forEach((q,i)=>{if(q.length)t.addGroup(o,q.length,i);o+=q.length});t.setIndex(I);for(const i of I)b.expandByPoint(v.fromBufferAttribute(p,i));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const c=new THREE.Mesh(t,m.material);c.renderOrder=500;scene.add(c)}}
+ const sf=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:C('#2a8a86')}));sf.position.y=-3;sf.renderOrder=800;scene.add(sf)}
 // Standflächen aller Gebäude samt Beeten und Stufen [x, z, halbe Breite, halbe Tiefe, Drehung; ohne Tiefe: Kreis]. Hier wächst nichts Wildes hinein.
 const BAU=[...[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12]].map(([k,a])=>[...POS[k],2.2,2.15,a]),...[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12]].map(([k,a])=>[POS[k][0]+Math.sin(a)*2.75,POS[k][1]+Math.cos(a)*2.75,.3,.6,a]),[...POS.shop,2.3,1.9,0],[...POS.board,1.25,.35,.55],[...POS.holmTent,2.4],[LH[0],LH[1],2.6],[0,-1.5,PR-.1]];
 // Dawsons Haus kam später dazu: eigener Umriss und eigener kleiner Weg, damit alles andere bleibt, wo es war
@@ -906,10 +911,15 @@ function treeTop(kind,g){
   g.add(kind==='oak'?crown(b,'#37662a','#6d9a34','#b7bd45',22,15,190,.21):crown(b,'#2f6a2c','#62962f','#aebf40',22,15,190,.21))}}
 function mkTree(kind){const g=new THREE.Group(),top=baked('tree'+(kind==='pear'?'apple':kind),q=>treeTop(kind,q));g.add(top);if(kind==='pine')top.traverse(o=>{if(o.isMesh)o.geometry.fein=true});// Nadelzweige: nur behutsam vereinfachen
  const fr=[];
- // Früchte sitzen groß und außen auf dem Laub (nicht darin), rundum verteilt. Es hängen wenige, damit es locker aussieht; beim Schütteln fallen immer 6 (dropItem)
- if(kind==='apple'||kind==='pear'){const f=baked('fr'+kind,q=>{const B=CROWNB,o=V3(0,2.35,0);for(let i=0;i<7;i++){const a=i*2.4+.5,el=-.1+.8*((i*3)%7)/7,d=V3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));let D=0;
-  for(const [x,y,z,r,sy] of B){const k=sy||.9,ox=o.x-x,oy=(o.y-y)/k,oz=o.z-z,dy=d.y/k,A=d.x*d.x+dy*dy+d.z*d.z,b=ox*d.x+oy*dy+oz*d.z,c=ox*ox+oy*oy+oz*oz-r*r,q2=b*b-A*c;if(q2>0)D=Math.max(D,(-b+Math.sqrt(q2))/A)}
-  const h=new THREE.Group(),fr=mkFruitRaw(kind);fr.position.y=-.17;fr.rotation.y=i;h.add(fr);h.scale.setScalar(1.4+(i%3)*.14);h.position.copy(o).addScaledVector(d,D+.12);h.rotation.set(Math.cos(a)*.25,0,-Math.sin(a)*.25);q.add(h)}});top.add(f);fr.push(f)}
+ // Genau drei Früchte: Jede hängt mit ihrem Stiel an einem Zweig, der aus dem Laub ragt. Beim Schütteln fallen immer 6 (dropItem)
+ if(kind==='apple'||kind==='pear'){const f=baked('fr'+kind,q=>{const B=CROWNB;[[.3,2.5,1.62],[1.75,2.62,1.5],[-1.35,2.4,1.55]].forEach(([a,y0,gr],i)=>{const sx=Math.sin(a),cx=Math.cos(a);let D=0;
+  // äußerster Rand des Laubs in dieser Richtung, auf der ganzen Höhe der Frucht
+  for(let y=y0-.75;y<=y0+.05;y+=.1)for(const w of[-.22,0,.22])for(const [x,Y,z,r,sy] of B){const e=1-((y-Y)/(r*(sy||.9)))**2;if(e<=0)continue;const R2=r*r*e,l=x*sx+z*cx,t=x*cx-z*sx-w,d=R2-t*t;if(d>0)D=Math.max(D,l+Math.sqrt(d))}
+  const E=D+.16,P=(l,y,t=0)=>V3(sx*l+cx*t,y,cx*l-sx*t);
+  q.add(mesh(strand('zweig'+kind+i,[P(D-.7,y0-.12),P(D-.3,y0+.06,.03),P(E-.12,y0+.07),P(E+.05,y0-.02,-.02)],u=>.034-.017*u,{n:8,seg:7}),barkM));
+  const h=new THREE.Group(),o=mkFruitRaw(kind);o.position.set(kind==='apple'?-.028:-.024,kind==='apple'?-.345:-.48,-.006);h.add(o);h.scale.setScalar(gr);h.position.copy(P(E,y0+.03));h.rotation.set(0,a+i*1.9,.07-.07*i);q.add(h);
+  // Blätter am Zweig
+  for(const [l,t,r,m] of[[-.02,.02,.9,2.1],[-.14,-.03,-1,2.3],[-.22,.03,1.5,1.9],[.03,0,.05,1.7]]){const b=mesh(obstBlatt(),VC2);b.position.copy(P(E+l,y0+.06,t));b.rotation.order='YXZ';b.rotation.set(0,a-PI/2+r,-.18);b.scale.setScalar(m);q.add(b)}})});top.add(f);fr.push(f)}
  g.userData={top,fr};return g}
 function rockGeo(low){return geo('rock2'+(low?'l':''),()=>{const a=C('#5f4a3c'),b=C('#947762'),d=C('#bfa184'),k=new THREE.Color(),g=low?new THREE.SphereGeometry(.7,14,8,0,TAU,0,PI*.8):new THREE.SphereGeometry(.7,18,13),p=g.attributes.position,cc=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=1+.13*Math.sin(x*5.1+y*2.3)+.1*Math.cos(z*5.4-x*1.7)+.07*Math.sin(y*10+x*4);p.setXYZ(i,x*q,y*q,z*q);const t=clamp(y/1.2+.5+.12*Math.sin(x*8+z*6),0,1);t<.5?k.copy(a).lerp(b,t*2):k.copy(b).lerp(d,t*2-1);cc.push(k.r,k.g,k.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));g.computeVertexNormals();return g})}
 const ROCKM=new THREE.MeshStandardMaterial({vertexColors:true,map:tex('rock'),roughness:.92});
@@ -2267,9 +2277,9 @@ function openMap(){openSheet('Inselkarte','<canvas id="mapc" width="900" height=
  const [px,py]=P.in?tp(POS.house[0],POS.house[1]):tp(P.x,P.z);x.fillStyle='#ffd24a';x.beginPath();x.arc(px,py,20,0,TAU);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=5;x.stroke();x.fillStyle='#4a3a28';x.font='800 30px "Baloo 2",sans-serif';x.fillText('Du',px,py+52)})}
 function openSettings(){const render=()=>{$('#shB').innerHTML=`<div class="lbl">Grafikqualität</div><div class="row">${[['ultra','Ultra'],['hoch','Hoch'],['akku','Akku sparen']].map(([k,n])=>`<button class="chip ${S.q===k?'on':''}" data-q="${k}">${n}</button>`).join('')}</div>
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Ultra nutzt die volle Auflösung. Wird dein Gerät warm, passt sich die Schärfe von selbst an, damit es flüssig bleibt.</p>
- <div class="lbl">Bildrate</div><div class="row">${[[30,'30 fps'],[60,'60 fps']].map(([k,n])=>`<button class="chip ${fps()===k?'on':''}" data-fps="${k}">${n}</button>`).join('')}</div>
+ <div class="lbl">Bildrate</div><div class="row">${[[30,'30 fps'],[60,'60 fps']].map(([k,n])=>`<button class="chip ${(S.fps===30?30:60)===k?'on':''}" data-fps="${k}">${n}</button>`).join('')}</div>
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Mit 60 Bildern pro Sekunde bewegt sich alles am flüssigsten. Mit 30 bleibt dein Gerät kühler und der Akku hält länger.</p>
- <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">${PC?'Am PC passt sich das Spiel jeder Fenstergröße an.':'Mobile Crossing läuft immer im Querformat, egal in welche Richtung du dein Gerät drehst.'}</p>
+ ${PC&&GRAFIK.n?`<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Gerade etwa ${Math.round(1000/(TAKT.ms||17))} Bilder pro Sekunde. Grafikkarte: ${esc(GRAFIK.n.replace(/^ANGLE \(|\)$/g,"").split(/, | Direct3D/).slice(0,2).join(" "))}</p>`:""}${GRAFIK.art===2?`<p style="font-size:13.5px;margin:8px 2px 0">${OHNEKARTE}</p>`:""}<div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">${PC?'Am PC passt sich das Spiel jeder Fenstergröße an.':'Mobile Crossing läuft immer im Querformat, egal in welche Richtung du dein Gerät drehst.'}</p>
  <div class="lbl">Klang</div><div class="row"><button class="chip ${S.music?'on':''}" id="mu">Musik ${S.music?'an':'aus'}</button><button class="chip ${S.sfx?'on':''}" id="sx">Geräusche ${S.sfx?'an':'aus'}</button></div>
  <div class="lbl">Spielstand übertragen</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Kopiere deinen Spielstand als Code und füge ihn in der Web-App oder auf einem anderen Gerät wieder ein.</p><div class="row"><button class="btn alt" id="exS">Spielstand kopieren</button><button class="btn alt" id="imS">Spielstand einfügen</button></div><div id="xfer"></div>
  <div class="lbl">Spielstand</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><div class="row"><button class="btn warn" id="rs">Neu beginnen</button></div><div id="rsc"></div>`;
@@ -2430,19 +2440,30 @@ function safeOk(){if(GM.lost)return;safeMark(0);if(SAFE.n&&S){S.q=qNow();SAFE.n=
 function qNow(){const L=['ultra','hoch','akku'];return L[Math.min(2,Math.max(L.indexOf(S?S.q:'ultra'),0)+SAFE.n)]}
 // Hält Hoch und Ultra flüssig: Schafft das Gerät die Bilder nicht mehr (warm, viel los), sinkt nur die Auflösung in kleinen Schritten und steigt später wieder.
 // Bringt weniger Auflösung nichts (Stromsparmodus begrenzt auf 30 Bilder), bleibt das Bild scharf.
-const fps=()=>S&&S.fps===30?30:60;// Bildrate aus den Optionen
-const TAKT={K:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:40,fest:false,soll:-1,K0:'mobileCrossing.takt'};
-try{const [q,i]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.i0=clamp(+i||0,0,3)}catch(e){}// zuletzt passende Schärfe: spart das Umschalten nach jedem Start
-function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:40,fest:false,soll:-1});TAKT.b.length=0;taktMerk()}
+const fps=()=>S&&S.fps===30||TAKT.halb?30:60;// Bildrate aus den Optionen; schafft ein PC auch mit kleinster Schärfe keine 60, laufen gleichmäßige 30
+const TAKT={K:PC?[1,.85,.72,.6,.5,.42]:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:40,fest:false,soll:-1,halb:false,lang:0,sum:0,m:0,K0:'mobileCrossing.takt'};
+// Grafikkarte am PC: 0 stark oder unbekannt, 1 eingebaut im Prozessor, 2 gar keine (der Browser rechnet alles selbst)
+const GRAFIK={n:'',art:0},OHNEKARTE='<b>Dein Browser nutzt die Grafikkarte nicht.</b> Darum ruckelt das Spiel. Schalte in den Browser-Einstellungen unter „System“ die <b>Grafik- bzw. Hardwarebeschleunigung</b> ein und starte den Browser neu.';if(PC)try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');GRAFIK.n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'');GRAFIK.art=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GRAFIK.n)?2:/intel(?!.*\barc\b)|radeon(\(tm\))? (vega|r\d|graphics)|mali|adreno|powervr/i.test(GRAFIK.n)?1:0}catch(e){}
+try{const [q,i]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.i0=clamp(+i||0,0,TAKT.K.length-1)}catch(e){}// zuletzt passende Schärfe: spart das Umschalten nach jedem Start
+function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:40,fest:false,soll:-1,halb:false,lang:0,sum:0});TAKT.b.length=0;taktMerk()}
 function taktMerk(){try{localStorage.setItem(TAKT.K0,qNow()+':'+TAKT.i)}catch(e){}}
 const zoomt=()=>ptrs.size>1||camEilt;// Umschalten kostet kurz Zeit, deshalb nie mitten im Zoomen
 function taktSetz(i){TAKT.soll=i;TAKT.weg=12;TAKT.gut=0}
-function taktJetzt(){const T=TAKT;if(T.soll<0||zoomt())return;const n=T.soll!==T.i;T.i=T.soll;T.soll=-1;T.weg=12;if(n){applyQ();taktMerk()}}
-function takt(ms){const T=TAKT;if(T.fest||qNow()==='akku')return;if(ms>150){T.b.length=0;T.weg=12;return}if(T.weg>0||T.soll>=0){T.weg--;return}T.b.push(ms);if(T.b.length<60)return;
- const a=T.b.sort((x,y)=>x-y).slice(0,54),m=a.reduce((x,y)=>x+y,0)/54;T.b=[];
- if(m>1170/fps()){T.gut=0;if(!T.ref)T.ref=m;if(T.i<T.K.length-1)taktSetz(T.i+1);else if(m>T.ref*.88){T.fest=true;taktSetz(0)}}
- else{T.ref=0;if(T.i&&++T.gut>=T.warte){T.warte=Math.min(T.warte*2,600);taktSetz(T.i-1)}}}
-function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixelRatio(q==='akku'?Math.min(dpr,1.25):Math.max(Math.min(dpr,q==='ultra'?3:2)*TAKT.K[TAKT.i],Math.min(dpr,1.25)));onResize()}
+function taktJetzt(){const T=TAKT;if(T.soll<0||zoomt()&&!(T.m>28))return;const n=T.soll!==T.i;T.i=T.soll;T.soll=-1;T.weg=12;if(n){applyQ();taktMerk()}}
+function takt(ms){const T=TAKT;if(T.fest||qNow()==='akku'&&!PC)return;
+ // Ein einzelner Aussetzer zählt nicht. Dauert aber jedes Bild so lange, ist das Gerät überlastet und braucht sofort Entlastung
+ if(ms>150){if(++T.lang<4){T.b.length=T.sum=0;T.weg=Math.min(T.weg,12);return}T.weg=0}else T.lang=0;
+ if(T.weg>0||T.soll>=0){T.weg--;return}T.b.push(ms);T.sum+=ms;if(T.b.length<60&&(T.sum<1500||T.b.length<4))return;
+ const n=T.b.length,k=Math.max(1,Math.round(n*.9)),a=T.b.sort((x,y)=>x-y).slice(0,k),m=T.m=a.reduce((x,y)=>x+y,0)/k,Z=1000/fps(),L=T.K.length-1;T.b=[];T.sum=0;
+ if(m>Z*1.17){T.gut=0;if(!T.ref)T.ref=m;
+  if(T.i<L){const z=T.K[T.i]*Math.sqrt(Z/m)*1.04;let i=T.i+1;while(i<L&&T.K[i]>z)i++;taktSetz(i)}
+  else if(m>T.ref*.88&&T.ref<37&&T.ref>28){T.fest=true;taktSetz(0)}
+  else if(PC&&!T.halb&&m>20){T.halb=true;T.ref=0;T.weg=12}}
+ else{T.ref=0;if(T.i&&++T.gut>=T.warte&&m<Z*1.08){T.warte=Math.min(T.warte*2,600);taktSetz(T.i-1)}}}
+function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();
+ // Große Bildschirme: feste Obergrenze an Bildpunkten, sonst wären es in 4K fünfmal so viele wie am Handy
+ if(PC){const [w,h]=viewSize();R.setPixelRatio(Math.min(dpr,2,Math.sqrt((q==='ultra'?5.2e6:q==='hoch'?2.4e6:1e6)/(w*h||1)))*TAKT.K[TAKT.i]);onResize();return}
+ R.setPixelRatio(q==='akku'?Math.min(dpr,1.25):Math.max(Math.min(dpr,q==='ultra'?3:2)*TAKT.K[TAKT.i],Math.min(dpr,1.25)));onResize()}
 let lastW=0,lastH=0,lvhP=null;const RS={w:0,h:0,r:0};// zuletzt gesetzte Bildgröße: gleiche Größe nicht noch einmal setzen, das leert das Bild
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
 const SF={t:0,busy:false};
@@ -2465,7 +2486,7 @@ function isApp(){return !!(navigator.standalone||matchMedia('(display-mode: stan
 function viewSize(){const m=measureStage();return [m.w,m.h]}
 function onResize(){[lastW,lastH]=viewSize();layoutStage();const {w,h}=VIEW;if(w===RS.w&&h===RS.h&&R.getPixelRatio()===RS.r)return;RS.w=w;RS.h=h;RS.r=R.getPixelRatio();R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.1?40:w/h>1.7?37:33;cam.updateProjectionMatrix()}
 function camK(){const a=cam.aspect;return a<1.1?1.15:a>1.7?1.22:1.08}
-addEventListener('resize',onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{if(PAUSED)return;const [w,h]=viewSize();if(w!==lastW||h!==lastH)onResize()},400);
+addEventListener('resize',PC?applyQ:onResize);addEventListener('orientationchange',()=>{setTimeout(onResize,150);setTimeout(onResize,600)});if(window.visualViewport)visualViewport.addEventListener('resize',onResize);setInterval(()=>{if(PAUSED)return;const [w,h]=viewSize();if(w!==lastW||h!==lastH)PC?applyQ():onResize()},400);
 // Hochkant pausiert das Spiel, der Dreh-Hinweis (#turn) liegt darüber. Die Erkennung (orientFix) steht in index.html
 let PAUSED=false;
 function orientCheck(){const was=PAUSED;PAUSED=!orientFix();if(PAUSED===was)return;
@@ -2486,6 +2507,7 @@ function startIntro(){GM.mode='play';$('#hud').classList.remove('hide');$('#titl
 function enterGame(){GM.mode='play';$('#hud').classList.remove('hide');$('#title').classList.add('hide');P.x=S.pos[0];P.z=S.pos[1];if(walkE(P.x,P.z)<0||aufWand(P.x,P.z)||col.some(c=>Math.hypot(c.x-P.x,c.z-P.z)<c.r+.3)){P.x=0;P.z=4}camSnap=1;updHud();updQuest();toastText(`Willkommen zurück, ${S.name}!`,1);if(GM.neuDaw){GM.neuDaw=0;setTimeout(()=>toastText('Neu auf Lumina: Dawson! Er wohnt im Haus mit dem blauen Dach.',1),GM.newHair?3200:1600)}if(GM.newHair)setTimeout(()=>toastText(`Neu in Almas Salon: ${GM.newHair}`,1),1600)}
 function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button class="pri" id="tCont">Weiterspielen</button>`:`<button class="pri" id="tNew">Neues Spiel</button>`)+(fsOK()?`<button id="fsBtn">Vollbild</button>`:'');if(fsOK())$('#fsBtn').onclick=goFull;$('#title').classList.remove('solid');
  let inFrame=true;try{inFrame=window.top!==window}catch(e){}const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+ if(GRAFIK.art===2)$('#tBtns').insertAdjacentHTML('beforeend','<div class="inst">'+OHNEKARTE+'</div>');
  if(!inFrame&&!standalone){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),android=/Android/.test(ua);let t='';
   if(INSTALL_EV){$('#tBtns').insertAdjacentHTML('beforeend','<button id="instBtn">App installieren</button>');$('#instBtn').onclick=async()=>{const e=INSTALL_EV;INSTALL_EV=null;try{e.prompt();await e.userChoice}catch(_){}titleButtons()}}
   else if(ios&&/CriOS/.test(ua))t='Für Vollbild: Oben in der Adressleiste auf <b>Teilen</b> tippen → <b>Zum Home-Bildschirm</b>, dann über das App-Symbol starten.';
@@ -2536,13 +2558,15 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
  update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
  LOD.alles(scene);if(PC){const iv=setInterval(()=>{if(KEYH.lauf>6){$('#keys').classList.add('weg');clearInterval(iv)}},500)}
- let last=performance.now(),faellig=0;if(TAKT.q0===qNow()&&TAKT.i0){TAKT.i=TAKT.i0;applyQ()}
+ let last=performance.now(),faellig=0;if(TAKT.q0===qNow()&&TAKT.i0)TAKT.i=TAKT.i0;else if(GRAFIK.art&&TAKT.q0!==qNow())TAKT.i=GRAFIK.art===2?TAKT.K.length-1:2;if(TAKT.i)applyQ();
  // Bilder im festen Takt von 30 oder 60 je Sekunde. Kleine Schwankungen der Zeitmessung werden geglättet, damit Bewegungen gleichmäßig laufen
  const loop=now=>{requestAnimationFrame(loop);const Z=1000/fps();if(now<faellig-4&&faellig-now<Z*1.5)return;faellig=now<faellig||now-faellig>Z*.5?now+Z:faellig+Z;
-  let ms=now-last;last=now;if(PAUSED){TAKT.weg=40;return}takt(ms);taktJetzt();if(Math.abs(ms-Z)<Z*.2)ms=Z;update(Math.min(.05,ms/1000));R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
+  let ms=now-last;last=now;if(PAUSED){TAKT.weg=40;return}TAKT.ms=TAKT.ms?TAKT.ms*.95+ms*.05:ms;takt(ms);taktJetzt();if(Math.abs(ms-Z)<Z*.2)ms=Z;
+  // Bei wenigen Bildern in kleinen Schritten rechnen, sonst liefe alles in Zeitlupe
+  ms=Math.min(ms,PC?200:100);for(let n=Math.ceil(ms/50-.01),i=0;i<n;i++)update(ms/n/1000);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
