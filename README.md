@@ -72,6 +72,13 @@ Axt, Angel und Kescher bekommst du gleich zu Beginn von Holm.
 | Muscheln | in den beiden Sandbuchten aufheben | 2 Minuten | 80 Taler |
 | Unkraut | ausreißen | 10 Minuten | 10 Taler |
 
+### Bäume fällen und pflanzen
+- **Fällen:** Hacke dreimal Holz. Danach steht auf dem A-Knopf **Baum fällen**, und nach einer Rückfrage kippt der Baum um. Er bringt Holz und ein Samenkorn seiner Art. Den Baumstumpf entfernst du mit dem Spaten.
+- **Einpflanzen:** Samen im Rucksack antippen, einen Platz suchen und mit A einpflanzen. Die Vorschau zeigt, ob dort etwas wachsen kann.
+- **Bäume:** Apfel, Birne, Eiche, Tanne und Palme sind nach etwa 20 Minuten ausgewachsen, auch wenn das Spiel geschlossen ist.
+- **Blumen:** Wiesenblumen, Tulpen, Sonnenblumen und Lavendel blühen nach etwa 5 Minuten und nach dem Pflücken wieder nach 3 Minuten.
+- **Umsetzen:** Junge Pflanzen kannst du jederzeit ausgraben. Du bekommst die Samen zurück.
+
 ### Angeln
 Stell dich ans Ufer, auf eine Brücke oder auf den Steg, schau aufs Wasser und drück A. Erscheint das **„!“**, drück schnell noch einmal A. Ziehst du zu früh oder zu spät, ist der Fisch weg.
 
@@ -129,7 +136,7 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 | **Dawson** | 25, charmant, liebt Musik und Limettenlimonade, zwinkert gern; wohnt im Haus mit dem blauen Dach neben dem Hauptplatz | Katze Limette |
 | **Kiki** | führt den Laden | Katze Mango |
 | **Alma** | führt den Friseursalon | Hund Locke |
-| **Mira** | Malerin, liebt Blumen | Hase Wolke |
+| **Mira** | Malerin, liebt Blumen und leitet den Pflanzenladen | Hase Wolke |
 | **Bruno** | wirkt grummelig, ist aber ein Schatz | Hund Brummel |
 | **Pip** | fröhlich und verliebt ins Meer | Katze Kiesel |
 
@@ -184,6 +191,7 @@ Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
 
 - **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Schmetterlinge und Früchte auf einmal.
 - **Salon Alma:** Frisuren und Trendfarben. An deinen ersten Spieltagen kommen neue Frisuren dazu, die letzte am 7. Tag. Es zählt jeder Tag, an dem du das Spiel öffnest.
+- **Miras Pflanzenladen:** Samen für Bäume und Blumen. Er öffnet neben Miras Haus, sobald Mira eingezogen ist.
 
 ## Das Muschelfon
 Dein Handy auf der Insel:
