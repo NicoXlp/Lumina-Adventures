@@ -315,6 +315,9 @@ float sw=ns(vW.xz*vec2(.32,.55)+vec2(uT*.06,uT*.04))+.35*ns(vW.xz*1.1-uT*.08);fl
 col=mix(col,vec3(1.,.98,.92),foam*.9);
 col=mix(col,uSky,smoothstep(45.,110.,d)*.6);
 float a=mix(.6,.97,1.-smoothstep(-3.5,0.,fe));a=max(a,foam);
+// Am Sandstrand läuft das Wasser dünn aus, bevor es auf das grobe Bodennetz trifft: keine Zacken an der Wasserlinie
+if(!riv){float an=atan(vW.z,vW.x),bk=0.;${COVES.map(([c,w])=>`bk=max(bk,1.-smoothstep(${(w*.7).toFixed(3)},${w.toFixed(3)},abs(atan(sin(an-${c.toFixed(3)}),cos(an-${c.toFixed(3)})))));`).join('')}
+float t=clamp(e/3.4,0.,1.),bo=e>0.?.04+.91*t*t*(3.-2.*t):.04+e*.42;a*=mix(1.,smoothstep(.004,.055,vW.y-bo+(n-.5)*.03),bk);}
 col*=mix(vec3(.42,.36,.5),vec3(1.),uDay);
 // Spiegelung: Himmel an flachen Blicken, glitzernde Bahn von Sonne oder Mond, warme Streifen der Laternen
 vec3 V=cameraPosition-vW;float vl=length(V);V/=vl;vec2 gp=vW.xz*1.5+fl;float g0=ns(gp);vec2 g=vec2(g0-ns(gp+vec2(.4,0.)),g0-ns(gp+vec2(0.,.4)))*mix(.75,.3,smoothstep(20.,80.,vl));
@@ -323,7 +326,7 @@ col=mix(col,mix(uSky,uTop,clamp(r.y*1.3,0.,1.)),fr*nf);
 float s=max(dot(r,uL),0.);vec3 li=uLc*(pow(s,260.)*1.3+pow(s,28.)*.16);
 if(uLw[0].w>0.)for(int i=0;i<${LN};i++){vec3 q=uLw[i].xyz-vW;float d=dot(q,q);li+=vec3(1.,.44,.1)*uLw[i].w*.55*pow(max(dot(r,q)*inversesqrt(d),0.),11.)/(1.+d*.035);}
 col+=li*nf;
-gl_FragColor=vec4(col,clamp(a+dot(li,vec3(.3)),0.,1.));
+gl_FragColor=vec4(col,clamp(a+dot(li,vec3(.3))*min(a*3.,1.),0.,1.));
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`});
@@ -366,28 +369,34 @@ const sandTex=canvasTex(512,512,(x,s)=>{x.fillStyle='#ececec';x.fillRect(0,0,s,s
  for(let i=0;i<9000;i++){x.fillStyle=r()<.5?'rgba(130,95,60,.24)':'rgba(255,255,255,.6)';x.fillRect(r()*s,r()*s,1+r()*1.6,1+r()*1.6)}for(let i=0;i<46;i++){const a=r()*s,b=r()*s,q=2+r()*4;x.fillStyle='rgba(110,80,60,.4)';x.beginPath();x.ellipse(a+1,b+2,q*1.2,q,0,0,TAU);x.fill();x.fillStyle=r()<.5?'#d8cabb':'#ffffff';x.beginPath();x.ellipse(a,b,q*1.2,q*.9,0,0,TAU);x.fill()}},[22,22],.55);
 const cliffTex=canvasTex(512,512,TXD.rock[2],[30,30],.55);
 let BODEN=null;
+// Sand und Wiese in einem Material: Die Halme laufen am Rand unregelmäßig in den Sand aus, statt an Dreieckskanten zu enden
+function strandMix(s){s.uniforms.uSand={value:sandTex};s.vertexShader='attribute float sa;varying float vSa;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvSa=sa;');
+ s.fragmentShader='uniform sampler2D uSand;varying float vSa;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 gr=mapTexelToLinear(texture2D(map,vUv)),sd=sRGBToLinear(texture2D(uSand,vUv*1.375));float mi=smoothstep(.3,.7,vSa+(gr.g-.45)*.45*vSa*(1.-vSa)*4.);vec4 texelColor=mix(gr,sd,mi);diffuseColor*=texelColor;')}
 {const N=300,SZ=74,g=new THREE.PlaneGeometry(SZ,SZ,N,N);g.rotateX(-PI/2);
  const p=g.attributes.position,col=new Float32Array(p.count*3),H=new Float32Array(p.count),c=new THREE.Color(),gc=new THREE.Color();
  for(let i=0;i<p.count;i++){H[i]=hAt(p.getX(i),p.getZ(i));p.setY(i,H[i])}
- const gA=C('#7ba532'),gB=C('#5f8f2a'),gC=C('#9db63c'),sand=C('#f8dcaa'),wet=C('#dcb57e'),deep=C('#8f9a72'),dirt=C('#c09a55'),bed=C('#b99a6c'),cl1=C('#6f5443'),cl2=C('#94775f'),W1=N+1,cs=SZ/N;
+ const gA=C('#7ba532'),gB=C('#5f8f2a'),gC=C('#9db63c'),sand=C('#f8dcaa'),wet=C('#dcb57e'),deep=C('#8f9a72'),dirt=C('#c09a55'),bed=C('#b99a6c'),cl1=C('#6f5443'),cl2=C('#94775f'),W1=N+1,cs=SZ/N,sa=new Float32Array(p.count);
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),ix=i%W1,iz=Math.floor(i/W1);const ei=edgeI(x,z),er=riverE(x,z),e=Math.min(ei,er);
   const n=n2(x*1.9,z*1.9)+Math.sin(x*3.1)*Math.cos(z*2.7)*.25;gc.copy(gA).lerp(n>0?gC:gB,Math.min(1,Math.abs(n)*.9));
   const gx=ix>0&&ix<N?Math.abs(H[i+1]-H[i-1]):0,gz=iz>0&&iz<N?Math.abs(H[i+W1]-H[i-W1]):0,grad=Math.max(gx,gz)/(2*cs);
   if(er<ei&&er<-.25)c.copy(bed);
   else if(grad>1.6&&H[i]>-.9){c.copy(cl1).lerp(cl2,(Math.sin(H[i]*14)>0?.8:.15))}
   else if(er<ei)c.copy(gc);
-  else if(e>2.9||(e>.1&&cliffK(Math.atan2(z,x))>.55))c.copy(gc);else if(e>2.3)c.copy(sand).lerp(gc,(e-2.3)/.6);else if(e>.6)c.copy(sand);else if(e>-.4)c.copy(wet).lerp(sand,e+.4);else c.copy(deep).lerp(wet,clamp(1+(e+.4)/4,0,1));
+  else if(e>3.05)c.copy(gc);else if(e>.6)c.copy(sand);else if(e>-.4)c.copy(wet).lerp(sand,e+.4);else c.copy(deep).lerp(wet,clamp(1+(e+.4)/4,0,1));
+  // sa: Anteil Sand. Wiese und Strand laufen weich ineinander, auch seitlich zu den Felsen hin.
+  const wi=er<ei?0:sstep(.45,1,Math.hypot(Math.max(0,(e+n*.12-1.2)/1.85),e>.1?cliffK(Math.atan2(z,x))/.75:0));if(e<=3.05&&er>=ei&&!(grad>1.6&&H[i]>-.9))c.lerp(gc,wi);
+  sa[i]=er<ei?sstep(.15,-.35,er):1-wi;
   if(e>1.4&&grad<1.2){const pd=wegD(x,z);if(pd<1.3)c.lerp(dirt,sstep(1.3,.75,pd)*.95)}
   col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
- g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
- // Dreiecke nach Untergrund sortieren: Gras, Sand, Fels. Die Farben laufen weiter weich ineinander.
- const I=g.index.array,B=[[],[],[]];for(let i=0;i<I.length;i+=3){let k=0;const v=I[i],x=p.getX(v),z=p.getZ(v),e=edgeI(x,z),er=riverE(x,z),hh=[H[I[i]],H[I[i+1]],H[I[i+2]]];if(Math.max(...hh)-Math.min(...hh)>cs*1.25)k=2;else if(e<2.6&&(e<.1||cliffK(Math.atan2(z,x))<.55)||er<-.1)k=1;B[k].push(I[i],I[i+1],I[i+2])}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('sa',new THREE.BufferAttribute(sa,1));g.computeVertexNormals();
+ // Dreiecke nach Untergrund sortieren: Boden (Gras und Sand, im Shader gemischt) und Fels
+ const I=g.index.array,B=[[],[],[]];for(let i=0;i<I.length;i+=3){let k=0;const v=I[i],hh=[H[I[i]],H[I[i+1]],H[I[i+2]]];if(Math.max(...hh)-Math.min(...hh)>cs*1.25&&(edgeI(p.getX(v),p.getZ(v))>3.4||riverE(p.getX(v),p.getZ(v))<1||cliffK(Math.atan2(p.getZ(v),p.getX(v)))>.5))k=2;B[k].push(I[i],I[i+1],I[i+2])}
  g.setIndex([].concat(B[0],B[1],B[2]));g.clearGroups();let o0=0;B.forEach((b,i)=>{g.addGroup(o0,b.length,i);o0+=b.length});
  BODEN={g,col:col.slice(),N,SZ};
- const m=new THREE.Mesh(g,[groundTex,sandTex,cliffTex].map(q=>new THREE.MeshStandardMaterial({vertexColors:true,map:q,roughness:1})));
+ const m=new THREE.Mesh(g,[groundTex,sandTex,cliffTex].map(q=>new THREE.MeshStandardMaterial({vertexColors:true,map:q,roughness:1})));m.material[0].onBeforeCompile=strandMix;
  // Boden in Kacheln: Was neben oder hinter der Kamera liegt, wird nicht gezeichnet
  {const Z=4,K=new Map(),J=g.index.array;for(const q of g.groups)for(let i=q.start;i<q.start+q.count;i+=3){const f=v=>clamp(Math.floor((v/SZ+.5)*Z),0,Z-1),k=f(p.getX(J[i]))+Z*f(p.getZ(J[i]));let e=K.get(k);if(!e)K.set(k,e=[[],[],[]]);e[q.materialIndex].push(J[i],J[i+1],J[i+2])}
-  for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color'])t.setAttribute(n,g.attributes[n]);let o=0;const b=new THREE.Box3(),v=new THREE.Vector3(),I=[].concat(...e);e.forEach((q,i)=>{if(q.length)t.addGroup(o,q.length,i);o+=q.length});t.setIndex(I);for(const i of I)b.expandByPoint(v.fromBufferAttribute(p,i));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const c=new THREE.Mesh(t,m.material);scene.add(c)}}
+  for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color','sa'])t.setAttribute(n,g.attributes[n]);let o=0;const b=new THREE.Box3(),v=new THREE.Vector3(),I=[].concat(...e);e.forEach((q,i)=>{if(q.length)t.addGroup(o,q.length,i);o+=q.length});t.setIndex(I);for(const i of I)b.expandByPoint(v.fromBufferAttribute(p,i));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const c=new THREE.Mesh(t,m.material);scene.add(c)}}
  const sf=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:C('#2a8a86')}));sf.position.y=-3;scene.add(sf)}
 // Standflächen aller Gebäude samt Beeten und Stufen [x, z, halbe Breite, halbe Tiefe, Drehung; ohne Tiefe: Kreis]. Hier wächst nichts Wildes hinein.
 const BAU=[...[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12]].map(([k,a])=>[...POS[k],2.2,2.15,a]),...[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12]].map(([k,a])=>[POS[k][0]+Math.sin(a)*2.75,POS[k][1]+Math.cos(a)*2.75,.3,.6,a]),[...POS.shop,2.3,1.9,0],[...POS.board,1.25,.35,.55],[...POS.holmTent,2.4],[LH[0],LH[1],2.6],[0,-1.5,PR-.1]];
@@ -2055,6 +2064,22 @@ function updQuest(){const s=cur();$('#qt').textContent=s.t;$('#qp').innerHTML=s.
 function openSheet(t,html,mount){$('#shX').classList.remove('hide');$('#shT').textContent=t;$('#shB').innerHTML=html;$('#sheet').classList.remove('hide');mount&&mount($('#shB'));sfx('open')}
 function closeSheet(){if(GM.mode==='create')return;$('#sheet').classList.add('hide')}
 $('#shX').onclick=closeSheet;$('#sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
+// ---------- Schreibbrett ----------
+// Im Querformat verdeckt die Bildschirmtastatur fast alles. Auf Touch-Geräten schreibt man deshalb in einem Feld am oberen Rand, der Text landet direkt im eigentlichen Feld.
+const TIPP={el:null,alt:''},TIPPT={nm:'Wie heißt du?',pnm:'Wie soll dein Haustier heißen?',knm:'Wie soll dein Kind heißen?',xi:'Code deines Spielstands einfügen'};
+const tippFeld=t=>TOUCH&&t&&t.matches&&t.matches('input.txt:not(#tippI),textarea.txt')&&!t.readOnly?t:null;
+function tippAuf(el){if(TIPP.el===el)return;TIPP.el=el;TIPP.alt=el.value;const i=$('#tippI');$('#tippL').textContent=TIPPT[el.id]||'Text eingeben';if(el.maxLength>0)i.maxLength=el.maxLength;else i.removeAttribute('maxlength');i.value=el.value;$('#tipp').classList.remove('hide');tippOben();i.focus({preventScroll:true});try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
+function tippZu(){const el=TIPP.el;if(!el)return;TIPP.el=null;$('#tipp').classList.add('hide');$('#tippI').blur();if(!el.value.trim())el.value=TIPP.alt;el.dispatchEvent(new Event('change'));scrollTo(0,0)}
+// Schiebt iOS die Seite beim Öffnen der Tastatur, bleibt das Brett trotzdem im sichtbaren Bereich
+function tippOben(){if(!TIPP.el)return;scrollTo(0,0);const v=window.visualViewport;$('#tippB').style.marginTop=(v?Math.max(0,v.offsetTop):0)+'px'}
+document.addEventListener('mousedown',e=>{if(tippFeld(e.target)||e.target.id==='tipp'||e.target.id==='tippO')e.preventDefault()});
+document.addEventListener('click',e=>{const f=tippFeld(e.target);if(f)tippAuf(f)});
+document.addEventListener('focusin',e=>{const f=tippFeld(e.target);if(f)tippAuf(f)});
+$('#tippI').addEventListener('input',()=>{if(TIPP.el)TIPP.el.value=$('#tippI').value});
+$('#tippI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tippZu()}});
+$('#tippI').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#tippI'))tippZu()},80));
+$('#tippO').onclick=tippZu;$('#tipp').addEventListener('click',e=>{if(e.target.id==='tipp')tippZu()});
+if(window.visualViewport)for(const k of['resize','scroll'])visualViewport.addEventListener(k,tippOben);
 const ICONS={bag:'<path d="M6 8h12l-1.2 12H7.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
  shirt:'<path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.8 1.8-2.2 2.6-4 2.6S8.8 5.8 8 4z"/>',sofa:'<path d="M4 11v6h16v-6M6 11V8h12v3M3 11h3v4H3zM18 11h3v4h-3zM5 17v2M19 17v2"/>',
  map:'<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
@@ -2431,7 +2456,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;if(PAUSED){TAKT.weg=40;return}takt(ms);update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
