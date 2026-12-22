@@ -50,7 +50,7 @@ Gespielt wird nur im Querformat. Im Hochformat siehst du einen Hinweis, und das 
 ## Was du auf der Insel machen kannst
 
 ### Erkunden
-Lumina hat einen Fluss mit zwei Brücken, Felsklippen, Sandbuchten, ein erhöhtes Plateau, einen Steg mit Boot und Lichterkette und einen alten Leuchtturm. Die Welt wölbt sich beim Laufen sanft nach hinten weg.
+Lumina hat einen Fluss mit zwei Brücken, Felsklippen, Sandbuchten, ein erhöhtes Plateau mit Natursteintreppe, einen Steg mit Boot und Lichterkette und einen alten Leuchtturm. Die Welt wölbt sich beim Laufen sanft nach hinten weg.
 
 ### Sammeln
 Axt, Angel und Kescher bekommst du gleich zu Beginn von Holm.
