@@ -155,6 +155,7 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 |---|---|---|
 | **Holm** | kümmert sich um die Insel und gibt dir die Hauptaufträge | Eule Kauz, fliegt neben Holm her |
 | **Dawson** | 25, charmant, liebt Musik und Limettenlimonade, zwinkert gern; wohnt im Haus mit dem blauen Dach neben dem Hauptplatz | Katze Limette |
+| **Cole** | 27, Schmuckmacher mit Nietenjacke, liebt alles, was funkelt; wohnt nach seiner Geschichte im Haus mit dem lila Dach | Hund Disco |
 | **Kiki** | führt den Laden | Katze Mango |
 | **Alma** | führt den Friseursalon | Hund Locke |
 | **Mira** | Malerin, liebt Blumen und leitet den Pflanzenladen | Hase Wolke |
@@ -162,6 +163,8 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 | **Pip** | fröhlich und verliebt ins Meer | Katze Kiesel |
 
 Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte ein.
+
+**Coles Geschichte:** Sobald Mira ihren Pflanzenladen hat, erzählt sie dir von einem Funkeln am Strand im Osten. Dort liegt Cole bewusstlos neben den Resten seines Bootes. Du bringst Mira 3 Blumen, 2 Holz und 1 Muschel für einen Kräutertee, weckst Cole damit auf und hilfst ihm mit 12 Holz und 6 Stein beim Hausbau.
 
 ## Freundschaft, Liebe und Familie
 
