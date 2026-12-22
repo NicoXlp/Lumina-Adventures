@@ -239,6 +239,8 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 .btn.alt{background:var(--cream2);color:var(--ink);box-shadow:none}
 .btn.warn{background:#ff6b5a}
 .btn:disabled{opacity:.45}
+.rezepte{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.rez{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px}.rez .gr{width:78px;height:78px;flex:none}.rez>div{flex:1;min-width:0}.rez h3{margin:0 0 5px;font-size:17px}.rez .btn{padding:10px 14px;flex:none}.rez.fehlt .gr{opacity:.55}
+.zut{display:flex;flex-wrap:wrap;gap:4px}.zut span{display:inline-flex;align-items:center;gap:3px;background:var(--cream2);border-radius:999px;padding:2px 8px 2px 4px;font-size:12px;line-height:1.1;color:var(--ink2)}.zut img{width:20px;height:20px}.zut b{color:#b4482a}.zut .da b{color:#55702a}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ward{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start}
 @container stage (max-width:520px){.ward{grid-template-columns:minmax(0,1fr)}.ward .pv{max-width:180px;margin:0 auto}}
