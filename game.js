@@ -1294,7 +1294,7 @@ function itemName(k){return FURN[k]?FURN[k].n:ITEMS[k]?ITEMS[k].n:k}
 const KEY='mobileCrossing.v1';let S=null;
 function defState(){return{v:1,created:0,name:'',look:{g:'d',skin:SKINS[0],hair:'kurz',hairC:HAIRC[1],eyes:'rund',eyeC:EYEC[0],beard:'none',acc:'none',body:'normal'},pet:{type:'dog',c:'#c98a4a',n:'Bello'},outfit:{hat:'none',top:'tee',bot:'shorts',shoe:'sneaker'},
  clothes:['hat:none','hat:capb','top:tee','top:teem','bot:shorts','shoe:sneaker'],money:0,inv:{},tools:{},story:0,stats:{weeds:0,fish:0,bugs:0},res:{},weedsGone:[],
- outdoor:[],room:{items:[],wall:0,floor:0},board:[],vreq:{},built:{house:0,shop:0,lh:0},villagers:[],pos:[0,4],q:'hoch',music:1,sfx:1,gfx:0,seen:{},hairs:HAIR_FREE.slice(),hcols:[],days:0,lastDay:''}}
+ outdoor:[],room:{items:[],wall:0,floor:0},board:[],vreq:{},built:{house:0,shop:0,lh:0},villagers:[],pos:[0,4],q:'hoch',music:1,sfx:1,gfx:0,seen:{},hairs:HAIR_FREE.slice(),hcols:[],days:0,lastDay:'',bez:{},partner:null,ehe:0,zus:0,kinder:[],baby:null}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1)return d}catch(e){}return null}
 let saveT=0;function save(){saveT=1}
 // Auf der Startseite steht die Figur noch nicht auf ihrem Platz: dort die gespeicherte Position nicht überschreiben
@@ -1529,7 +1529,7 @@ function updPets(dt){if(!W.pets)return;for(const p of W.pets){p.t+=dt;const o=p.
  if(p.pet>0){p.pet-=dt;const a=Math.atan2(P.x-p.x,P.z-p.z),wx=P.x+Math.sin(P.rot)*.74-Math.cos(P.rot)*.16,wz=P.z+Math.cos(P.rot)*.74+Math.sin(P.rot)*.16,e=1-Math.exp(-dt*7);let dr=a-p.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.rot+=dr*e;if(P.in||walkE(wx,wz)>.05||onBridge(wx,wz)){p.x=lerp(p.x,wx,e);p.z=lerp(p.z,wz,e)}
   p.hz=(p.hz||0)-dt;if(p.hz<=0&&p.pet>.5){p.hz=.34;const y=P.in?0:gY(p.x,p.z);spark(p.x+(rnd()-.5)*.5,y+.85,p.z+(rnd()-.5)*.3,'herz',{vx:(rnd()-.5)*.35,vy:.75+rnd()*.35,g:-.15,drag:.5,life:1.4,s:.26})}
   p.ch.position.set(p.x,P.in?0:gY(p.x,p.z),p.z);p.ch.rotation.y=p.rot;animPet(p.ch,p.t,false,true,p.pet>.35?1:0,dt);continue}
- const inside=p.owner==='player'&&P.in;const orot=o.rot||0;let tx=o.x-Math.sin(orot)*1.1+Math.cos(orot)*.55,tz=o.z-Math.cos(orot)*1.1-Math.sin(orot)*.55;
+ const inside=P.in&&(p.owner==='player'||!!o.drin);const orot=o.rot||0;let tx=o.x-Math.sin(orot)*1.1+Math.cos(orot)*.55,tz=o.z-Math.cos(orot)*1.1-Math.sin(orot)*.55;
  if(!inside)for(let i=0;i<4&&(walkE(tx,tz)<.05&&!onBridge(tx,tz)||Math.abs(gY(tx,tz)-gY(o.x,o.z))>.3);i++){const a=orot+[1.57,-1.57,.5,0][i];tx=o.x+Math.sin(a)*.8;tz=o.z+Math.cos(a)*.8}// nie auf die Klippe oder ins Wasser
  const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
  if(d>9||(inside!==(p.x>RX-50))){p.x=tx;p.z=tz}
@@ -1537,10 +1537,10 @@ function updPets(dt){if(!W.pets)return;for(const p of W.pets){p.t+=dt;const o=p.
  else{const a=Math.atan2(o.x-p.x,o.z-p.z);let dr=a-p.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.rot+=dr*Math.min(1,dt*3)}
  if(!inside){const a=p.x-BRUNNEN.x,b=p.z-BRUNNEN.z,q=Math.hypot(a,b)||.01,m=BRUNNEN.r+.34;if(q<m){p.x=BRUNNEN.x+a/q*m;p.z=BRUNNEN.z+b/q*m}}// ums Becken herum
  p.ch.position.set(p.x,inside?0:gY(p.x,p.z),p.z);p.ch.rotation.y=p.rot;animPet(p.ch,p.t,mv,!mv&&p.t%9<5,0,dt)}}
-function refreshNPCs(){const want=['holm'];if(S.built.shop)want.push('kiki','alma');want.push(...S.villagers);
+function refreshNPCs(){kinderDef();const want=['holm'];if(S.built.shop)want.push('kiki','alma');want.push(...S.villagers,...S.kinder.map((_,i)=>'kind'+i));
  for(const k in W.npcs)if(!want.includes(k)){dyn.remove(W.npcs[k].ch);delete W.npcs[k]}
- for(const k of want){if(W.npcs[k])continue;const d=NPCDEF[k];const ch=fuss(buildChar(d.L,d.O),.52);if(d.pet&&d.pet.type==='owl'){const ow=buildOwlPet();ow.scale.setScalar(.25);dyn.add(ow);ch.userData.owl=ow}
-  const home=d.fixed||(d.home||[POS[k][0],POS[k][1]+3.2]);const n={id:k,ch,x:home[0],z:home[1],rot:d.fixed?0:0,home,tx:home[0],tz:home[1],wait:1+rnd()*3,t:rnd()*9};dyn.add(ch);W.npcs[k]=n}refreshPets()}
+ for(const k of want){if(W.npcs[k])continue;const d=NPCDEF[k];const ch=fuss(buildChar(d.L,d.O),d.kind?.33:.52);if(d.pet&&d.pet.type==='owl'){const ow=buildOwlPet();ow.scale.setScalar(.25);dyn.add(ow);ch.userData.owl=ow}
+  const home=d.fixed||(d.home||[POS[k][0],POS[k][1]+3.2]);const n={id:k,ch,x:home[0],z:home[1],rot:d.fixed?0:0,home,tx:home[0],tz:home[1],wait:1+rnd()*3,t:rnd()*9};dyn.add(ch);W.npcs[k]=n}heimNeu();refreshPets()}
 // ---------- platzierte Möbel ----------
 function cellsFor(cx,cz,fp,r){const w=r%2?fp[1]:fp[0],d=r%2?fp[0]:fp[1],c=[];for(let i=0;i<w;i++)for(let j=0;j<d;j++)c.push([cx+i,cz+j]);return{c,w,d}}
 function refreshPlaced(){for(const p of W.placed){dyn.remove(p.m);freeBaked(p.m)}W.placed=[];nightGlowsClean();
@@ -1654,7 +1654,7 @@ function findTarget(){
  let best=null,bs=1e9;const fx=Math.sin(P.rot),fz=Math.cos(P.rot);
  const con=(o,x,z,r,kind,label)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d>r)return;const dot=d<.05?1:(dx*fx+dz*fz)/d;if(dot<0&&d>.9)return;const sc=d-dot*.7;if(sc<bs){bs=sc;best={o,kind,label}}};
  if(DECO.on){if(!DECO.id)for(const p of W.placed)if((p.where==='in')===P.in)con(p,p.x,p.z,1.5+Math.max(p.w,p.d)*.3,'pickup','Aufheben');return best}
- if(P.in){con(null,RX,RZ+3.7,1.3,'exit','Rausgehen');if(W.pets)for(const p of W.pets)if(p.owner==='player')con(p,p.x,p.z,1.3,'pet','Streicheln');for(const p of W.placed)if(p.where==='in')furnCon(p,con);return best}
+ if(P.in){con(null,RX,RZ+3.7,1.3,'exit','Rausgehen');if(W.pets)for(const p of W.pets)if(p.owner==='player')con(p,p.x,p.z,1.3,'pet','Streicheln');for(const n of Object.values(W.npcs))if(n.drin)con(n,n.x,n.z,1.6,'npc','Sprechen');for(const p of W.placed)if(p.where==='in')furnCon(p,con);return best}
  for(const d of W.drops)con(d,d.x,d.z,1.15,'drop','Aufheben');if(best)return best;
  for(const n of Object.values(W.npcs))con(n,n.x,n.z,1.9,'npc','Sprechen');
  if(W.pets)for(const p of W.pets)if(!p.def.sit)con(p,p.x,p.z,1.3,'pet','Streicheln');
@@ -1675,7 +1675,7 @@ function findTarget(){
 function furnCon(p,con){const f=FURN[p.o.id];const lbl=f.seat?(p.o.id==='bed'?'Hinlegen':'Hinsetzen'):p.o.id==='radio'?'Musik':p.o.id==='campfire'?'Wärmen':p.o.id==='dresser'?'Umziehen':'Ansehen';if(f.flat)return;con(p,p.x,p.z,1.2+Math.max(p.w,p.d)*.35,'furn',lbl)}
 let TGT=null;
 function pressA(){
- if(GM.mode!=='play')return;
+ if(GM.mode!=='play'||NACHT.on)return;
  if(!$('#dlg').classList.contains('hide')){dlgTap();return}
  if(uiBusy()||FEST.on&&FEST.lock)return;
  if(FISH.ph!=='idle'){fishPress();return}
@@ -1702,7 +1702,7 @@ function pressA(){
  else if(K==='shop'){talkNPC(W.npcs.kiki)}
  else if(K==='salon')openSalon();
  else if(K==='lh')dialog([L0(S.built.lh?'Der Leuchtturm strahlt wieder. Nachts leuchtet seine Lampe warm über die Insel.':'Der alte Leuchtturm ist verfallen. Moos wächst zwischen den Steinen.')]);
- else if(K==='vdoor'){const d=NPCDEF[o];dialog([L0(`Das Haus von ${d.n}. Es duftet nach frisch gewaschener Wäsche.`)])}
+ else if(K==='vdoor'){const d=NPCDEF[o];dialog([L0(wohnt(o)?`${d.n} wohnt jetzt bei dir. Hier stehen nur noch ein paar Umzugskartons.`:`Das Haus von ${d.n}. Es duftet nach frisch gewaschener Wäsche.`)])}
  else if(K==='furn')useFurn(o);
  else if(K==='fish')fishCast();
 }
@@ -1815,21 +1815,13 @@ const STORY=[
 ];
 const cur=()=>STORY[Math.min(S.story,STORY.length-1)];
 const stepOk=s=>!s.prog||s.prog().every(([c,m])=>c>=m);
-function completeStep(who){const s=cur();dialog(s.done.map(t=>Lw(who,t)),()=>{if(s.take)for(const k in s.take)take(k,s.take[k]);s.fx&&s.fx();S.story++;save();sfx('fanfare');updQuest();
+function completeStep(who){const s=cur();dialog(s.done.map(t=>Lw(who,t)),()=>{if(s.take)for(const k in s.take)take(k,s.take[k]);s.fx&&s.fx();S.story++;plusF(who,8);save();sfx('fanfare');updQuest();
   const n=cur();setTimeout(()=>toastText('Neuer Hauptauftrag: '+n.t,1),300)})}
 function talkNPC(n){const id=n.id,s=cur();n.talk=3;sfx('tick');
- if(id==='alma'){dialog([Lw('alma',pick(['Willkommen im Salon Alma! Lust auf einen neuen Look, {name}?','Oh, deine Haare haben heute so viel Volumen! Komm rein, Schätzchen.','Jeden Tag kommen neue Trendfrisuren rein. Schau immer mal wieder vorbei!']))],openSalon);return}
- if(id==='kiki'){dialog([Lw('kiki',pick(['Willkommen in Kikis Laden! Schau dich ruhig um.','Hallöchen! Heute ist alles frisch eingetroffen. Mango hat schon alles probegelegen.','Schön, dass du da bist, {name}!']))],openShop);return}
- if(s.who===id&&!s.final){if(s.fest){dialog([Lw('holm','Alle sind versammelt. Bist du bereit für das Lichterfest?',[['Los geht’s!',startFest],['Gleich',()=>{}]])]);return}
+ if(s.who===id&&!s.final){if(s.fest)return redeMenue(n,['Lichterfest starten',()=>dialog([Lw('holm','Alle sind versammelt. Bist du bereit für das Lichterfest?',[['Los geht’s!',startFest],['Gleich',()=>{}]])])]);
   if(S.story===0||stepOk(s)){completeStep(id);return}
-  const miss=s.prog().filter(([c,m])=>c<m).map(([c,m,l])=>`${l}: ${Math.min(c,m)}/${m}`).join(', ');dialog([Lw(id,`Du brauchst noch etwas mehr. ${miss}.`),Lw(id,s.hint||'Ich glaube an dich!')]);return}
- if(id==='holm'){const night=dayV<.3;dialog([Lw('holm',night?'Nachts ist Kauz am wachsten – und ich leider auch. Die Sterne sind wunderschön heute.':pick(holmChat))]);return}
- // Dorfbewohner: Wünsche
- const q=S.vreq[id];
- if(q&&q.it){if(qHave(q)>=q.n){dialog([Lw(id,`Oh, hast du ${q.n}× ${qName(q)} für mich?`,[['Ja, hier!',()=>{qTake(q);addMoney(q.rw);S.vreq[id]={cd:now()};const g=q.gift?giftRandom():null;dialog([Lw(id,`Danke, danke! Hier sind ${q.rw} Taler${g?' und ein kleines Geschenk':''} für dich!`)]);sfx('coin');save()}],['Noch nicht',()=>{}]])]);return}
-  dialog([Lw(id,`Ich wünsche mir immer noch ${q.n}× ${qName(q)}. Kein Stress!`)]);return}
- if((!q||now()-(q.cd||0)>90e3)&&rnd()<.6){const nq=genQuest();S.vreq[id]=nq;save();dialog([Lw(id,pick(CHAT[id])),Lw(id,`Sag mal... könntest du mir ${nq.n}× ${qName(nq)} besorgen? Ich gebe dir ${nq.rw} Taler dafür!`)]);return}
- dialog([Lw(id,pick(CHAT[id]))])}
+  return redeMenue(n,['Mein Auftrag',()=>{const miss=s.prog().filter(([c,m])=>c<m).map(([c,m,l])=>`${l}: ${Math.min(c,m)}/${m}`).join(', ');dialog([Lw(id,`Du brauchst noch etwas mehr. ${miss}.`),Lw(id,s.hint||'Ich glaube an dich!')])}])}
+ redeMenue(n,id==='kiki'?['Laden ansehen',openShop]:id==='alma'?['Salon ansehen',openSalon]:null)}
 // Nebenaufträge
 const QPOOL=[['wood',3,8],['stone',3,6],['apple',2,5],['pear',2,5],['shell',2,5],['flower',3,6],['fish',1,3],['bug',1,2],['weed',2,4]];
 function genQuest(){const q=pick(QPOOL);const n=q[1]+Math.floor(rnd()*(q[2]-q[1]+1));const unit=q[0]==='fish'?260:q[0]==='bug'?300:ITEMS[q[0]].p;return{it:q[0],n,rw:Math.max(150,Math.round(n*unit*1.7/10)*10),gift:rnd()<.5}}
@@ -1848,6 +1840,137 @@ function updFest(dt){if(!FEST.on)return;FEST.t+=dt;if(Math.random()<dt*2.4&&FEST
  if(FEST.t>26){FEST.on=false;for(const n of Object.values(W.npcs))n.fest=null;S.villagers.includes('pip')||S.villagers.push('pip');refreshBuildings();
   dialog([Lw('holm','Was für ein wundervolles Fest! Lumina strahlt wieder – und das verdanken wir dir, {name}.'),Lw('holm','Als Dank bekommst du die Festkrone, das Festgewand, eine Sternlaterne, die Flechtzopf-Frisur und 3.000 Taler!'),Lw('pip','Juhuu! Ich bin Pip! Ich hab das Feuerwerk vom Boot aus gesehen und musste einfach herziehen!'),Lw('holm','Die Insel gehört jetzt euch allen. Genieß dein Inselleben!')],()=>{S.clothes.push('hat:crown','top:festive');S.hairs.includes('flecht')||S.hairs.push('flecht');give('starlamp',1,true);addMoney(3000);S.story++;save();updQuest();sfx('fanfare');toast('hat:crown','Festkrone & Festgewand erhalten!',1)})}}
 
+// ================= Freundschaft, Liebe und Familie =================
+// Verlieben kann man sich nur in Erwachsene (Alter hier eingetragen). Pip ist noch jung und kann, wie eigene Kinder, nur Freund sein.
+const ALTER={holm:58,kiki:29,mira:27,bruno:36,alma:33};
+const ORI={hetero:'Hetero',schwul:'Schwul',lesbisch:'Lesbisch',bi:'Bisexuell'};
+const oriFuer=g=>g==='m'?['hetero','schwul','bi']:g==='w'?['hetero','lesbisch','bi']:['hetero','schwul','lesbisch','bi'];
+const steht=(o,g,x)=>o==='bi'?true:o==='schwul'?x==='m':o==='lesbisch'?x==='w':g==='m'?x==='w':g==='w'?x==='m':x!=='d';
+function meineOri(){const o=S.look.orient,g=S.look.g||'d';if(!o)return null;return oriFuer(g).includes(o)?o:g==='m'?'schwul':'lesbisch'}
+const geschl=id=>NPCDEF[id].L.g;
+const FSTUFE=[0,15,40,75,120,180],LSTUFE=[0,12,30,55,85,120];
+const FNAME=['Noch fremd','Bekannt','Vertraut','Befreundet','Gut befreundet','Beste Freunde'],LNAME=['Kein Funke','Ein Funke','Schmetterlinge','Verliebt','Große Liebe','Seelenverwandt'];
+const stufe=(p,T)=>{let i=0;while(i<5&&p>=T[i+1])i++;return i};
+const THEMEN={sterne:'Sterne',meer:'Das Meer',kochen:'Kochen',kunst:'Kunst',handwerk:'Handwerk',tiere:'Tiere',musik:'Musik'};
+const SPASS={witz:'Witz erzählen',tanz:'Zusammen tanzen',fangen:'Fangen spielen'};
+const GABEN=['apple','pear','flower','shell','wood','stone','weed'];
+const BED={h:['Hunger',11],g:['Gesellschaft',9],s:['Spaß',10]};
+const H=3600e3;
+function bez(id){let b=S.bez[id];if(!b){const m=GABEN.slice().sort(()=>rnd()-.5);b=S.bez[id]={f:0,l:0,mag:m.slice(0,2),nein:m[2],thema:pick(Object.keys(THEMEN)),spass:pick(Object.keys(SPASS)),w:{},n:{h:30+rnd()*35,g:30+rnd()*35,s:30+rnd()*35},t:now(),cd:{}};save()}return b}
+// Sexualität der Bewohner auslosen: rein zufällig, aber mindestens eine Person soll zu dir passen
+function loseOri(){if(!meineOri()||S.bez.holm&&S.bez.holm.o)return;const ids=Object.keys(ALTER);for(let i=0;i<200;i++){ids.forEach(k=>bez(k).o=pick(oriFuer(geschl(k))));if(ids.some(passt))break}save()}
+const passt=id=>!!ALTER[id]&&!!bez(id).o&&!!meineOri()&&steht(bez(id).o,geschl(id),S.look.g||'d')&&steht(meineOri(),S.look.g||'d',geschl(id));
+function bedarf(id,k){const b=bez(id);return clamp(b.n[k]-(now()-b.t)/H*BED[k][1],0,100)}
+function fuell(id,k,n){const b=bez(id),v={};for(const q in BED)v[q]=bedarf(id,q);const alt=v[k];v[k]=Math.min(100,alt+n);b.n=v;b.t=now();return alt}
+const bereit=(id,k,ms)=>now()-(bez(id).cd[k]||0)>ms;const merk=(id,k)=>{bez(id).cd[k]=now()};
+const fSt=id=>stufe(bez(id).f,FSTUFE),lSt=id=>stufe(bez(id).l,LSTUFE);
+const paarName=()=>S.partner?NPCDEF[S.partner].n:'';
+const kinderMoeglich=()=>!!S.partner&&(S.look.g||'d')!==geschl(S.partner);
+const istKind=id=>!!NPCDEF[id].kind;
+function herzen(n,k=8){const y=(P.in?0:gY(n.x,n.z))+(istKind(n.id)?1:1.45);for(let i=0;i<k;i++)spark((n.x+P.x)/2+(rnd()-.5)*.7,y+rnd()*.3,(n.z+P.z)/2+(rnd()-.5)*.4,'herz',{vx:(rnd()-.5)*.6,vy:.6+rnd()*.6,g:-.1,drag:.6,life:1.3+rnd()*.6,s:.22+rnd()*.12})}
+function naeher(n,d){const a=Math.atan2(P.x-n.x,P.z-n.z),x=n.x+Math.sin(a)*d,z=n.z+Math.cos(a)*d;if(P.in||walkE(x,z)>.1||onBridge(x,z)){P.x=x;P.z=z}P.sit=null;P.rot=a+PI;n.rot=a;n.talk=3.5;n.arm=n.armD=1.2;swing('umarm',1.2)}
+function plusF(id,n){const b=bez(id),a=fSt(id);b.f=clamp(b.f+n,0,FSTUFE[5]);const z=fSt(id);save();if(n)setTimeout(()=>toastText(`Freundschaft mit ${NPCDEF[id].n} ${n>0?'+':'–'}${Math.abs(n)}`),150);if(z<=a||(b.fMax||0)>=z)return;b.fMax=z;
+ let t='';if(z===1){b.w.thema=1;t=`${NPCDEF[id].n} spricht am liebsten über: ${THEMEN[b.thema]}`}else if(z===2){if(ALTER[id]&&b.o){b.w.o=1;t=`${NPCDEF[id].n} ist ${ORI[b.o].toLowerCase()}`}else{b.w.spass=1;t=`${NPCDEF[id].n} mag: ${SPASS[b.spass]}`}}else if(z===3){b.w.mag=1;t=`Lieblingsgeschenke: ${b.mag.map(itemName).join(', ')}`}else if(z===4)setTimeout(giftRandom,900);else{addMoney(1000);t='Geschenk zur besten Freundschaft: 1.000 Taler'}
+ setTimeout(()=>{sfx('fanfare');toastText(`Freundschaftsstufe ${z} mit ${NPCDEF[id].n}: ${FNAME[z]}!`,1);if(t)setTimeout(()=>toastText(t,1),900)},500);save()}
+function plusL(id,n){if(!ALTER[id])return;const b=bez(id),a=lSt(id);b.l=clamp(b.l+n,0,LSTUFE[5]);const z=lSt(id);save();if(n)setTimeout(()=>toastText(`Liebe mit ${NPCDEF[id].n} ${n>0?'+':'–'}${Math.abs(n)}`),150);if(z>a)setTimeout(()=>{sfx('fanfare');toastText(`Liebesstufe ${z} mit ${NPCDEF[id].n}: ${LNAME[z]}!`,1)},500)}
+const sag=(id,t,ch)=>dialog([Lw(id,t,ch)]);
+
+// ---------- Gespräch ----------
+function redeMenue(n,extra){const id=n.id,b=bez(id),d=NPCDEF[id];loseOri();
+ const tief=Object.keys(BED).sort((x,y)=>bedarf(id,x)-bedarf(id,y))[0],not=bedarf(id,tief)<30&&rnd()<.6?{h:'Mein Magen knurrt ganz schön laut ...',g:'Schön, dass du da bist. Ich war heute so viel allein.',s:'Puh, mir ist ein bisschen langweilig.'}[tief]:null;
+ const gruss=d.kind?pick(['Hallo! Spielst du mit mir?','Guck mal, ich kann schon ganz hoch springen!','Ich hab dich lieb!','Was machen wir heute?']):S.partner===id&&rnd()<.6?pick(['Hallo, mein Schatz!','Da bist du ja! Ich habe gerade an dich gedacht.','Mit dir ist jeder Tag auf Lumina schön, {name}.']):id==='holm'?dayV<.3?'Nachts ist Kauz am wachsten – und ich leider auch. Die Sterne sind wunderschön heute.':pick(holmChat):id==='kiki'?pick(['Willkommen in Kikis Laden! Schau dich ruhig um.','Hallöchen! Heute ist alles frisch eingetroffen.','Schön, dass du da bist, {name}!']):id==='alma'?pick(['Willkommen im Salon Alma! Lust auf einen neuen Look, {name}?','Jeden Tag kommen neue Trendfrisuren rein. Schau immer mal wieder vorbei!']):pick(CHAT[id]);
+ const ch=[];if(extra)ch.push(extra);ch.push(['Plaudern',()=>plaudern(n)]);if(!d.kind&&!(extra&&extra[2]))ch.push(['Aufgabe',()=>aufgabe(id)]);ch.push([d.kind?'Zeit verbringen':S.partner===id?'Liebe & Freundschaft':'Freundschaft',()=>openProfil(id,n)]);ch.push(['Tschüss',()=>{}]);
+ sag(id,not||gruss,ch)}
+function plaudern(n){const id=n.id,b=bez(id),r=Object.keys(THEMEN).filter(k=>k!==b.thema).sort(()=>rnd()-.5).slice(0,2),T=[b.thema,...r].sort(()=>rnd()-.5);n.talk=9;
+ sag(id,'Oh, gern! Worüber wollen wir reden?',T.map(k=>[THEMEN[k],()=>{n.talk=4;const alt=fuell(id,'g',45),gut=k===b.thema;if(gut)b.w.thema=1;const p=alt>85?1:(alt<60?5:3)+(gut?3:0);sag(id,gut?pick(['Darüber könnte ich stundenlang reden! Du kennst mich wirklich gut.','Mein Lieblingsthema! Erzähl mir mehr davon.']):pick(['Aha, interessant. Darüber habe ich noch nie so nachgedacht.','Hm, ein schönes Thema. Danke für das nette Gespräch!']));plusF(id,p)}]))}
+function aufgabe(id){const d=NPCDEF[id];let q=S.vreq[id];
+ if(q&&q.it){if(qHave(q)>=q.n)return sag(id,`Oh, hast du ${q.n}× ${qName(q)} für mich?`,[['Ja, hier!',()=>{qTake(q);addMoney(q.rw);S.vreq[id]={cd:now()};const g=q.gift?giftRandom():null;sag(id,`Danke, danke! Hier sind ${q.rw} Taler${g?' und ein kleines Geschenk':''} für dich!`);sfx('coin');plusF(id,12);save()}],['Noch nicht',()=>{}]]);
+  return sag(id,`Ich wünsche mir immer noch ${q.n}× ${qName(q)}. Kein Stress!`)}
+ if(q&&now()-(q.cd||0)<90e3)return sag(id,'Gerade habe ich alles, was ich brauche. Frag mich gern später noch einmal!');
+ q=S.vreq[id]=genQuest();save();sag(id,`Du möchtest mir helfen? Könntest du mir ${q.n}× ${qName(q)} besorgen? Ich gebe dir ${q.rw} Taler dafür!`)}
+
+// ---------- Übersicht im Muschelfon ----------
+const gesicht=id=>TH['npc:'+id]||(TH['npc:'+id]=(()=>{const h=buildChar(Object.assign({},NPCDEF[id].L),NPCDEF[id].O).userData.head,o=new THREE.Group();h.position.set(0,0,0);o.add(h);return shoot(o,150,new THREE.Vector3(.4,.15,1.6))})());
+const herzReihe=(n,c)=>`<span class="hz" style="color:${c}">${'♥\uFE0E'.repeat(n)}<s>${'♥\uFE0E'.repeat(5-n)}</s></span>`;
+const status=id=>S.partner!==id?'':S.ehe?'verheiratet mit dir':S.zus?'ihr wohnt zusammen':'ihr seid ein Paar';
+function oriFrage(dann){const g=S.look.g||'d';openSheet('Deine Sexualität',`<div class="card"><p>In wen kannst du dich verlieben? Du kannst das später jederzeit in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht deiner Figur.</p><div class="chips" style="margin-top:12px">${oriFuer(g).map(o=>`<button class="btn" data-o="${o}">${ORI[o]}</button>`).join(' ')}</div></div>`,b=>b.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>{S.look.orient=e.dataset.o;sfx('tick');loseOri();save();dann()}))}
+function openFreunde(){if(!meineOri())return oriFrage(openFreunde);loseOri();const ids=Object.keys(W.npcs);
+ openSheet('Freunde & Familie',(S.baby?`<div class="card"><h3>Nachwuchs unterwegs</h3><p>Ihr erwartet ein Kind! Es dauert nicht mehr lange.</p></div>`:'')+ids.map(id=>`<button class="card frd" data-id="${id}"><img src="${gesicht(id)}" alt=""><span><b>${esc(NPCDEF[id].n)}</b><small>${esc(istKind(id)?'dein Kind':status(id)||FNAME[fSt(id)])}</small>${herzReihe(fSt(id),'#7f9f38')}${ALTER[id]&&bez(id).l>0?herzReihe(lSt(id),'#ef5d7e'):''}</span></button>`).join('')+`<p style="color:var(--ink2);font-size:13.5px;margin:4px 4px 0">Grüne Herzen zeigen Freundschaft, rosa Herzen Liebe.</p>`,b=>b.querySelectorAll('.frd').forEach(e=>e.onclick=()=>{sfx('tick');openProfil(e.dataset.id)}))}
+function openProfil(id,n){if(!meineOri()&&ALTER[id])return oriFrage(()=>openProfil(id,n));loseOri();const b=bez(id),d=NPCDEF[id],f=fSt(id),l=lSt(id),erw=!!ALTER[id],ich=S.partner===id,q='<i>noch unbekannt</i>';
+ const bis=(p,T,s)=>s>=5?prog(1,1,'Höchste Stufe'):prog(Math.floor(p-T[s]),T[s+1]-T[s],`Bis Stufe ${s+1}`).replace(/(\d+)\/(\d+)<\/span>/,'$1/$2 Punkte</span>');
+ let h=`<div class="card pro"><img src="${gesicht(id)}" alt=""><div><h3>${esc(d.n)}</h3><p>${[erw?ALTER[id]+' Jahre':d.kind?'dein Kind':'noch jung',{m:'männlich',w:'weiblich',d:'divers'}[geschl(id)],status(id)].filter(Boolean).join(' · ')}</p></div></div>
+ <div class="card"><h3>Freundschaft · Stufe ${f}</h3><p>${FNAME[f]} ${herzReihe(f,'#7f9f38')}</p>${bis(b.f,FSTUFE,f)}</div>`;
+ if(erw&&(b.l>0||ich))h+=`<div class="card"><h3>Liebe · Stufe ${l}</h3><p>${LNAME[l]} ${herzReihe(l,'#ef5d7e')}</p>${bis(b.l,LSTUFE,l)}${tipp(id)?`<p style="margin-top:8px"><b>Als Nächstes:</b> ${tipp(id)}</p>`:''}</div>`;
+ h+=`<div class="card"><h3>Bedürfnisse</h3>${Object.keys(BED).map(k=>prog(Math.round(bedarf(id,k)),100,BED[k][0]).replace('/100',' %')).join('')}</div>`;
+ if(n){const A=aktionen(id,n);h+=`<div class="card"><h3>Was möchtest du tun?</h3><div class="akt">${A.map((a,i)=>`<button class="btn ${a[2]||''}" data-a="${i}">${a[0]}</button>`).join('')}</div></div>`;setTimeout(()=>{$('#shB').querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>{sfx('tick');closeSheet();A[+e.dataset.a][1]()})},0)}
+ else h+=`<p style="color:var(--ink2);font-size:13.5px;margin:0 4px 10px">Geh zu ${esc(d.n)} und sprich, um gemeinsam etwas zu machen.</p>`;
+ h+=`<div class="card"><h3>Vorlieben</h3><p>Lieblingsthema: ${b.w.thema?THEMEN[b.thema]:q}<br>Macht am liebsten: ${b.w.spass?SPASS[b.spass]:q}<br>Lieblingsgeschenke: ${b.w.mag?b.mag.map(itemName).join(', '):q}<br>Mag nicht: ${b.w.nein?itemName(b.nein):q}${erw?`<br>Sexualität: ${b.w.o?ORI[b.o]:q}`:''}</p></div>`;
+ openSheet(d.n,h)}
+function tipp(id){const l=lSt(id),ich=S.partner===id;if(!ich)return l<3?'Ab Liebesstufe 3 könnt ihr ein Paar werden.':S.partner?'Du bist schon in einer Beziehung.':'Frag, ob ihr zusammen sein wollt.';if(!S.zus)return l<4?'Ab Liebesstufe 4 könnt ihr zusammenziehen.':S.built.house?'Ihr könnt zusammenziehen.':'Zum Zusammenziehen brauchst du dein eigenes Haus.';if(!S.ehe)return l<5?'Ab Liebesstufe 5 kannst du einen Antrag machen.':'Du kannst einen Heiratsantrag machen (1.000 Taler für die Ringe).';return''}
+function aktionen(id,n){const b=bez(id),d=NPCDEF[id],f=fSt(id),l=lSt(id),ich=S.partner===id,A=[['Essen geben',()=>essen(n)],['Etwas unternehmen',()=>spass(n)],['Schenken',()=>schenken(n)]];
+ if(f>=3||l>=1||d.kind)A.push(['Umarmen',()=>{naeher(n,.66);herzen(n,5);sfx('pop');const neu=bereit(id,'arm',60e3);if(neu){merk(id,'arm');fuell(id,'g',15)}setTimeout(()=>{if(neu)ich?plusL(id,3):plusF(id,3)},900)}]);
+ if(d.kind){A.push(['Umbenennen',()=>nameKind(d.nr)]);return A}
+ if(!ALTER[id])return A;
+ if(!ich||l<5)A.push(['Flirten',()=>flirten(n),'love']);
+ if(ich)A.push(['Küssen',()=>kuss(n,()=>{if(bereit(id,'kuss',60e3)){merk(id,'kuss');plusL(id,6)}}),'love']);
+ if(!S.partner&&l>=3&&passt(id))A.push(['Zusammen sein?',()=>sag(id,'Du möchtest mir etwas sagen?',[['Willst du mit mir zusammen sein?',()=>{S.partner=id;S.ehe=S.zus=0;save();naeher(n,.6);herzen(n,16);dialog([Lw(id,'Ja! Ja, das möchte ich so gern! Ich habe mich längst in dich verliebt, {name}.')],()=>{sfx('fanfare');toastText(`Du und ${d.n} seid jetzt ein Paar!`,1);plusL(id,5)})}],['Ach, nichts',()=>{}]]),'love']);
+ if(ich&&!S.zus&&l>=4&&S.built.house)A.push(['Zusammenziehen',()=>sag(id,'Hm? Du schaust so aufgeregt!',[['Zieh doch zu mir!',()=>{S.zus=1;save();heimNeu();herzen(n,12);dialog([Lw(id,'Zu dir? Oh, ich freue mich so! Ich packe sofort meine Sachen.')],()=>{sfx('fanfare');toastText(`${d.n} wohnt jetzt bei dir!`,1);plusL(id,5)})}],['Schon gut',()=>{}]]),'love']);
+ if(ich&&S.zus&&!S.ehe&&l>=5)A.push(['Heiratsantrag',()=>antrag(n),'love']);
+ if(ich&&S.zus&&l>=5&&P.in)A.push(['Gemeinsame Nacht',()=>nachtFrage(n),'love']);
+ if(ich)A.push([S.ehe?'Scheiden lassen':'Schluss machen',()=>trennen(n),'alt']);
+ return A}
+function essen(n){const id=n.id,L=Object.keys(S.inv).filter(k=>S.inv[k]>0&&(k==='apple'||k==='pear'||ITEMS[k]&&ITEMS[k].cat==='fish'));if(!L.length)return sag(id,'Das ist lieb! Aber du hast gerade gar nichts zu essen dabei. Obst oder Fisch wäre toll.');
+ openSheet('Essen geben',`<div class="grid">${L.map(k=>slot(k,S.inv[k])).join('')}</div>`,b=>b.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;closeSheet();const v=bedarf(id,'h');if(v>90)return sag(id,'Puh, ich bin pappsatt. Vielleicht später!');take(k);fuell(id,'h',50);n.talk=4;sag(id,pick(['Mmh, das schmeckt herrlich! Danke!','Genau das habe ich gebraucht. Lecker!']));plusF(id,v<60?6:2)}))}
+function spass(n){const id=n.id,b=bez(id);n.talk=9;sag(id,'Au ja! Was machen wir?',Object.keys(SPASS).map(k=>[SPASS[k],()=>{const v=fuell(id,'s',50),gut=k===b.spass;if(gut)b.w.spass=1;n.talk=4;n.froh=2.4;swing('umarm',1.2);sparkle(n.x,(P.in?0:gY(n.x,n.z))+1.5,n.z,'#ffe27a',10);sfx('pop');const w={witz:'Hahaha! Der war gut, den muss ich mir merken!',tanz:'Eins, zwei, drei und Drehung! Du tanzt toll!',fangen:'Hab dich! Puh, du bist ganz schön schnell!'}[k];sag(id,w+(gut?' Das mache ich am allerliebsten!':''));plusF(id,v>85?1:(v<60?5:3)+(gut?3:0))}]))}
+function schenken(n){const id=n.id,b=bez(id),L=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]);if(!L.length)return sag(id,'Ein Geschenk? Wie lieb von dir! Aber dein Rucksack ist ja ganz leer.');if(!bereit(id,'gabe',120e3))return sag(id,'Du verwöhnst mich ja! Heb dir das nächste Geschenk noch ein bisschen auf.');
+ openSheet('Schenken',`<div class="grid">${L.map(k=>slot(k,S.inv[k])).join('')}</div>`,q=>q.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;closeSheet();take(k);merk(id,'gabe');n.talk=4;const m=b.mag.includes(k),x=k===b.nein;if(m)b.w.mag=1;if(x)b.w.nein=1;if(m)herzen(n,8);sag(id,m?`${itemName(k)}! Das liebe ich! Woher wusstest du das?`:x?`Oh. ${itemName(k)} ... damit kann ich leider nicht so viel anfangen.`:pick(['Für mich? Danke, das ist nett von dir!','Wie aufmerksam! Vielen Dank.']));plusF(id,m?12:x?-3:5);if(b.l>0&&!x)setTimeout(()=>plusL(id,m?6:2),700)}))}
+function flirten(n){const id=n.id,b=bez(id);if(!ALTER[id])return;
+ if(S.partner&&S.partner!==id)return sag(id,`Du bist doch mit ${paarName()} zusammen. Lass uns einfach gute Freunde sein, ja?`);
+ if(fSt(id)<2)return sag(id,'Hihi, danke! Aber wir kennen uns noch kaum. Lass uns erst einmal Freunde werden. (Ab Freundschaftsstufe 2)');
+ if(!passt(id)){b.w.o=1;save();return sag(id,steht(b.o,geschl(id),S.look.g||'d')?'Das schmeichelt mir. Aber ich glaube, dein Herz schlägt für jemand anderen. Bleiben wir Freunde?':`Das ist wirklich lieb von dir. Aber ich bin ${ORI[b.o].toLowerCase()}, daraus wird leider nichts. Ich habe dich trotzdem sehr gern!`)}
+ b.w.o=1;n.talk=4;if(!bereit(id,'flirt',45e3))return sag(id,'Du bringst mich ja ganz durcheinander! Gib mir einen Moment.');merk(id,'flirt');herzen(n,6);sfx('pop');sag(id,lSt(id)<2?pick(['Oh! Jetzt werde ich ganz rot.','Das hat noch nie jemand so schön gesagt.','Dein Lächeln ist wirklich ansteckend, {name}.']):pick(['Wenn du mich so ansiehst, kribbelt es im Bauch.','Bleib noch ein bisschen bei mir, ja?','Ich habe heute schon oft an dich gedacht.']));plusL(id,6)}
+function kuss(n,dann){naeher(n,.55);setTimeout(()=>{herzen(n,14);sfx('pop')},450);setTimeout(()=>dann&&dann(),1300)}
+function antrag(n){const id=n.id;if(S.money<1000)return sag(id,'Du suchst etwas in deiner Tasche? (Für die Ringe brauchst du 1.000 Taler.)');
+ dialog([Lw('me','Mit dir ist jeder Tag auf Lumina ein Geschenk.'),Lw(id,'Oh ... was hast du da in der Hand?',[['Willst du mich heiraten?',()=>{addMoney(-1000);herzen(n,20);dialog([Lw(id,'Ja! Tausendmal ja! Komm, wir feiern gleich auf dem Hauptplatz, mit allen zusammen!')],hochzeit)}],['Noch nicht',()=>{}]])])}
+// ---------- Trennung ----------
+function trennen(n){const id=n.id,e=S.ehe;sag(id,e?'Du schaust so ernst. Was ist los?':'Ist alles in Ordnung?',[[e?'Ich möchte die Scheidung':'Ich möchte Schluss machen',()=>dialog([L0(`Bist du sicher? Eure Liebe beginnt dann wieder bei null${S.zus?`, und ${NPCDEF[id].n} zieht aus`:''}.${S.kinder.length?' Deine Kinder bleiben bei dir.':''}`),Object.assign(L0('Das lässt sich nicht rückgängig machen.'),{ch:[[e?'Ja, scheiden lassen':'Ja, Schluss machen',()=>{const b=bez(id);S.partner=null;S.ehe=S.zus=0;b.l=0;b.f=Math.min(b.f,FSTUFE[3]);b.fMax=5;save();heimNeu();sag(id,'Das tut weh. Aber ich verstehe dich. Vielleicht können wir irgendwann wieder Freunde sein.');toastText(e?`Du und ${NPCDEF[id].n} seid geschieden.`:`Du und ${NPCDEF[id].n} habt euch getrennt.`,1)}],['Nein, doch nicht',()=>sag(id,'Puh, jetzt hast du mir einen Schreck eingejagt. Schön, dass du bleibst.')]]})])],['Alles gut!',()=>{}]])}
+// ---------- Hochzeit auf dem Hauptplatz ----------
+const HOCH={on:false,t:0};
+function hochzeit(){const id=S.partner,n=W.npcs[id];if(!n)return;S.ehe=1;save();const Z=BRUNNEN.z+BRUNNEN.r+1.35;
+ fade(()=>{P.in=false;P.sit=null;setTool(null);P.x=-.42;P.z=Z;P.rot=PI/2;P.mv=0;CAMR.yaw=CAMR.yawT=0;CAMR.pitch=CAMR.pitchT=.5;camSnap=1;$('#dWall').classList.add('hide');$('#dFloor').classList.add('hide');HOCH.on=true;HOCH.t=0;
+  const pl=(m,x,z,sx,sz)=>{m.drin=false;m.x=x;m.z=z;m.fest=[x,z];m.schau=[sx,sz]};pl(n,.42,Z,-.42,Z);const red=id==='holm'?W.npcs.kiki:W.npcs.holm;if(red)pl(red,0,Z-.8,0,Z+2);
+  Object.values(W.npcs).filter(m=>m!==n&&m!==red).forEach((m,i)=>{const s=i%2?1:-1,k=i>>1;pl(m,s*(1.75+k*.55),Z-.35+k*.75,0,Z)});
+  const w=red?red.id:null,R=t=>w?Lw(w,t):L0(t);
+  setTimeout(()=>dialog([R(`Liebe Inselgemeinschaft! Wir feiern heute die Liebe von {name} und ${NPCDEF[id].n}.`),R(`{name}, möchtest du ${NPCDEF[id].n} lieben, ehren und immer das letzte Stück Kuchen teilen?`),Lw('me','Ja, ich will!'),Lw(id,'Und ich will auch! Von ganzem Herzen!'),R('Dann seid ihr ab heute verheiratet. Ihr dürft euch küssen!')],()=>{n.arm=n.armD=1.2;swing('umarm',1.2);herzen(n,26);sfx('fanfare');toastText(`Du und ${NPCDEF[id].n} seid verheiratet!`,1);plusL(id,20);HOCH.t=.001}),900)})}
+function updHoch(dt){if(!HOCH.on||!HOCH.t)return;HOCH.t+=dt;if(rnd()<dt*1.6)firework((rnd()-.5)*12,6.5+rnd()*3,-6-rnd()*4);if(rnd()<dt*5){const n=W.npcs[S.partner];n&&herzen(n,1)}if(HOCH.t>9){HOCH.on=false;for(const n of Object.values(W.npcs))n.fest=n.schau=null}}
+// ---------- Gemeinsame Nacht: Kuss, Abblende, Haus bei Nacht mit Herzen über dem Dach, dann Morgen ----------
+const NACHT={on:false,t:0,kind:0};
+function nachtFrage(n){const id=n.id;if(!ALTER[id]||S.partner!==id||lSt(id)<5||!S.zus)return;if(!S.room.items.some(o=>o.id==='bed'))return sag(id,'Dafür bräuchten wir erst einmal ein Bett im Haus.');
+ if(Object.keys(BED).reduce((a,k)=>a+bedarf(id,k),0)/3<25)return sag(id,'Heute nicht, mein Schatz. Ich fühle mich nicht so gut. Kümmern wir uns erst um das, was mir fehlt?');if(!bereit(id,'nacht',180e3))return sag(id,'Du bist süß. Aber jetzt brauche ich erst mal eine Pause!');
+ const los=k=>()=>kuss(n,()=>nacht(n,k)),frei=kinderMoeglich()&&!S.baby&&S.kinder.length<3;
+ sag(id,frei?'Komm her, mein Schatz. Wollen wir heute Nacht ... auch versuchen, ein Kind zu bekommen?':'Komm her, mein Schatz. Diese Nacht gehört nur uns beiden.',frei?[['Ja, mit Kinderwunsch',los(1)],['Nur wir beide',los(0)],['Lieber nur kuscheln',()=>{naeher(n,.6);herzen(n,8);plusL(id,2)}]]:[['Ja',los(0)],['Lieber nur kuscheln',()=>{naeher(n,.6);herzen(n,8);plusL(id,2)}]])}
+function nacht(n,kind){const id=n.id;merk(id,'nacht');P.lock=1;fade(()=>{NACHT.on=true;NACHT.t=0;NACHT.kind=kind;NACHT.id=id;NACHT.p=[P.x,P.z];P.in=false;P.x=POS.house[0];P.z=POS.house[1]+2.4;P.ch.visible=false;camSnap=1;$('#hud').classList.add('hide')})}
+function updNacht(dt){if(!NACHT.on)return;NACHT.t+=dt;const h=POS.house;if(NACHT.t>.8&&rnd()<dt*5)spark(h[0]+(rnd()-.5)*2.2,LAND+3.9+rnd()*.5,h[1]+.5+(rnd()-.5),'herz',{vx:(rnd()-.5)*.4,vy:.7+rnd()*.5,g:-.05,drag:.4,life:2,s:.4+rnd()*.25});
+ if(NACHT.t>6.5&&!NACHT.aus){NACHT.aus=1;fade(()=>{NACHT.on=false;NACHT.aus=0;P.in=true;P.x=NACHT.p[0];P.z=NACHT.p[1];P.ch.visible=true;camSnap=1;$('#hud').classList.remove('hide');const id=NACHT.id;fuell(id,'g',60);fuell(id,'s',40);const ja=NACHT.kind&&kinderMoeglich()&&rnd()<.5;if(ja)S.baby={t:now()+4*60e3};save();
+  setTimeout(()=>dialog([L0('Am nächsten Morgen ...'),Lw(id,'Guten Morgen, mein Schatz. Hast du gut geschlafen?'),...(ja?[Lw(id,'Ich habe eine wunderbare Neuigkeit: Wir bekommen ein Kind!')]:[])],()=>{plusL(id,8);if(ja){sfx('fanfare');toastText('Ihr erwartet ein Kind!',1)}}),500)})}}
+// ---------- Kinder ----------
+const KNAMEN={m:['Finn','Leo','Emil','Noah','Theo'],w:['Lina','Ella','Frida','Nora','Marie']};
+function kinderDef(){for(const k in NPCDEF)if(NPCDEF[k].kind)delete NPCDEF[k];(S.kinder||[]).forEach((k,i)=>{NPCDEF['kind'+i]={n:k.n,col:'#e9a23c',pitch:640,home:[[-4.7,9.2],[-8.9,9.4],[-6.4,10.4]][i],range:1.8,L:Object.assign({},k.L,{gear:{s:.6}}),O:k.O,kind:1,nr:i}})}
+function geburt(){const e=S.partner,g=pick(['m','w']),el=e?NPCDEF[e].L:S.look,a=S.look,i=S.kinder.length;S.baby=null;const n=pick(KNAMEN[g].filter(x=>!S.kinder.some(k=>k.n===x)));
+ S.kinder.push({n,L:{g,skin:pick([a.skin,el.skin]),hair:g==='m'?pick(['kurz','wuschel','seite']):pick(['bob','zopf','lang']),hairC:pick([a.hairC,el.hairC]),eyes:pick(['rund','froh','funkel']),eyeC:pick([a.eyeC,el.eyeC]),beard:'none',acc:'none',body:'normal'},O:{hat:'none',top:pick(['tee','teem','stripe']),bot:'shorts',shoe:pick(['sneaker','rain'])}});kinderDef();refreshNPCs();save();sfx('fanfare');
+ dialog([L0(`Euer Kind ist da! Es ist ein ${g==='m'?'Junge':'Mädchen'}.`),...(e?[Lw(e,'Schau nur, diese kleinen Händchen! Wie wollen wir unser Kind nennen?')]:[])],()=>nameKind(i))}
+function nameKind(i){const k=S.kinder[i];openSheet('Name deines Kindes',`<div class="card"><div class="lbl" style="margin-top:0">Name</div><input class="txt" id="knm" maxlength="12" value="${esc(k.n)}" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn" id="kok">Speichern</button></div></div>`,b=>{b.querySelector('#kok').onclick=()=>{const v=b.querySelector('#knm').value.trim().slice(0,12);if(v)k.n=NPCDEF['kind'+i].n=v;save();closeSheet();toastText(`${k.n} gehört jetzt zu deiner Familie!`,1)}})}
+// ---------- Wohnen: Partner und Kinder leben in deinem Haus ----------
+const wohnt=id=>NPCDEF[id].kind||S.zus&&S.partner===id;
+function heimNeu(){for(const n of Object.values(W.npcs)){const d=NPCDEF[n.id];if(d.fixed||d.kind)continue;n.home=wohnt(n.id)?[-4.9,8.9]:d.home||[POS[n.id][0],POS[n.id][1]+3.2];n.wait=0;n.tx=n.home[0];n.tz=n.home[1]}}
+// Wechselt mit dir zwischen Haus und Insel. Gibt true zurück, solange die Person drinnen ist
+function drinnen(n,dt){const soll=P.in&&!!wohnt(n.id);if(soll!==!!n.drin){n.drin=soll;const i=NPCDEF[n.id].kind?NPCDEF[n.id].nr+1:0;if(soll){const [x,z]=[[1.5,1],[-1.6,1.4],[2.2,2.2],[-2.4,.2]][i];n.x=n.tx=RX+x;n.z=n.tz=RZ+z;n.wait=2}else{const h=NPCDEF[n.id].fixed||n.home;n.x=n.tx=h[0];n.z=n.tz=h[1];n.wait=2}if(n.ch.userData.owl)n.ch.userData.owl.visible=!soll;if(W.pets)for(const p of W.pets)if(p.owner===n.id&&!p.def.sit){p.x=n.x+.6;p.z=n.z+.4}}return n.drin}
+function lebDrin(n,dt){const dr=(a,k)=>{let q=a-n.rot;q=Math.atan2(Math.sin(q),Math.cos(q));n.rot+=q*Math.min(1,dt*k)};if(n.talk>0||Math.hypot(P.x-n.x,P.z-n.z)<1.3){dr(Math.atan2(P.x-n.x,P.z-n.z),5);return false}n.wait-=dt;if(n.wait>0)return false;const dx=n.tx-n.x,dz=n.tz-n.z,dd=Math.hypot(dx,dz);
+ if(dd<.12||n.wait<-5){n.wait=2+rnd()*5;for(let i=0;i<12;i++){const x=RX+(rnd()-.5)*5.4,z=RZ+(rnd()-.5)*5.4;if(!placedCol.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+.45)){n.tx=x;n.tz=z;break}}return false}
+ let x=n.x+dx/dd*dt*1.1,z=n.z+dz/dd*dt*1.1;for(const c of placedCol){const ex=x-c.x,ez=z-c.z,e=Math.hypot(ex,ez);if(e<c.r+.34&&e>1e-4){x=c.x+ex/e*(c.r+.34);z=c.z+ez/e*(c.r+.34)}}n.x=clamp(x,RX-3.3,RX+3.3);n.z=clamp(z,RZ-3.3,RZ+3.3);dr(Math.atan2(dx,dz),6);return true}
+function armPose(n,dt){const u=n.ch.userData;if(n.arm>0){n.arm-=dt;const s=Math.sin(PI*clamp(1-n.arm/n.armD,0,1));u.arms.forEach(a=>a.rotation.x=lerp(a.rotation.x,-1.35,s))}if(n.froh>0){n.froh-=dt;const y=Math.abs(Math.sin(n.froh*6))*.16;n.ch.position.y+=y;u.arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*(-.9-.5*Math.sin(n.froh*9))})}}
+function updFamilie(){if(S.baby&&now()>S.baby.t&&GM.mode==='play'&&!uiBusy()&&!FEST.on&&!HOCH.on&&!NACHT.on&&!P.lock&&!DECO.on&&FISH.ph==='idle'&&S.kinder.length<3)geburt()}
+
 // ================= HUD & Toasts =================
 function toast(k,txt,big){const d=document.createElement('div');d.className='toast'+(big?' big':'');d.innerHTML=`<img src="${thumb(k)}" alt="">${esc(txt)}`;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),big?3200:1900);if(!big)sfx('pick')}
 function toastText(txt,big){const d=document.createElement('div');d.className='toast'+(big?' big':'');d.style.paddingLeft='16px';d.textContent=txt;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),big?3200:2200)}
@@ -1863,9 +1986,10 @@ $('#shX').onclick=closeSheet;$('#sheet').addEventListener('pointerdown',e=>{if(e
 const ICONS={bag:'<path d="M6 8h12l-1.2 12H7.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
  shirt:'<path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.8 1.8-2.2 2.6-4 2.6S8.8 5.8 8 4z"/>',sofa:'<path d="M4 11v6h16v-6M6 11V8h12v3M3 11h3v4H3zM18 11h3v4h-3zM5 17v2M19 17v2"/>',
  map:'<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ herz:'<path d="M12 20s-7.5-4.6-9-9.3C1.9 7 4.2 4.2 7.2 4.2c2 0 3.7 1.100 4.800 2.900 1.100-1.800 2.800-2.900 4.800-2.900 3 0 5.300 2.800 4.200 6.500C19.500 15.400 12 20 12 20z"/>',
  paw:'<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8 16c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5c0 1.6-1.2 2.5-2.5 2.5h-3C9.2 18.5 8 17.6 8 16z"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.2" r=".6"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>'};
 const svgI=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
-function openPhone(){if(GM.mode!=='play'||!$('#dlg').classList.contains('hide'))return;const apps=[['bag','Rucksack','#e69a3c',openInv],['list','Aufträge','#4fa894',openQuests],['shirt','Garderobe','#e5788c',openWardrobe],['paw','Haustier','#b9743c',openPetApp],['sofa','Deko','#d5592f',()=>decoStart()],['book','Sammlung','#c9666a',openDex],['map','Karte','#7f9f38',openMap],['gear','Optionen','#9a7a5c',openSettings],['help','Hilfe','#d9a441',openHelp]];
+function openPhone(){if(GM.mode!=='play'||NACHT.on||HOCH.on&&!HOCH.t||!$('#dlg').classList.contains('hide'))return;const apps=[['bag','Rucksack','#e69a3c',openInv],['list','Aufträge','#4fa894',openQuests],['herz','Freunde','#ef6f86',openFreunde],['shirt','Garderobe','#e5788c',openWardrobe],['paw','Haustier','#b9743c',openPetApp],['sofa','Deko','#d5592f',()=>decoStart()],['book','Sammlung','#c9666a',openDex],['map','Karte','#7f9f38',openMap],['gear','Optionen','#9a7a5c',openSettings],['help','Hilfe','#d9a441',openHelp]];
  openSheet('Muschelfon',`<div class="apps">${apps.map((a,i)=>`<button class="app" data-i="${i}"><i style="background:${a[2]}">${svgI(a[0])}</i>${a[1]}</button>`).join('')}</div><div class="card" style="margin-top:8px"><h3>${esc(S.name)}</h3><p>${{m:'Bewohner von Lumina',w:'Bewohnerin von Lumina',d:'Lebt auf Lumina'}[S.look.g||'d']} · ${S.stats.fish} Fische geangelt · ${S.stats.bugs} Schmetterlinge gefangen</p></div>`,b=>b.querySelectorAll('.app').forEach(el=>el.onclick=()=>{sfx('tick');apps[+el.dataset.i][3]()}))}
 function slot(k,cnt,extra='',on=''){return `<button class="slot ${on}" data-k="${esc(k)}"><img src="${thumb(k)}" alt="">${esc(itemName(k))}${cnt>1?`<span class="n">${cnt}</span>`:''}${extra}</button>`}
 function openInv(){const cats=[['res','Rohstoffe'],['fish','Fische'],['bug','Schmetterlinge']];let h='';
@@ -1877,7 +2001,7 @@ function openInv(){const cats=[['res','Rohstoffe'],['fish','Fische'],['bug','Sch
 function prog(c,m,l){return `<div class="prow"><span>${esc(l)}</span><span>${Math.min(c,m)}/${m}</span></div><div class="bar"><i style="width:${Math.min(100,c/m*100)}%"></i></div>`}
 function openQuests(){const s=cur();ensureBoard();let h=`<div class="sec">Hauptauftrag · Kapitel ${Math.min(S.story+1,STORY.length)} von ${STORY.length}</div><div class="card"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p>${s.prog?s.prog().map(([c,m,l])=>prog(c,m,l)).join(''):''}${s.prog&&stepOk(s)?`<p style="color:var(--mint);margin-top:8px">Alles beisammen! Sprich mit ${esc(NPCDEF[s.who].n)}.</p>`:''}</div>`;
  h+=`<div class="sec">Schwarzes Brett</div>`+S.board.map(q=>`<div class="card"><h3>${q.n}× ${esc(qName(q))}</h3>${prog(qHave(q),q.n,'Gesammelt')}<p>Belohnung: ${q.rw} Taler${q.gift?' + Geschenk':''} · Abgabe am Brett auf dem Platz</p></div>`).join('');
- const vq=S.villagers.filter(v=>S.vreq[v]&&S.vreq[v].it);if(vq.length)h+=`<div class="sec">Wünsche der Nachbarn</div>`+vq.map(v=>{const q=S.vreq[v];return `<div class="card"><h3>${esc(NPCDEF[v].n)}: ${q.n}× ${esc(qName(q))}</h3>${prog(qHave(q),q.n,'Gesammelt')}<p>Belohnung: ${q.rw} Taler</p></div>`}).join('');
+ const vq=Object.keys(S.vreq).filter(v=>NPCDEF[v]&&S.vreq[v]&&S.vreq[v].it);if(vq.length)h+=`<div class="sec">Wünsche der Nachbarn</div>`+vq.map(v=>{const q=S.vreq[v];return `<div class="card"><h3>${esc(NPCDEF[v].n)}: ${q.n}× ${esc(qName(q))}</h3>${prog(qHave(q),q.n,'Gesammelt')}<p>Belohnung: ${q.rw} Taler</p></div>`}).join('');
  h+=`<div class="sec">Erledigte Kapitel</div><div class="card"><p>${STORY.slice(0,S.story).map(x=>'✓ '+esc(x.t)).join('<br>')||'Noch keine.'}</p></div>`;openSheet('Aufträge',h)}
 function openBoard(){ensureBoard();const h=`<p style="margin:0 4px 10px;color:var(--ink2)">Die Inselbewohner haben Wünsche angepinnt. Erfülle sie für Taler und Geschenke!</p>`+S.board.map((q,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><div style="flex:1"><h3>${q.n}× ${esc(qName(q))}</h3><p>Belohnung: ${q.rw} Taler${q.gift?' + Überraschungsgeschenk':''}</p></div><button class="btn" data-i="${i}" ${qHave(q)>=q.n?'':'disabled'}>Abgeben</button></div>${prog(qHave(q),q.n,'Gesammelt')}</div>`).join('');
  openSheet('Schwarzes Brett',h,b=>b.querySelectorAll('.btn').forEach(el=>el.onclick=()=>{const q=S.board[+el.dataset.i];if(qHave(q)<q.n)return;qTake(q);addMoney(q.rw);sfx('coin');if(q.gift)giftRandom();S.board.splice(+el.dataset.i,1);ensureBoard();save();updQuest();toastText(`+${q.rw} Taler!`,1);openBoard()}))}
@@ -1896,6 +2020,7 @@ function lookSection(){
  const hs=hairSort(S.look.g).filter(k=>S.hairs.includes(k)),cols=[...HAIRC,...S.hcols];
  const chips=(obj,key)=>`<div class="row">${Object.entries(obj).map(([k,n])=>`<button class="chip ${(S.look[key]||(key==='body'?'normal':'none'))===k?'on':''}" data-lk="${key}" data-lv="${k}">${n}</button>`).join('')}</div>`;
  return `<div class="lbl" style="margin-top:2px">Geschlecht</div>${chips(GENDER,'g')}
+ <div class="lbl">Sexualität</div><div class="row">${oriFuer(S.look.g||'d').map(k=>`<button class="chip ${meineOri()===k?'on':''}" data-lk="orient" data-lv="${k}">${ORI[k]}</button>`).join('')}</div><p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Die Auswahl richtet sich nach dem Geschlecht: Schwul gibt es bei Männlich, Lesbisch bei Weiblich, bei Divers beides.</p>
  <div class="lbl">Körperbau</div>${chips(BODY,'body')}
  <div class="lbl">Frisur</div><div class="grid">${hs.map(k=>`<button class="slot ${S.look.hair===k?'on':''}" data-hair="${k}"><img src="${hairThumb(k,S.look.hairC)}" alt="">${esc(HAIR[k].n)}</button>`).join('')}</div>
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">${S.built.shop?'Neue Frisuren und Trendfarben gibt es in Almas Salon.':'Bald eröffnet auf Lumina ein Friseursalon mit vielen weiteren Frisuren.'}</p>
@@ -1990,13 +2115,14 @@ function bindXfer(){const box=$('#xfer');
 function openHelp(){openSheet('Hilfe',`<div class="card help"><h3>Steuerung</h3><ul style="padding-left:18px;margin:8px 0 0">
 <li><b>Laufen:</b> Joystick unten links. Ganz nach außen ziehen = rennen.</li><li><b>Umsehen:</b> Irgendwo auf den Bildschirm tippen und wischen – links/rechts dreht, hoch/runter neigt die Kamera. Doppeltippen setzt sie zurück.</li><li><b>A-Knopf:</b> Die Aktion über dem Knopf ausführen (schütteln, pflücken, sprechen...).</li>
 <li><b>Zoomen:</b> Mit zwei Fingern auseinander- oder zusammenziehen.</li><li><b>Muschelfon:</b> Oben rechts – Rucksack, Aufträge, Garderobe, Deko und mehr.</li><li><b>Tastatur:</b> WASD laufen, Leertaste = A, Tab = Muschelfon.</li></ul></div>
-<div class="card"><h3>Tipps</h3><p>Obstbäume schütteln, Bäume ohne Früchte mit der Axt hacken, Felsen beklopfen. Zum Angeln ans Ufer stellen und A drücken – beim „!“ schnell nochmal A! Die Tageszeit auf Lumina folgt der echten Uhrzeit. Nachts tanzen Glühwürmchen und die Fenster leuchten.</p></div>`)}
+<div class="card"><h3>Tipps</h3><p>Obstbäume schütteln, Bäume ohne Früchte mit der Axt hacken, Felsen beklopfen. Zum Angeln ans Ufer stellen und A drücken – beim „!“ schnell nochmal A! Die Tageszeit auf Lumina folgt der echten Uhrzeit. Nachts tanzen Glühwürmchen und die Fenster leuchten.</p></div>
+<div class="card"><h3>Freundschaft & Liebe</h3><p>Sprich mit den Bewohnern: plaudern, Aufgaben erledigen, essen, schenken und gemeinsam etwas unternehmen bringt Freundschaft. Achte auf ihre Bedürfnisse und Vorlieben. Ab Freundschaftsstufe 2 kannst du mit Erwachsenen flirten. Liebesstufe 3: ein Paar werden, Stufe 4: zusammenziehen, Stufe 5: heiraten und gemeinsame Nächte im eigenen Haus. Deine Figur ist erwachsen (18+).</p></div>`)}
 
 // ================= Tageszeit =================
 // Stunde, Himmel oben, Horizont, Sonnenlicht, Stärke, Helligkeit, Glühen am Horizont, Wolken hell, Wolken Schatten
 const KEYS=[[0,'#0b1434','#2a3b68','#b9b4e6',1.0,.16,'#000000','#46557f','#1c2748'],[4.8,'#18265a','#545a8c','#b9a8d8',1.05,.2,'#1a0a10','#6a6a98','#2c3460'],[6,'#4463a6','#eeb394','#ffb48a',1.25,.5,'#5a2408','#ffd0b0','#8d7fa6'],[7.5,'#4a8fd0','#f3e0c4','#ffc890',1.85,.92,'#3a1c06','#fff3e2','#b9bfd6'],[10,'#2f7fd0','#cbe5f0','#ffdab0',1.95,1,'#000000','#ffffff','#b4c6dc'],[15.5,'#3484d0','#d0e6ee','#ffd8aa',1.95,1,'#000000','#ffffff','#b4c4d8'],[18,'#4a86c4','#f6dcb0','#ffbd7c',1.95,.94,'#3c1c04','#fff0d8','#b7a9be'],[19.4,'#465a9e','#f5a06c','#ff9c62',1.6,.6,'#6a2606','#ffc09a','#8a6890'],[20.4,'#2a3874','#a86f8e','#d9a0b0',1.25,.36,'#38100c','#c08098','#4c4676'],[21.6,'#111c44','#34436f','#c4b4dc',1.05,.2,'#000000','#505c88','#212c50'],[24,'#0b1434','#2a3b68','#b9b4e6',1.0,.16,'#000000','#46557f','#1c2748']];
 let dayV=1,hourNow=12;const _c1=new THREE.Color(),_c2=new THREE.Color();
-function dayCycle(){const d=new Date();let h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;if(FEST.on)h=22.3;hourNow=h;let i=0;while(KEYS[i+1][0]<h)i++;const a=KEYS[i],b=KEYS[i+1],t=(h-a[0])/(b[0]-a[0]);
+function dayCycle(){const d=new Date();let h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;if(FEST.on||NACHT.on)h=22.3;hourNow=h;let i=0;while(KEYS[i+1][0]<h)i++;const a=KEYS[i],b=KEYS[i+1],t=(h-a[0])/(b[0]-a[0]);
  const mix=(x,y)=>_c1.copy(C(x)).lerp(C(y),t).clone();const top=mix(a[1],b[1]),hor=mix(a[2],b[2]),sc=mix(a[3],b[3]);const si=lerp(a[4],b[4],t);dayV=lerp(a[5],b[5],t);
  skyMat.uniforms.top.value.copy(top);skyMat.uniforms.hor.value.copy(hor);scene.fog.color.copy(hor);waterMat.uniforms.uSky.value.copy(hor);waterMat.uniforms.uDay.value=.35+dayV*.65;
  sun.color.copy(sc);sun.intensity=si;const su=skyMat.uniforms;su.warm.value.copy(mix(a[6],b[6]));su.cL.value.copy(mix(a[7],b[7]));su.cS.value.copy(mix(a[8],b[8]));const nn=1-sstep(.2,.7,dayV);hemi.intensity=.62+dayV*.02;hemi.color.copy(C('#fff0dc')).lerp(C('#a9a2d8'),nn*.75).lerp(hor,.12);hemi.groundColor.copy(C('#b5895f')).lerp(C('#5a5468'),nn);R.toneMappingExposure=.74+nn*.1;tint.material.color.setRGB(1,1,1).lerp(TINT,nn*(P.in?.25:.8));tint.visible=nn>.01;
@@ -2028,9 +2154,10 @@ const ffMat=new THREE.PointsMaterial({size:.4,map:glowTex,color:C('#d6ff7a'),tra
 const GLASM=new Map();const glas=m=>{let q=GLASM.get(m);if(!q){q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.colorWrite=q.depthWrite=false;GLASM.set(m,q)}return q};
 function baumFrei(){for(const t of W.trees){const s=t.g.scale.x,p=t.g.position,h=(camP.y-p.y)/s,r=t.kind==='pine'?1.75:t.kind==='palm'?1.9:2.25,in_=!P.in&&h>.6&&h<4.9&&Math.hypot(camP.x-p.x,camP.z-p.z)/s<r;if(in_===!!t.glas)continue;t.glas=in_;t.g.traverse(o=>{if(!o.isMesh)return;if(in_){o.userData.voll=o.material;o.material=glas(o.material)}else if(o.userData.voll){o.material=o.userData.voll;o.userData.voll=null}})}}
 let camSnap=1;const BG_IN=new THREE.Color(0);const camT=new THREE.Vector3(),camP=new THREE.Vector3();
-function updCam(dt){zoom=lerp(zoom,zoomT*( !$('#dlg').classList.contains('hide')?.8:1)*(FEST.on?1.45:1),Math.min(1,dt*4));let tx,ty,tz,px,py,pz;
+function updCam(dt){zoom=lerp(zoom,zoomT*( !$('#dlg').classList.contains('hide')?.8:1)*(FEST.on?1.45:HOCH.on&&!HOCH.t?.8:1),Math.min(1,dt*4));let tx,ty,tz,px,py,pz;
  const ks=Math.min(1,dt*7);CAMR.yaw=lerp(CAMR.yaw,CAMR.yawT,ks);CAMR.pitch=lerp(CAMR.pitch,CAMR.pitchT,ks);
- if(P.in){updRoom(dt);const sy=Math.sin(CAMR.yaw),cy=Math.cos(CAMR.yaw);tx=RX+sy*.5+(P.x-RX)*lerp(.3,.15,sy*sy);ty=.5;tz=RZ+cy*.5+(P.z-RZ)*lerp(.3,.15,cy*cy);const D=12*zoom*camK()*1.08,hd=D*Math.cos(CAMR.pitch);px=tx+Math.sin(CAMR.yaw)*hd;py=ty+D*Math.sin(CAMR.pitch);pz=tz+Math.cos(CAMR.yaw)*hd}
+ if(NACHT.on){const [hx,hz]=POS.house,a=.16+Math.sin(NACHT.t*.22)*.12;tx=hx;ty=LAND+2.3;tz=hz;px=hx+Math.sin(a)*13;py=LAND+4.6;pz=hz+Math.cos(a)*13}
+ else if(P.in){updRoom(dt);const sy=Math.sin(CAMR.yaw),cy=Math.cos(CAMR.yaw);tx=RX+sy*.5+(P.x-RX)*lerp(.3,.15,sy*sy);ty=.5;tz=RZ+cy*.5+(P.z-RZ)*lerp(.3,.15,cy*cy);const D=12*zoom*camK()*1.08,hd=D*Math.cos(CAMR.pitch);px=tx+Math.sin(CAMR.yaw)*hd;py=ty+D*Math.sin(CAMR.pitch);pz=tz+Math.cos(CAMR.yaw)*hd}
  else if(GM.mode==='title'){GM.titleT+=dt*.12;const a=Math.sin(GM.titleT)*.5;tx=-10;ty=1.9;tz=10;px=-12+Math.sin(a)*8;py=6.4;pz=39.5}
  else{const fy=-Math.sin(CAMR.yaw),fz=-Math.cos(CAMR.yaw),low=1-sstep(.35,.8,CAMR.pitch);tx=P.x+Math.sin(P.rot)*.6*P.mv+fy*low*1.5;ty=gY(P.x,P.z)+.8+low*1.1;tz=P.z+Math.cos(P.rot)*.6*P.mv+fz*low*1.5;
   if(FEST.on){tx=lerp(tx,LH[0],.6);tz=lerp(tz,LH[1]+7,.6);ty=4.5}const D=15.9*zoom*camK()*(1-low*.25),hd=D*Math.cos(CAMR.pitch);px=tx+Math.sin(CAMR.yaw)*hd;py=ty+D*Math.sin(CAMR.pitch);pz=tz+Math.cos(CAMR.yaw)*hd}
@@ -2047,7 +2174,7 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
  const night=dayCycle();ffMat.opacity=night;if(night>.05){for(let i=0;i<ffN;i++){const b=ffBase[i];ffPos[i*3]=b[0]+Math.sin(t*.4+b[2])*1.5;ffPos[i*3+1]=hAt(b[0],b[1])+.7+Math.sin(t*1.3+b[2]*2)*.4;ffPos[i*3+2]=b[1]+Math.cos(t*.35+b[2])*1.5}ffGeo.attributes.position.needsUpdate=true}
  // Spieler
  if(GM.mode==='play'&&P.ch){let ix=IN.x,iy=IN.y,im=IN.m;if(keys.KeyA||keys.ArrowLeft)ix=-1;if(keys.KeyD||keys.ArrowRight)ix=1;if(keys.KeyW||keys.ArrowUp)iy=-1;if(keys.KeyS||keys.ArrowDown)iy=1;if(movingKeys()){im=keys.ShiftLeft?1:.7;const l=Math.hypot(ix,iy)||1;ix/=l;iy/=l}
-  if(uiBusy()||P.lock||P.act==='stroke'&&P.actT>0)im=0;
+  if(uiBusy()||P.lock||NACHT.on||HOCH.on&&!HOCH.t||P.act==='stroke'&&P.actT>0)im=0;
   if(P.sit&&im>.2)P.sit=null;
   if(im>.15&&!P.sit){const run=im>.9;const sp=(run?6.2:3.6)*Math.min(1,im*1.2);const cy=Math.cos(CAMR.yaw),sy=Math.sin(CAMR.yaw);const a=Math.atan2(ix*cy+iy*sy,-ix*sy+iy*cy);let dr=a-P.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.rot+=dr*Math.min(1,dt*12);
    const ddx=Math.sin(a)*sp*dt,ddz=Math.cos(a)*sp*dt;const r=collide(P.x+ddx,P.z+ddz)||collide(P.x+ddx,P.z)||collide(P.x,P.z+ddz);if(r){P.x=r[0];P.z=r[1]}P.mv=lerp(P.mv,1,dt*8);P.run=run;if(run&&!P.in&&rnd()<dt*12)bits(P.x,hAt(P.x,P.z)+.05,P.z,edge(P.x,P.z)<2.6?'#f2dfae':'#d3dc8a',1,{sp:.3,sy:0,up:1,g:-1,life:.4,s:.8});if(P.in||rnd()<dt*4){}
@@ -2066,19 +2193,20 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
  // NPCs
  for(const n of Object.values(W.npcs)){n.t+=dt;const d=NPCDEF[n.id];let mv=false;const dp=Math.hypot(P.x-n.x,P.z-n.z);
   if(n.talk>0)n.talk-=dt;
-  if(n.fest){const [fx,fz]=n.fest;const dx=fx-n.x,dz=fz-n.z,dd=Math.hypot(dx,dz);if(dd>.3){n.x+=dx/dd*dt*2.2;n.z+=dz/dd*dt*2.2;let q=Math.atan2(dx,dz)-n.rot;n.rot+=Math.atan2(Math.sin(q),Math.cos(q))*(1-Math.exp(-dt*8));mv=true}else{const q=Math.atan2(LH[0]-n.x,LH[1]-n.z)-n.rot;n.rot+=Math.atan2(Math.sin(q),Math.cos(q))*(1-Math.exp(-dt*3));n.ch.position.y+=Math.abs(Math.sin(t*6))*.15}}
+  if(drinnen(n,dt))mv=lebDrin(n,dt);
+  else if(n.fest){const [fx,fz]=n.fest;const dx=fx-n.x,dz=fz-n.z,dd=Math.hypot(dx,dz);if(dd>.3){n.x+=dx/dd*dt*2.2;n.z+=dz/dd*dt*2.2;let q=Math.atan2(dx,dz)-n.rot;n.rot+=Math.atan2(Math.sin(q),Math.cos(q))*(1-Math.exp(-dt*8));mv=true}else{const [lx,lz]=n.schau||LH,q=Math.atan2(lx-n.x,lz-n.z)-n.rot;n.rot+=Math.atan2(Math.sin(q),Math.cos(q))*(1-Math.exp(-dt*3));n.ch.position.y+=Math.abs(Math.sin(t*6))*.15}}
   else if(d.fixed||n.talk>0||(dp<2.4&&GM.mode==='play'&&!P.in)){if(d.fixed){n.x=d.fixed[0];n.z=d.fixed[1]}if(dp<5&&!P.in){const a=Math.atan2(P.x-n.x,P.z-n.z);let dr=a-n.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));n.rot+=dr*Math.min(1,dt*5)}}
   else{n.wait-=dt;if(n.wait<=0){const dx=n.tx-n.x,dz=n.tz-n.z,dd=Math.hypot(dx,dz);if(dd>.15){const sp=n.id==='holm'?.9:1.3;let nx=n.x+dx/dd*sp*dt,nz=n.z+dz/dd*sp*dt;for(const c of col){const ex=nx-c.x,ez=nz-c.z,e=Math.hypot(ex,ez);if(e<c.r+.4){nx=c.x+ex/e*(c.r+.4);nz=c.z+ez/e*(c.r+.4)}}if((walkE(nx,nz)<.15&&!onBridge(nx,nz))||Math.abs(gY(nx,nz)-gY(n.x,n.z))>.25){n.tx=n.home[0];n.tz=n.home[1];n.wait=1}else{n.x=nx;n.z=nz}let dr=Math.atan2(dx,dz)-n.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));n.rot+=dr*Math.min(1,dt*6);mv=true}
    else{n.wait=2+rnd()*5;const a=rnd()*TAU,r=rnd()*(d.range||2);n.tx=n.home[0]+Math.cos(a)*r;n.tz=n.home[1]+Math.sin(a)*r;if(edge(n.tx,n.tz)<4||col.some(c=>Math.hypot(c.x-n.tx,c.z-n.tz)<c.r+.5)){n.tx=n.home[0];n.tz=n.home[1]}}}}
-  n.ch.position.set(n.x,gY(n.x,n.z),n.z);if(n.fest&&Math.hypot(n.fest[0]-n.x,n.fest[1]-n.z)<=.3)n.ch.position.y+=Math.abs(Math.sin(t*6+n.x))*.18;
-  n.ch.rotation.y=n.rot;animChar(n.ch,n.t,mv,false)}
+  n.ch.position.set(n.x,n.drin?0:gY(n.x,n.z),n.z);n.ch.visible=!(NACHT.on&&wohnt(n.id));if(n.fest&&!n.schau&&Math.hypot(n.fest[0]-n.x,n.fest[1]-n.z)<=.3)n.ch.position.y+=Math.abs(Math.sin(t*6+n.x))*.18;
+  n.ch.rotation.y=n.rot;animChar(n.ch,n.t,mv,false);if(n.arm>0||n.froh>0)armPose(n,dt)}
  // Bäume, Steine
  // Bäume wiegen sich mit den Böen, Palmen stärker; beim Schütteln schwingen sie gedämpft aus
  for(const tr of W.trees){windAt(t,tr.x,tr.z,FW);const o=tr.g.userData.top.rotation,a=tr.g.rotation.y,q=tr.x*1.7+tr.z,s=tr.kind==='palm'?.03:tr.kind==='pine'?.011:.014,wx=(FW[0]*.7+.28*Math.sin(t*1.5+q))*s,wz=(FW[1]*.7+.22*Math.sin(t*1.23+q*1.3))*s;let rz=-(wx*Math.cos(a)-wz*Math.sin(a)),rx=wx*Math.sin(a)+wz*Math.cos(a);if(tr.shake>0){tr.shake-=dt;const k=Math.max(0,tr.shake)/.7;rz+=Math.sin(tr.shake*26.93)*.055*k;rx+=Math.sin(tr.shake*17.95)*.02*k}o.z=rz;o.x=rx}
  for(const r of W.rocks){if(r.hit>0){r.hit-=dt;const k=Math.max(0,r.hit)/.3;r.g.rotation.z=Math.sin(r.hit*62.8)*.022*k}}
  // Drops
  for(const d of W.drops){d.t+=dt;if(d.t<0)continue;/* fällt immer schneller und hüpft zweimal kurz nach */const T=.58,k=Math.min(1,d.t/T),h=(a,l,s)=>{const q=(d.t-a)/l;return q>0&&q<1?s*4*q*(1-q):0};d.m.position.y=d.y0+2*(1-k*k)+h(T,.34,.2)+h(T+.34,.18,.05);if(d.t<T+.52)d.m.rotation.y+=dt*(k<1?2.4:1);if(d.t>T&&!d.bounced){d.bounced=1;sfx('thud')}}
- updBflies(dt,night>.6);updPets(dt);for(const n of Object.values(W.npcs))if(n.ch.userData.owl){const ow=n.ch.userData.owl;flyOwl(ow,n,t,dt)}
+ updBflies(dt,night>.6);updPets(dt);for(const n of Object.values(W.npcs))if(n.ch.userData.owl&&!n.drin){const ow=n.ch.userData.owl;flyOwl(ow,n,t,dt)}
  // Animationen von Deko
  for(const p of W.placed){const u=p.m.userData;if(u.fire){updFlamme(t);const q=p.x*3,n=(a,b)=>Math.sin(t*a+q)*.5+Math.sin(t*a*1.73+b)*.3+Math.sin(t*a*2.9+q*2)*.2;u.fire[0].children.forEach((m,i)=>{const b=i<4?[1,.72,.66,.78][i]:.4+.05*(i%3),f=1+n(4.6+i*.9,i*1.7)*(i<4?.2:.3);m.scale.set(b*(1.06-.35*(f-1)),b*f,b*(1.06-.35*(f-1)))});u.fire[1].scale.setScalar(1.95+n(5.2,2)*.14);if(rnd()<dt*7)spark(p.x+(rnd()-.5)*.2,p.m.position.y+.55,p.z+(rnd()-.5)*.2,rnd()<.5?'#ffb347':'#ff7a2a',{vx:.1+(rnd()-.5)*.45,vy:.9+rnd()*.9,vz:(rnd()-.5)*.45,g:.15,drag:.5,life:.8+rnd()*.7,s:.07+rnd()*.06})}
   if(u.spin)u.spin.rotation.y+=dt*1.2;if(u.fount&&rnd()<dt*14)spark(p.x+(rnd()-.5)*.1,p.m.position.y+1.35,p.z+(rnd()-.5)*.1,'#7fc8e8',{vx:(rnd()-.5)*1.4,vy:1.8,vz:(rnd()-.5)*1.4,g:-6,life:.65,s:.12})}
@@ -2086,8 +2214,8 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
  if(W.bld.lh){lhLight.position.set(LH[0],7.5,LH[1])}
  if(W.bld.salon&&W.bld.salon.userData.pole)W.bld.salon.userData.pole.rotation.y+=dt*2;
  updFahne(dt,t);updDeko(dt,t);
- updAmbient(dt,t);updParts(dt);updFest(dt);updDlg(dt);updCam(dt);updLicht(dt);
- accT+=dt;if(accT>1){accT=0;if(GM.mode==='play'){updHud();respawn()}}
+ updAmbient(dt,t);updParts(dt);updFest(dt);updHoch(dt);updNacht(dt);updDlg(dt);updCam(dt);updLicht(dt);
+ accT+=dt;if(accT>1){accT=0;if(GM.mode==='play'){updHud();respawn();updFamilie()}}
 }
 function respawn(){for(const t of W.trees){const r=fruitReady(t);t.fr.forEach(f=>f.visible=r)}for(const f of W.flowers)f.g.visible=avail(f,3*60e3);for(const s of W.shells)s.g.visible=avail(s,2*60e3);
  // Unkraut wächst nach 10 Minuten nach, aber nicht unter aufgestellter Deko
@@ -2229,7 +2357,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;if(PAUSED){TAKT.weg=40;return}takt(ms);update(dt);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={SICHT,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={SICHT,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
