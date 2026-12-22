@@ -167,7 +167,7 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 
 **Freundschaft** wächst, wenn du mit den Bewohnern plauderst, Aufgaben erledigst, ihnen Essen gibst, etwas schenkst oder etwas mit ihnen unternimmst. Es gibt fünf Stufen, und mit den Stufen erfährst du mehr über sie. Jeder Bewohner hat Bedürfnisse (Hunger, Gesellschaft, Spaß) und eigene, zufällige Vorlieben: Lieblingsthema, liebste Beschäftigung, Lieblingsgeschenke und etwas, das er nicht mag.
 
-**Sexualität:** Es gibt Hetero, Schwul, Lesbisch und Bisexuell. Deine eigene wählst du beim Erstellen deiner Figur und kannst sie in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht. Die Bewohner bekommen ihre zufällig (nur Dawson ist immer schwul und hat feste Vorlieben), mindestens eine Person passt immer zu dir.
+**Sexualität:** Es gibt Hetero, Schwul, Lesbisch und Bisexuell. Deine eigene wählst du beim Erstellen deiner Figur und kannst sie in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht. Die der Bewohner legst du ebenfalls selbst fest: im Profil einer Person oder für alle zusammen im Muschelfon unter „Freunde“. Ausgelost wird nichts. Dawson ist von Anfang an schwul eingestellt, auch das kannst du ändern. In einer Beziehung geht nur, was zu euch passt.
 
 | Ab wann | Was möglich ist |
 |---|---|
@@ -176,7 +176,7 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 | Liebesstufe 4 | zusammenziehen (dein Haus muss gebaut sein) |
 | Liebesstufe 5 | heiraten (1.000 Taler für die Ringe) und die gemeinsame Nacht im eigenen Haus |
 
-Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen (höchstens drei Kinder). Du gibst ihm einen Namen, und es lebt bei dir.
+Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
 
 Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir.
 
