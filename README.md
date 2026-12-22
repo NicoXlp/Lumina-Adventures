@@ -90,7 +90,7 @@ Alles, was du schon einmal gefangen hast, steht in deiner **Sammlung**.
 
 ### Wünsche erfüllen
 - **Schwarzes Brett:** Auf dem Platz hängen immer drei Wünsche. Für jeden gibt es Taler und manchmal ein Überraschungsgeschenk. Danach kommt sofort ein neuer.
-- **Nachbarn:** Auch Mira, Bruno und Pip bitten dich im Gespräch ab und zu um etwas.
+- **Nachbarn:** Auch Dawson, Mira, Bruno und Pip bitten dich im Gespräch ab und zu um etwas.
 
 ## Die Geschichte
 Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles heran. Dein aktueller Auftrag steht immer auf dem Bildschirm.
@@ -118,19 +118,20 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 | Name | Wer ist das? | Tier |
 |---|---|---|
 | **Holm** | kümmert sich um die Insel und gibt dir die Hauptaufträge | Eule Kauz, fliegt neben Holm her |
+| **Dawson** | 25, charmant, liebt Musik und Limettenlimonade, zwinkert gern; wohnt im Haus mit dem blauen Dach neben dem Hauptplatz | Katze Limette |
 | **Kiki** | führt den Laden | Katze Mango |
 | **Alma** | führt den Friseursalon | Hund Locke |
 | **Mira** | Malerin, liebt Blumen | Hase Wolke |
 | **Bruno** | wirkt grummelig, ist aber ein Schatz | Hund Brummel |
 | **Pip** | fröhlich und verliebt ins Meer | Katze Kiesel |
 
-Nicht alle sind von Anfang an da. Sie ziehen im Lauf der Geschichte ein.
+Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte ein.
 
 ## Freundschaft, Liebe und Familie
 
 **Freundschaft** wächst, wenn du mit den Bewohnern plauderst, Aufgaben erledigst, ihnen Essen gibst, etwas schenkst oder etwas mit ihnen unternimmst. Es gibt fünf Stufen, und mit den Stufen erfährst du mehr über sie. Jeder Bewohner hat Bedürfnisse (Hunger, Gesellschaft, Spaß) und eigene, zufällige Vorlieben: Lieblingsthema, liebste Beschäftigung, Lieblingsgeschenke und etwas, das er nicht mag.
 
-**Sexualität:** Es gibt Hetero, Schwul, Lesbisch und Bisexuell. Deine eigene wählst du beim Erstellen deiner Figur und kannst sie in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht. Die Bewohner bekommen ihre zufällig, mindestens eine Person passt immer zu dir.
+**Sexualität:** Es gibt Hetero, Schwul, Lesbisch und Bisexuell. Deine eigene wählst du beim Erstellen deiner Figur und kannst sie in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht. Die Bewohner bekommen ihre zufällig (nur Dawson ist immer schwul und hat feste Vorlieben), mindestens eine Person passt immer zu dir.
 
 | Ab wann | Was möglich ist |
 |---|---|
