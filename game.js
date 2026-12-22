@@ -2177,7 +2177,14 @@ function updQuest(){const s=cur();$('#qt').textContent=s.t;$('#qp').innerHTML=s.
  $('#pdot').classList.toggle('hide',!meldungen().length)}
 
 // ================= Menüs =================
-function openSheet(t,html,mount){$('#shX').classList.remove('hide');$('#shT').textContent=t;$('#shB').innerHTML=html;$('#sheet').classList.remove('hide');mount&&mount($('#shB'));sfx('open')}
+// Blättern in Fenstern: Übernimmt der Browser das Wischen nicht selbst (sonst meldet er pointercancel), scrollt das Spiel mit Nachlauf
+{const box=$('#sheet .sh-in'),B=$('#shB');let w=null,lauf=0;const mehr=()=>box.classList.toggle('mehr',B.scrollTop+B.clientHeight<B.scrollHeight-6);B.addEventListener('scroll',mehr,{passive:true});addEventListener('resize',mehr);new MutationObserver(mehr).observe(B,{childList:true});new ResizeObserver(mehr).observe(B);
+ box.addEventListener('pointercancel',()=>{w=null});
+ box.addEventListener('touchstart',e=>{cancelAnimationFrame(lauf);const q=e.touches[0];w=e.touches.length>1||e.target.closest('input,textarea,select')?null:{x:q.clientX,y:q.clientY,ly:q.clientY,top:B.scrollTop,n:0,v:0,t:performance.now(),an:false}},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!w)return;const q=e.touches[0],dy=q.clientY-w.y,t=performance.now();w.n++;if(!w.an){if(Math.abs(B.scrollTop-w.top)>1||Math.abs(q.clientX-w.x)>Math.abs(dy)+12){w=null;return}if(w.n<3||Math.abs(dy)<14)return;w.an=true;w.ly=q.clientY;w.t=t;return}
+  const d=w.ly-q.clientY;B.scrollTop+=d;w.v=.6*w.v+.4*d/Math.max(4,t-w.t);w.ly=q.clientY;w.t=t},{passive:true});
+ box.addEventListener('touchend',()=>{const q=w;w=null;if(!q||!q.an||performance.now()-q.t>90)return;let v=clamp(q.v,-3,3),t=performance.now();const f=n=>{const d=Math.min(40,n-t);t=n;B.scrollTop+=v*d;v*=Math.exp(-d/280);if(Math.abs(v)>.02&&(v<0?B.scrollTop>0:B.scrollTop+B.clientHeight<B.scrollHeight-1))lauf=requestAnimationFrame(f)};lauf=requestAnimationFrame(f)},{passive:true})}
+function openSheet(t,html,mount){$('#shX').classList.remove('hide');$('#sheet .sh-in').classList.toggle('neues',t==='Neues');$('#shT').textContent=t;$('#shB').innerHTML=html;$('#sheet').classList.remove('hide');mount&&mount($('#shB'));sfx('open')}
 function closeSheet(){if(GM.mode==='create')return;$('#sheet').classList.add('hide')}
 $('#shX').onclick=closeSheet;$('#sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
 // ---------- Schreibbrett ----------
@@ -2623,7 +2630,7 @@ function neuesOffen(){let g=null;try{g=localStorage.getItem(NEUES_K)}catch(e){}c
 function openNeues(){const n=neuesOffen();try{NEUES[0]&&localStorage.setItem(NEUES_K,neuesId(NEUES[0]))}catch(e){}
  const tag=d=>{const [j,m,t]=d.split('-').map(Number);return `${t}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][m-1]} ${j}`};
  openSheet('Neues',NEUES.map((b,i)=>`<article class="card neu"><small>${tag(b.d)}${i<n?'<b>Ungelesen</b>':''}</small><h3>${esc(b.t)}</h3><ul>${b.p.map(([a,x])=>`<li><i class="${a}">${a==='fix'?'Bugfix':'Neue Funktion'}</i><span>${esc(x)}</span></li>`).join('')}</ul></article>`).join('')||'<div class="card"><p>Noch keine Beiträge.</p></div>');
- $('#shB').scrollTop=0;const p=$('#neuBtn b');if(p)p.remove()}
+ {const B=$('#shB');B.scrollTop=0;B.tabIndex=-1;B.focus({preventScroll:true})}const p=$('#neuBtn b');if(p)p.remove()}
 function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button class="pri" id="tCont">Weiterspielen</button>`:`<button class="pri" id="tNew">Neues Spiel</button>`)+`<button id="neuBtn">Neues${neuesOffen()?'<b aria-label="ungelesen"></b>':''}</button>`+(fsOK()?`<button id="fsBtn">Vollbild</button>`:'');$('#neuBtn').onclick=()=>{auInit();openNeues()};if(fsOK())$('#fsBtn').onclick=goFull;$('#title').classList.remove('solid');
  let inFrame=true;try{inFrame=window.top!==window}catch(e){}const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  if(GRAFIK.art===2)$('#tBtns').insertAdjacentHTML('beforeend','<div class="inst">'+OHNEKARTE+'</div>');
