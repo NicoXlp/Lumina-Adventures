@@ -32,6 +32,8 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 
 Gespielt wird nur im Querformat. Im Hochformat siehst du einen Hinweis, und das Spiel macht so lange Pause. Dreht sich nichts, schalte im Kontrollzentrum die Ausrichtungssperre aus.
 
+Auf der Startseite findest du unter **Neues** Beiträge zu neuen Funktionen und behobenen Fehlern. Ein roter Punkt zeigt ungelesene Beiträge an.
+
 ## Steuerung
 
 | Aktion | Touch | Tastatur |
