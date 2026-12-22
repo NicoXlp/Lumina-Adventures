@@ -178,7 +178,7 @@ Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends änder
 - **Automatisch gespeichert:** Dein Fortschritt liegt nur auf deinem Gerät. Es gibt kein Konto und keine Anmeldung.
 - **Übertragen:** Muschelfon → Optionen → **Spielstand kopieren**. Auf dem anderen Gerät **Spielstand einfügen** wählen. Der Code ersetzt den Spielstand, der dort liegt.
 - **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
-- **Grafik:** Ultra, Hoch oder Akku sparen. Ruckelt es, wähle eine niedrigere Stufe.
+- **Grafik:** Ultra, Hoch oder Akku sparen. Auf Ultra und Hoch passt sich die Schärfe von selbst an, wenn das Gerät nicht mehr hinterherkommt. Ruckelt es trotzdem, wähle eine niedrigere Stufe.
 - **Ton:** Musik und Geräusche einzeln an- und ausschalten.
 - **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
