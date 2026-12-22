@@ -2465,11 +2465,13 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
   if(P.sit&&im>.2)P.sit=null;
   if(im>.15&&!P.sit){const run=im>.9;const sp=(run?6.2:3.6)*Math.min(1,im*1.2);const cy=Math.cos(CAMR.yaw),sy=Math.sin(CAMR.yaw);const a=Math.atan2(ix*cy+iy*sy,-ix*sy+iy*cy);let dr=a-P.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.rot+=dr*Math.min(1,dt*12);
    const ddx=Math.sin(a)*sp*dt,ddz=Math.cos(a)*sp*dt;const r=collide(P.x+ddx,P.z+ddz)||collide(P.x+ddx,P.z)||collide(P.x,P.z+ddz),vx=P.x,vz=P.z;if(r){P.x=r[0];P.z=r[1]}const geht=Math.hypot(P.x-vx,P.z-vz)>.2*sp*dt;P.steckt=geht?0:(P.steckt||0)+dt;if(P.steckt>.4)platzDa(dt,a);P.mv=lerp(P.mv,P.steckt>.12?0:1,dt*8);P.run=run;if(run&&!P.steckt&&!P.in&&rnd()<dt*12)bits(P.x,hAt(P.x,P.z)+.05,P.z,edge(P.x,P.z)<2.6?'#f2dfae':'#d3dc8a',1,{sp:.3,sy:0,up:1,g:-1,life:.4,s:.8});if(P.in||rnd()<dt*4){}
-   if(!P.steckt&&Math.floor(t*(run?6.5:4.5))!==Math.floor((t-dt)*(run?6.5:4.5)))sfx('step')}
+   }
   else P.mv=lerp(P.mv,0,dt*10);
   // Im Bett bleibt der Hut am Haken
   {const o=!!(P.sit&&P.sit.lie&&S.outfit.hat!=='none');if(o!==!!P.ohneHut){P.ohneHut=o;rebuildPlayer()}}
   const y=P.in?0:gY(P.x,P.z);P.ch.position.set(P.x,y,P.z);P.ch.rotation.y=P.rot;P.ch.userData.sit=P.sit?(P.sit.lie?2:1):0;animChar(P.ch,t,P.mv>.3,P.run);
+  // Schritt genau dann, wenn in der Laufbewegung ein Fuß aufsetzt
+  {const u=P.ch.userData,k=Math.floor(u.ph/PI+.5)%16;if(k!==P.fuss){if(P.fuss!==undefined&&u.amp>.4&&P.mv>.3&&!P.sit&&!P.steckt)fussTritt(bodenArt(P.x,P.z),P.run,k&1);P.fuss=k}}
   const u=P.ch.userData;
   // Sitzen und Liegen: erst zur Möbelrichtung drehen, dann nach hinten kippen (YXZ). Im Bett: Füße am Fußende, Kopf auf dem Kissen
   {const l=!!(P.sit&&P.sit.lie),c=P.ch,b=P.in||!P.sit?0:hAt(P.sit.x,P.sit.z);c.rotation.order='YXZ';c.rotation.x=l?LIEG.kipp-PI/2:0;c.scale.setScalar(l?LIEG.s:1);const f=c.children.find(o=>o.material===FUSSM);if(f)f.visible=!l;
@@ -2526,7 +2528,7 @@ const AU={ctx:null,next:0,beat:0,mg:null,sg:null,del:null};
 function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A()}catch(e){return}const c=AU.ctx;
  AU.mg=c.createGain();AU.mg.gain.value=.16;AU.sg=c.createGain();AU.sg.gain.value=.5;const comp=c.createDynamicsCompressor();AU.mg.connect(comp);AU.sg.connect(comp);comp.connect(c.destination);
  AU.del=c.createDelay(1);AU.del.delayTime.value=.33;const fb=c.createGain();fb.gain.value=.32;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;AU.del.connect(lp);lp.connect(fb);fb.connect(AU.del);lp.connect(AU.mg);
- AU.next=c.currentTime+.1;const buf=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;AU.noise=buf;setInterval(musicTick,100)}
+ AU.next=c.currentTime+.1;const buf=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;AU.noise=buf;setInterval(musicTick,100);setTimeout(trittVor,300)}
 function tone(f,dur,type,vol,dest,when,att=.005){const c=AU.ctx;if(!c)return;const t=when||c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest||AU.sg);o.start(t);o.stop(t+dur+.05);return o}
 const mtf=m=>440*Math.pow(2,(m-69)/12);
 function musicTick(){const c=AU.ctx;if(!c||!S||!S.music||GM.mode==='title'&&false)return;const night=dayV<.35;while(AU.next<c.currentTime+.35){const b=AU.beat++,sp=60/(night?70:92)/2,t=AU.next;
@@ -2542,8 +2544,37 @@ function sfx(k){const c=AU.ctx;if(!c||!S||!S.sfx)return;const t=c.currentTime;
  case'fanfare':[0,4,7,12].forEach((n,i)=>tone(mtf(72+n),.35,'triangle',.18,null,t+i*.09));break;case'chop':nz(.12,900,2,.5);tone(140,.12,'sine',.4);break;case'clink':tone(1900,.15,'square',.07);nz(.06,3000,3,.3);break;
  case'wuff':for(const d of[0,.17]){tone(330,.09,'triangle',.22,null,t+d);tone(210,.11,'sine',.25,null,t+d+.03)}break;case'schnurr':for(let i=0;i<26;i++)tone(i%14<7?54:62,.05,'triangle',.16,null,t+i*.075);break;
  case'rustle':nz(.45,2200,.7,.35);break;case'whoosh':nz(.25,1200,.8,.3);break;case'plop':tone(300,.15,'sine',.35);nz(.2,800,1,.4);break;case'thud':tone(120,.1,'sine',.25);break;
- case'step':nz(.05,P.in?700:1500,1.2,.06);break;case'door':nz(.2,500,1,.3);tone(220,.2,'triangle',.15);break;case'place':tone(330,.1,'triangle',.25);tone(660,.2,'sine',.2,null,t+.07);break;
+ case'door':nz(.2,500,1,.3);tone(220,.2,'triangle',.15);break;case'place':tone(330,.1,'triangle',.25);tone(660,.2,'sine',.2,null,t+.07);break;
  case'no':tone(200,.18,'square',.07);break;case'cloth':nz(.2,3000,.8,.2);break;case'boom':nz(.9,300,.5,.6,'lowpass');nz(.5,4000,.6,.15);break}}
+// ---------- Schritte ----------
+// Untergrund unter den Füßen
+function bodenArt(x,z){if(P.in)return W.placed.some(p=>p.where==='in'&&FURN[p.o.id].flat&&Math.hypot(p.x-x,p.z-z)<.95)?'teppich':'holz';if(onBridge(x,z))return'holz';if(Math.hypot(x,z+1.5)<PR||x>5&&z>8&&aufT(...aufS(x,z)))return'stein';
+ const e=edgeI(x,z);if(e<1.9&&riverE(x,z)>e&&cliffK(Math.atan2(z,x))<.6)return'sand';return wegD(x,z)<.8?'erde':'gras'}
+// Ein Schritt besteht aus Ferse und Ballen. Dazu kommen je nach Boden Eigenklang (Holz, Stein) und viele kleine Körnchen (Sand, Erde, Gras).
+// druck: dumpfer Aufprall [Hz, Abklingzeit, Stärke] · klang: Eigentöne · reib: Rauschen [von Hz, bis Hz, Anstieg, Abklingen, Stärke] · korn: Knirschen [Anzahl, Dauer, Hz, Stärke] · roll: Stärke des Ballens
+const TRITT={holz:{druck:[135,.026,.6],klang:[[228,.034,.5],[367,.026,.42],[593,.017,.28],[958,.01,.15]],reib:[450,3000,.001,.012,.9],roll:.5,laut:.3},
+ stein:{druck:[165,.016,.42],klang:[[430,.011,.22],[1180,.006,.12]],reib:[700,4200,.001,.013,.6],korn:[14,.05,3000,.16],roll:.55,laut:.25},
+ erde:{druck:[125,.024,.42],klang:[],reib:[300,2000,.003,.03,1.15],korn:[34,.09,1700,.34],roll:.55,laut:.27},
+ gras:{druck:[115,.022,.17],klang:[],reib:[500,2700,.01,.045,.8],korn:[46,.12,2100,.26],roll:.7,laut:.22},
+ sand:{druck:[105,.024,.17],klang:[],reib:[380,2600,.014,.055,.9],korn:[80,.14,2100,.32],roll:.8,laut:.24},
+ teppich:{druck:[128,.028,.6],klang:[[235,.02,.25]],reib:[220,1100,.004,.028,.9],roll:.5,laut:.24}};
+function schrittKlang(art,run){const b=TRITT[art],sr=AU.ctx.sampleRate,n=Math.floor(sr*.34),o=new Float32Array(n),r=()=>Math.random()*2-1,v=()=>.88+Math.random()*.24;
+ const tief=f=>1-Math.exp(-TAU*Math.min(f,sr*.4)/sr);
+ const tritt=(t0,st,weich)=>{const i0=Math.floor(t0*sr),L=n-i0;
+  {const [f,d,a]=b.druck,F=f*v(),w=weich?1.5:1;let ph=0;for(let i=0;i<L;i++){const t=i/sr;ph+=TAU*F*(1+.9*Math.exp(-t/.007))/sr;o[i0+i]+=Math.sin(ph)*a*st*(1-Math.exp(-t/(.0012*w)))*Math.exp(-t/d)}}
+  for(const [f,d,a] of b.klang){const F=f*v(),A=a*v()*st*(weich?.6:1);for(let i=0;i<L;i++){const t=i/sr;o[i0+i]+=Math.sin(TAU*F*t)*A*(1-Math.exp(-t/.0006))*Math.exp(-t/d)}}
+  {const [f0,f1,an,ab,a]=b.reib,h=tief(f0*v()),l=tief(f1*v()*(weich?.8:1)),A=a*st*2.2;let x=0,y=0,z=0;for(let i=0;i<L;i++){const t=i/sr;y+=l*(r()-y);z+=l*(y-z);x+=h*(z-x);o[i0+i]+=(z-x)*A*(1-Math.exp(-t/an))*Math.exp(-t/ab)}}
+  if(b.korn){const [m,D,f,a]=b.korn;for(let k=0;k<m*(run?.8:1);k++){const q=i0+Math.floor(Math.pow(Math.random(),1.6)*D*sr),F=f*(.55+Math.random()*1.1),d=.0008+Math.random()*.0024,A=a*st*Math.pow(Math.random(),2)*(1-.6*(q-i0)/(D*sr)),p=Math.random()*TAU,m1=Math.min(n,q+Math.floor(d*6*sr));for(let i=q;i<m1;i++){const t=(i-q)/sr;o[i]+=Math.sin(TAU*F*t+p)*A*Math.min(1,t/.0003)*Math.exp(-t/d)*(1+.5*r())}}}};
+ tritt(.002,1,false);tritt((run?.034:.078)*v(),b.roll*(run?.8:1)*v(),true);
+ // gleiche Lautheit für alle Varianten, weiches Ende
+ let e=0,sp=0;for(let i=0;i<n;i++){e+=o[i]*o[i]}e=Math.sqrt(e/(sr*.1));for(let i=0;i<n;i++){o[i]*=.16/e*Math.min(1,(n-i)/(sr*.05));sp=Math.max(sp,Math.abs(o[i]))}if(sp>.95)for(let i=0;i<n;i++)o[i]*=.95/sp;
+ const B=AU.ctx.createBuffer(1,n,sr);B.getChannelData(0).set(o);return B}
+const TRITTB={};
+// Klänge nach und nach vorbereiten, damit beim Laufen nichts stockt
+function trittVor(){for(const run of[false,true])for(const a in TRITT){const k=a+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});for(let i=0;i<6;i++)if(!L.b[i]){L.b[i]=schrittKlang(a,run);setTimeout(trittVor,90);return}}}
+function fussTritt(art,run,seite){const c=AU.ctx;if(!c||!S||!S.sfx||c.state!=='running')return;const k=art+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});let i=Math.floor(Math.random()*6);if(i===L.z)i=(i+1)%6;L.z=i;const buf=L.b[i]||(L.b[i]=schrittKlang(art,run));
+ const s=c.createBufferSource(),g=c.createGain(),sh=S.outfit.shoe;s.buffer=buf;s.playbackRate.value=(sh==='boots'||sh==='rain'?.93:sh==='sandal'?1.07:1)*(.95+Math.random()*.1)*(seite?1.015:.985);g.gain.value=TRITT[art].laut*1.8*(run?1.25:1)*(.82+Math.random()*.3);s.connect(g);
+ if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=seite?.12:-.12;g.connect(p);p.connect(AU.sg)}else g.connect(AU.sg);s.start()}
 function voice(p){if(!AU.ctx||!S||!S.sfx)return;tone(p*(.85+rnd()*.35),.07,'triangle',.07)}
 
 // ================= Qualität & Größe =================
@@ -2692,7 +2723,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
   ms=Math.min(ms,PC?200:100);for(let n=Math.ceil(ms/50-.01),i=0;i<n;i++)update(ms/n/1000);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,loseOri,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
