@@ -47,6 +47,8 @@ function starPath(x,cx,cy,r1,r2,n=5){x.beginPath();for(let i=0;i<n*2;i++){const 
 function textTex(t,bg,fg,w=320,h=110,fs=50){return canvasTex(w,h,(x)=>{x.fillStyle=bg;rrect(x,6,6,w-12,h-12,30);x.fill();x.lineWidth=6;x.strokeStyle='rgba(255,255,255,.7)';x.stroke();x.fillStyle=fg;x.font=`800 ${fs}px "Baloo 2",Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+4)})}
 const glowTex=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.22,'rgba(255,255,255,.75)');g.addColorStop(.5,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
 glowTex.encoding=THREE.LinearEncoding;
+// Weicher Lichthof um Lampen: heller Kern, langer Ausklang bis genau null am Rand
+const haloTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=16;i++){const r=i/16,v=(.5*Math.exp(-r*r*26)+.5*Math.exp(-r*3.2))*Math.pow(1-r*r,1.6);g.addColorStop(r,`rgba(255,255,255,${v.toFixed(4)})`)}x.fillStyle=g;x.fillRect(0,0,128,128)});haloTex.encoding=THREE.LinearEncoding;
 
 // ================= Gewölbte Welt (Rolling-Log-Effekt) =================
 const CURVE_K=.0085,CURVE_OFF=15;
@@ -55,7 +57,7 @@ THREE.ShaderChunk.project_vertex=`vec4 mvPosition=vec4(transformed,1.0);
 mvPosition=instanceMatrix*mvPosition;
 #endif
 #if !defined(DEPTH_PACKING)&&!defined(NOCURVE)
-{vec4 cw=modelMatrix*mvPosition;vec2 cf=vec2(viewMatrix[0][2],viewMatrix[2][2]);float cl=length(cf);float dd=cl>1e-3?-dot(cw.xz-cameraPosition.xz,cf/cl):0.0;float cdz=max(dd-${CURVE_OFF.toFixed(1)},0.0);cw.y-=${CURVE_K.toFixed(5)}*cdz*cdz;mvPosition=viewMatrix*cw;}
+{vec4 cw=modelMatrix*mvPosition;vec2 cf=vec2(viewMatrix[0][2],viewMatrix[2][2]);float cl=length(cf);float dd=cl>1e-3?-dot(cw.xz+(viewMatrix[3].xyz*mat3(viewMatrix)).xz,cf/cl):0.0;float cdz=max(dd-${CURVE_OFF.toFixed(1)},0.0);cw.y-=${CURVE_K.toFixed(5)}*cdz*cdz;mvPosition=viewMatrix*cw;}
 #else
 mvPosition=modelViewMatrix*mvPosition;
 #endif
@@ -73,7 +75,26 @@ THREE.ShaderChunk.lights_pars_begin+=`
 #endif
 #endif
 `;
+// Lampenlicht: warme Lichtkreise der nächsten Laternen (uLp = Ort im Kameraraum + Stärke, uLq.x = 1/Reichweite²), glatte Dinge spiegeln den Himmel (uEv)
+const LN=8,LICHT={p:[],q:[],w:[],e:[new THREE.Vector4(),new THREE.Vector4()],l:[],n:0};for(let i=0;i<LN;i++){LICHT.p.push(new THREE.Vector4());LICHT.q.push(new THREE.Vector4(.05,0,0,0));LICHT.w.push(new THREE.Vector4())}
+Object.assign(THREE.ShaderLib.physical.uniforms,{uLp:{value:LICHT.p},uLq:{value:LICHT.q},uEv:{value:LICHT.e}});
+THREE.ShaderChunk.lights_pars_begin+=`
+#ifdef STANDARD
+uniform vec4 uLp[${LN}];uniform vec4 uLq[${LN}];uniform vec4 uEv[2];
+#endif
+`;
+THREE.ShaderChunk.lights_fragment_end+=`
+#ifdef STANDARD
+if(uLp[0].w>0.){float ls=0.;for(int i=0;i<${LN};i++){vec3 q=uLp[i].xyz-geometry.position;float d=dot(q,q),k=max(1.-d*uLq[i].x,0.);ls+=k*k*uLp[i].w*(.3+.7*max(dot(geometry.normal,q)*inversesqrt(d+.04),0.));}
+reflectedLight.directDiffuse+=material.diffuseColor*vec3(1.,.62,.3)*ls;}
+if(uEv[0].w>0.&&roughnessFactor<.5){vec3 rr=reflect(-geometry.viewDir,geometry.normal);float up=dot(rr,viewMatrix[1].xyz),fr=1.-saturate(dot(geometry.normal,geometry.viewDir));
+vec3 sk=up>0.?mix(uEv[0].rgb,uEv[1].rgb,sqrt(up)):mix(uEv[0].rgb,vec3(.16,.13,.07)*uEv[0].w,min(-up*4.,1.));fr*=fr;reflectedLight.indirectSpecular+=sk*(.07+.6*fr*fr+metalnessFactor*.6)*(1.-smoothstep(.1,.5,roughnessFactor));}
+#endif
+`;
 const CURVE_GLSL=`vec2 cf=vec2(viewMatrix[0][2],viewMatrix[2][2]);float cl=length(cf);float dd=cl>1e-3?-dot(w.xz-cameraPosition.xz,cf/cl):0.;float cdz=max(dd-${CURVE_OFF.toFixed(1)},0.);w.y-=${CURVE_K.toFixed(5)}*cdz*cdz;`;
+// Lampenschein, Rauch und Lichtpunkte wölben sich mit der Insel. three.js gibt ihnen keine Kameradaten mit, darum reicht BLICK sie nach
+const BLICK=[new THREE.Matrix4()],blickAn=(r,s,c)=>BLICK[0].copy(c.matrixWorldInverse);
+for(const [k,a,b] of[['points','#include <project_vertex>',THREE.ShaderChunk.project_vertex],['sprite','vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );',`vec4 mvPosition;{vec4 w=modelMatrix*vec4(0.,0.,0.,1.);${CURVE_GLSL.replace('-cameraPosition.xz','+(viewMatrix[3].xyz*mat3(viewMatrix)).xz')}mvPosition=viewMatrix*w;}`]]){const L=THREE.ShaderLib[k];L.uniforms.uVM={value:BLICK};L.vertexShader='uniform mat4 uVM[1];\n'+L.vertexShader.replace(a,b.replace(/viewMatrix/g,'uVM[0]'))}
 
 // ================= Daten =================
 const ITEMS={
@@ -176,7 +197,7 @@ const cv=$('#gl');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.94;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.debug.checkShaderErrors=false;// Prüfen hält das Laden an
-const scene=new THREE.Scene();
+const scene=new THREE.Scene();scene.onBeforeRender=blickAn;
 scene.fog=new THREE.Fog(0xffe0bd,60,200);
 const cam=new THREE.PerspectiveCamera(30,1,.1,1000);
 const U={t:{value:0}};scene.add(cam);
@@ -228,9 +249,9 @@ const discMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,fog
 const moon=new THREE.Mesh(new THREE.CircleGeometry(19,48),discMat);moon.position.copy(MOOND).multiplyScalar(400);moon.lookAt(0,0,0);moon.renderOrder=-1;skyG.add(moon);
 
 // Wasser
-const waterMat=new THREE.ShaderMaterial({transparent:true,fog:false,uniforms:{uT:U.t,uShallow:{value:C('#8fe3cf')},uDeep:{value:C('#2f9f98')},uSky:{value:new THREE.Color()},uDay:{value:1},uRiv:{value:RIV.map(p=>new THREE.Vector2(p[0],p[1]))}},
+const waterMat=new THREE.ShaderMaterial({transparent:true,fog:false,uniforms:{uT:U.t,uShallow:{value:C('#8fe3cf')},uDeep:{value:C('#2f9f98')},uSky:{value:new THREE.Color()},uTop:{value:new THREE.Color()},uL:{value:new THREE.Vector3(0,1,0)},uLc:{value:new THREE.Color()},uLw:{value:LICHT.w},uDay:{value:1},uRiv:{value:RIV.map(p=>new THREE.Vector2(p[0],p[1]))}},
 vertexShader:`uniform float uT;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=sin(w.x*.6+uT*1.3)*.03+cos(w.z*.5+uT*1.1)*.03;vW=w.xyz;${CURVE_GLSL}gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`uniform float uT,uDay;uniform vec3 uShallow,uDeep,uSky;uniform vec2 uRiv[8];varying vec3 vW;
+fragmentShader:`uniform float uT,uDay;uniform vec3 uShallow,uDeep,uSky,uTop,uL,uLc;uniform vec2 uRiv[8];uniform vec4 uLw[${LN}];varying vec3 vW;
 float R(float a){return 25.+2.6*sin(3.*a+.5)+1.8*cos(5.*a+1.3)+1.1*sin(7.*a);}
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
@@ -252,7 +273,15 @@ float sw=ns(vW.xz*vec2(.32,.55)+vec2(uT*.06,uT*.04))+.35*ns(vW.xz*1.1-uT*.08);fl
 col=mix(col,vec3(1.,.98,.92),foam*.9);
 col=mix(col,uSky,smoothstep(45.,110.,d)*.6);
 float a=mix(.6,.97,1.-smoothstep(-3.5,0.,fe));a=max(a,foam);
-gl_FragColor=vec4(col*mix(vec3(.42,.36,.5),vec3(1.),uDay),a);
+col*=mix(vec3(.42,.36,.5),vec3(1.),uDay);
+// Spiegelung: Himmel an flachen Blicken, glitzernde Bahn von Sonne oder Mond, warme Streifen der Laternen
+vec3 V=cameraPosition-vW;float vl=length(V);V/=vl;vec2 gp=vW.xz*1.5+fl;float g0=ns(gp);vec2 g=vec2(g0-ns(gp+vec2(.4,0.)),g0-ns(gp+vec2(0.,.4)))*mix(.75,.3,smoothstep(20.,80.,vl));
+vec3 N=normalize(vec3(g.x,1.,g.y)),r=reflect(-V,N);float fr=1.-max(dot(V,N),0.);fr*=fr;fr=.05+.55*fr*fr;float nf=1.-foam*.8;
+col=mix(col,mix(uSky,uTop,clamp(r.y*1.3,0.,1.)),fr*nf);
+float s=max(dot(r,uL),0.);vec3 li=uLc*(pow(s,260.)*1.3+pow(s,28.)*.16);
+if(uLw[0].w>0.)for(int i=0;i<${LN};i++){vec3 q=uLw[i].xyz-vW;float d=dot(q,q);li+=vec3(1.,.44,.1)*uLw[i].w*.55*pow(max(dot(r,q)*inversesqrt(d),0.),11.)/(1.+d*.035);}
+col+=li*nf;
+gl_FragColor=vec4(col,clamp(a+dot(li,vec3(.3)),0.,1.));
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`});
@@ -329,12 +358,12 @@ grassMat.sway=1;grassMat.onBeforeCompile=windy;
 
 
 // ================= Bausteine =================
-const winMat=new THREE.MeshStandardMaterial({color:C('#ffd58a'),roughness:.4,emissive:C('#ffab3d'),emissiveIntensity:.6});
+const winMat=new THREE.MeshStandardMaterial({color:C('#ffd58a'),roughness:.2,emissive:C('#ffab3d'),emissiveIntensity:.6});
 const lampMat=new THREE.MeshStandardMaterial({color:C('#ffcf7a'),roughness:.5,emissive:C('#ffb84a'),emissiveIntensity:.2});
 const fireMat=new THREE.MeshBasicMaterial({color:C('#ffb347'),toneMapped:false});
 const fire2Mat=new THREE.MeshBasicMaterial({color:C('#ffe27a'),toneMapped:false});
 const spMats={};const heartTex=canvasTex(64,64,(x)=>{x.fillStyle='#fff';x.beginPath();x.moveTo(32,56);x.bezierCurveTo(-8,30,6,4,22,8);x.bezierCurveTo(29,10,32,16,32,20);x.bezierCurveTo(32,16,35,10,42,8);x.bezierCurveTo(58,4,72,30,32,56);x.fill()});function spMat(c){if(c==='herz')return spMats[c]||(spMats[c]=new THREE.SpriteMaterial({map:heartTex,color:C('#f2607c'),transparent:true,depthWrite:false,fog:false}));return spMats[c]||(spMats[c]=new THREE.SpriteMaterial({map:glowTex,color:C(c),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}))}
-function glow(c,s){const sp=new THREE.Sprite(spMat(c).clone());sp.renderOrder=1000;sp.scale.set(s,s,s);return sp}
+function glow(c,s){const sp=new THREE.Sprite(spMat(c).clone());sp.material.map=haloTex;sp.renderOrder=1000;s*=1.5;sp.scale.set(s,s,s);return sp}
 const nightGlows=[];// Sprites die nachts leuchten
 
 // Muster; cloth = mit Webstruktur für Kleidung
@@ -910,14 +939,14 @@ function mkPier(L){const g=new THREE.Group(),dk=M(DWOOD),n=Math.round(L/.24);for
 // ================= Miniaturen (3D-Icons) =================
 // Gezeichnet wird mit demselben Renderer wie das Spiel. Licht und Nebel sind genauso aufgebaut wie in der Hauptszene,
 // damit dieselben Grafikprogramme passen und Menüs nicht erst neue einrichten müssen.
-const TS=new THREE.Scene();TS.fog=new THREE.Fog(0xffffff,1e5,2e5);TS.add(new THREE.HemisphereLight(0xfff0dc,0xb08a68,1.0));
+const TS=new THREE.Scene();TS.onBeforeRender=blickAn;TS.fog=new THREE.Fog(0xffffff,1e5,2e5);TS.add(new THREE.HemisphereLight(0xfff0dc,0xb08a68,1.0));
 {const l=new THREE.DirectionalLight(0xffe2bc,1.8);l.position.set(3,6,5);l.castShadow=true;l.shadow.matrix.makeTranslation(99,99,99);TS.add(l);for(let i=0;i<2;i++)TS.add(new THREE.PointLight(0xffffff,0,1,2))}
 const TC=new THREE.PerspectiveCamera(26,1,.01,100);const TH={},TT={},TCV=document.createElement('canvas'),TCC=new THREE.Color();
 function shoot(o,size,dir){TS.add(o);o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
  const d=r/Math.sin(THREE.MathUtils.degToRad(13))*.98;TC.position.copy(c).add(dir.clone().normalize().multiplyScalar(d));TC.lookAt(c);TC.near=Math.max(.01,d-r*1.05);TC.far=d+r*1.05;TC.updateProjectionMatrix();// enge Tiefe: sonst flimmern dünne Schichten
  const t=TT[size]||(TT[size]=Object.assign(new THREE.WebGLMultisampleRenderTarget(size,size,{format:THREE.RGBAFormat}),{samples:4}));t.texture.encoding=THREE.sRGBEncoding;
  const sm=R.shadowMap,k=[sm.autoUpdate,sm.needsUpdate,R.toneMappingExposure,R.getClearAlpha()];R.getClearColor(TCC);sm.autoUpdate=sm.needsUpdate=false;R.toneMappingExposure=.66;R.setClearColor(0,0);
- const px=new Uint8Array(size*size*4);try{R.setRenderTarget(t);R.render(TS,TC);R.readRenderTargetPixels(t,0,0,size,size,px)}finally{R.setRenderTarget(null);R.setClearColor(TCC,k[3]);R.toneMappingExposure=k[2];sm.autoUpdate=k[0];sm.needsUpdate=k[1];TS.remove(o);freeBaked(o)}
+ const px=new Uint8Array(size*size*4),lw=LICHT.p.map(v=>v.w),ew=LICHT.e[0].w;LICHT.p.forEach(v=>v.w=0);LICHT.e[0].w=0;try{R.setRenderTarget(t);R.render(TS,TC);R.readRenderTargetPixels(t,0,0,size,size,px)}finally{LICHT.p.forEach((v,i)=>v.w=lw[i]);LICHT.e[0].w=ew;R.setRenderTarget(null);R.setClearColor(TCC,k[3]);R.toneMappingExposure=k[2];sm.autoUpdate=k[0];sm.needsUpdate=k[1];TS.remove(o);freeBaked(o)}
  nightGlowsClean();TCV.width=TCV.height=size;const x=TCV.getContext('2d'),im=x.createImageData(size,size),D=im.data;
  for(let y=0;y<size;y++)for(let i=0;i<size;i++){const a=((size-1-y)*size+i)*4,e=(y*size+i)*4,al=px[a+3],f=al?255/al:0;D[e]=px[a]*f;D[e+1]=px[a+1]*f;D[e+2]=px[a+2]*f;D[e+3]=al}
  x.putImageData(im,0,0);return TCV.toDataURL('image/png')}
@@ -971,7 +1000,7 @@ function spawnNature(){
 }
 // ---------- Küste, Steinwege, Lichterketten, Steg ----------
 W.smoke=[];const POSTS=[];let BOAT=null;
-const bulbM=new THREE.PointsMaterial({size:1.15,map:glowTex,color:C('#ffbe5c'),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.3,fog:false});
+const bulbM=new THREE.PointsMaterial({size:1.7,map:haloTex,color:C('#ffbe5c'),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.3,fog:false});
 function instances(g,m,list,cast=true){m=m.clone();m.onBeforeCompile=windy;const im=new THREE.InstancedMesh(g,m,list.length),d=new THREE.Object3D(),c=new THREE.Color();list.forEach((q,i)=>{d.position.set(q.x,q.y,q.z);d.rotation.set(q.rx||0,q.ry||0,0);d.scale.set(q.sx,q.sy,q.sz);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.set(q.c).convertSRGBToLinear())});im.castShadow=cast;im.receiveShadow=true;im.frustumCulled=false;world.add(im);return im}
 function buildCoast(){const r=mulberry(404),rk=[],lip=[],RC=['#ffffff','#e6dcd4','#cfc2b8','#fff2e4'],LC=['#8db03a','#a9bd48','#7a9f33','#bcc852'];
  const rock=(x,y,z,s)=>rk.push({x,y,z,sx:s*(.9+r()*.35),sy:s*(.75+r()*.35),sz:s*(.9+r()*.3),ry:r()*TAU,rx:(r()-.5)*.5,c:pick(RC,r)}),grass=(x,y,z,s=1)=>lip.push({x,y,z,sx:(.36+r()*.14)*s,sy:(.15+r()*.06)*s,sz:(.36+r()*.12)*s,ry:r()*TAU,c:pick(LC,r)});
@@ -1597,12 +1626,12 @@ function openMap(){openSheet('Inselkarte','<canvas id="mapc" width="900" height=
  if(S.built.shop){lab('Kikis Laden',POS.shop[0],POS.shop[1],'#ff8a5c');lab('Salon',POS.salon[0],POS.salon[1],'#b48ae0')}for(const v of S.villagers)lab(NPCDEF[v].n,POS[v][0],POS[v][1],NPCDEF[v].col);lab('Leuchtturm',LH[0],LH[1],'#e8504a');
  const [px,py]=P.in?tp(POS.house[0],POS.house[1]):tp(P.x,P.z);x.fillStyle='#ffd24a';x.beginPath();x.arc(px,py,20,0,TAU);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=5;x.stroke();x.fillStyle='#4a3a28';x.font='800 30px "Baloo 2",sans-serif';x.fillText('Du',px,py+52)})}
 function openSettings(){const render=()=>{$('#shB').innerHTML=`<div class="lbl">Grafikqualität</div><div class="row">${[['ultra','Ultra'],['hoch','Hoch'],['akku','Akku sparen']].map(([k,n])=>`<button class="chip ${S.q===k?'on':''}" data-q="${k}">${n}</button>`).join('')}</div>
- <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Ultra nutzt die volle Auflösung und feine Schatten des iPhone 17 Pro Max und iPad.</p>
+ <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px">Ultra nutzt die volle Auflösung und feine Schatten. Wird dein Gerät warm, passt sich die Schärfe von selbst an, damit es flüssig bleibt.</p>
  <div class="lbl">Anzeige</div>${fsOK()?'<div class="row"><button class="chip" id="fsB">Vollbild an/aus</button></div>':''}<p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Mobile Crossing läuft immer im Querformat, egal in welche Richtung du dein Gerät drehst.</p>
  <div class="lbl">Klang</div><div class="row"><button class="chip ${S.music?'on':''}" id="mu">Musik ${S.music?'an':'aus'}</button><button class="chip ${S.sfx?'on':''}" id="sx">Geräusche ${S.sfx?'an':'aus'}</button></div>
  <div class="lbl">Spielstand übertragen</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Kopiere deinen Spielstand als Code und füge ihn in der Web-App oder auf einem anderen Gerät wieder ein.</p><div class="row"><button class="btn alt" id="exS">Spielstand kopieren</button><button class="btn alt" id="imS">Spielstand einfügen</button></div><div id="xfer"></div>
  <div class="lbl">Spielstand</div><p style="color:var(--ink2);font-size:13.5px;margin:0 2px 8px">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p><div class="row"><button class="btn warn" id="rs">Neu beginnen</button></div><div id="rsc"></div>`;
- const b=$('#shB');b.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{S.q=el.dataset.q;SAFE.n=0;applyQ();save();render()});if($('#fsB'))$('#fsB').onclick=goFull;bindXfer();$('#mu').onclick=()=>{S.music=S.music?0:1;save();render()};$('#sx').onclick=()=>{S.sfx=S.sfx?0:1;save();render()};
+ const b=$('#shB');b.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{S.q=el.dataset.q;SAFE.n=0;taktNeu();applyQ();save();render()});if($('#fsB'))$('#fsB').onclick=goFull;bindXfer();$('#mu').onclick=()=>{S.music=S.music?0:1;save();render()};$('#sx').onclick=()=>{S.sfx=S.sfx?0:1;save();render()};
  $('#rs').onclick=()=>{$('#rsc').innerHTML='<div class="card" style="margin-top:10px"><h3>Wirklich alles löschen?</h3><p>Deine Insel, dein Haus und alle Gegenstände gehen verloren.</p><div class="row" style="margin-top:10px"><button class="btn warn" id="rsy">Ja, neu beginnen</button><button class="btn alt" id="rsn">Abbrechen</button></div></div>';$('#rsy').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;location.reload()};$('#rsn').onclick=()=>{$('#rsc').innerHTML=''}}};openSheet('Optionen','');render()}
 function saveCode(){try{S.pos=[P.x,P.z]}catch(e){}return 'MC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function bindXfer(){const box=$('#xfer');
@@ -1626,10 +1655,23 @@ function dayCycle(){const d=new Date();let h=d.getHours()+d.getMinutes()/60+d.ge
  const mix=(x,y)=>_c1.copy(C(x)).lerp(C(y),t).clone();const top=mix(a[1],b[1]),hor=mix(a[2],b[2]),sc=mix(a[3],b[3]);const si=lerp(a[4],b[4],t);dayV=lerp(a[5],b[5],t);
  skyMat.uniforms.top.value.copy(top);skyMat.uniforms.hor.value.copy(hor);scene.fog.color.copy(hor);waterMat.uniforms.uSky.value.copy(hor);waterMat.uniforms.uDay.value=.35+dayV*.65;
  sun.color.copy(sc);sun.intensity=si;const su=skyMat.uniforms;su.warm.value.copy(mix(a[6],b[6]));su.cL.value.copy(mix(a[7],b[7]));su.cS.value.copy(mix(a[8],b[8]));const nn=1-sstep(.2,.7,dayV);hemi.intensity=.62+dayV*.02;hemi.color.copy(C('#fff0dc')).lerp(C('#a9a2d8'),nn*.75).lerp(hor,.12);hemi.groundColor.copy(C('#b5895f')).lerp(C('#5a5468'),nn);R.toneMappingExposure=.74+nn*.1;tint.material.color.setRGB(1,1,1).lerp(TINT,nn*(P.in?.25:.8));tint.visible=nn>.01;
- const night=1-sstep(.25,.6,dayV);const dunkel=1-sstep(.18,.42,dayV);starMat.opacity=dunkel*.95;discMat.opacity=dunkel;moon.visible=dunkel>.01;su.uNi.value=dunkel;winMat.emissiveIntensity=.55+night*.75;lampMat.emissiveIntensity=.55+night*.9;bulbM.opacity=.25+night*.75;
- for(const g of nightGlows){g.material.opacity=.22+night*.7}
- const ang=(h-5.7)/14.5*PI,sv=su.sunD.value.set(Math.cos(ang)*.8,Math.sin(ang)*1.05-.03,.55).normalize();const sd=dayV>.3?new THREE.Vector3(Math.cos(ang)*.8,Math.max(.35,Math.sin(ang)),.55):new THREE.Vector3(-.4,1,.5);sd.normalize();GM.sunDir=sd;su.sunC.value.copy(sc);su.uSun.value=sstep(-.12,.02,sv.y);
+ const night=1-sstep(.25,.6,dayV);const dunkel=1-sstep(.18,.42,dayV);starMat.opacity=dunkel*.95;discMat.opacity=dunkel;moon.visible=dunkel>.01;su.uNi.value=dunkel;winMat.emissiveIntensity=.55+night*.75;lampMat.emissiveIntensity=.55+night*.9;bulbM.opacity=.12+night*.88;
+ for(const g of nightGlows){g.material.opacity=.06+night*.94}
+ LICHT.n=night;const E=LICHT.e,W2=waterMat.uniforms;E[0].set(hor.r,hor.g,hor.b,.25+dayV*.75);E[1].set(top.r,top.g,top.b,1);W2.uTop.value.copy(top);
+ const ang=(h-5.7)/14.5*PI,sv=su.sunD.value.set(Math.cos(ang)*.8,Math.sin(ang)*1.05-.03,.55).normalize();const sd=dayV>.3?new THREE.Vector3(Math.cos(ang)*.8,Math.max(.35,Math.sin(ang)),.55):new THREE.Vector3(-.4,1,.5);sd.normalize();GM.sunDir=sd;su.sunC.value.copy(sc);su.uSun.value=sstep(-.12,.02,sv.y);if(dunkel>.5){W2.uL.value.set(.3,.3,-.95).normalize();W2.uLc.value.setRGB(.62,.68,.85).multiplyScalar((dunkel-.5)*2)}else{W2.uL.value.set(sv.x,Math.max(sv.y,.06),sv.z).normalize();W2.uLc.value.copy(sc).multiplyScalar(su.uSun.value*(1-dunkel*2)*1.5)}
  roomLight.intensity=.45+night*.7;lhLight.intensity=S&&S.built.lh?night*3:0;return night}
+
+// Sucht zweimal je Sekunde die nächsten Lampen und rechnet sie jedes Bild in den Kameraraum um
+const PLATZL={x:0,y:LAND+2.3,z:-1.5,r:10,s:1.5},_lv=new THREE.Vector3();let KETTEN=null,lampT=0;
+function updLicht(dt){const L=LICHT;cam.updateMatrixWorld();
+ if((lampT-=dt)<0){lampT=.5;if(!KETTEN){KETTEN=[];for(const [x,y,z] of BULBS)if(Math.hypot(x,z+1.5)>PR+1.4&&!KETTEN.some(k=>Math.hypot(k.x-x,k.z-z)<3))KETTEN.push({x,y,z,r:5,s:1.5})}
+  L.l=P.in?[]:[PLATZL,...KETTEN];for(const g of nightGlows){if(g.scale.x>5)continue;g.getWorldPosition(_lv);if(P.in!==_lv.x>RX/2)continue;L.l.push({x:_lv.x,y:_lv.y+.12,z:_lv.z,r:4.6,s:2.7})}}
+ for(const l of L.l)l.d=Math.max(0,Math.hypot(l.x-camT.x,l.z-camT.z)-(l===PLATZL?6:0));L.l.sort((a,b)=>a.d-b.d);
+ const rand=L.l.length>LN?L.l[LN].d:1e3,m=cam.matrixWorldInverse,e=m.elements,cx=e[2],cz=e[10],cl=Math.hypot(cx,cz)||1;
+ for(let i=0;i<LN;i++){const l=L.l[i],p=L.p[i],w=L.w[i];if(!l){p.set(0,0,-999,0);w.set(0,-99,0,0);continue}
+  const st=LICHT.n*l.s*Math.max(i?0:.001,Math.min(1,(rand-l.d)/1.5)),c=Math.max(-((l.x-cam.position.x)*cx+(l.z-cam.position.z)*cz)/cl-CURVE_OFF,0);
+  _lv.set(l.x,l.y-CURVE_K*c*c,l.z).applyMatrix4(m);p.set(_lv.x,_lv.y,_lv.z,st);w.set(l.x,l.y,l.z,l===PLATZL?0:st);L.q[i].x=1/(l.r*l.r)}
+ if(L.w[0].w===0)L.w[0].w=LICHT.n*1e-4}
 
 // ================= Fireflies =================
 const ffGeo=new THREE.BufferGeometry(),ffN=40,ffPos=new Float32Array(ffN*3),ffBase=[];
@@ -1646,7 +1688,7 @@ function updCam(dt){zoom=lerp(zoom,zoomT*( !$('#dlg').classList.contains('hide')
   if(FEST.on){tx=lerp(tx,LH[0],.6);tz=lerp(tz,LH[1]+7,.6);ty=4.5}const D=15.9*zoom*camK()*(1-low*.25),hd=D*Math.cos(CAMR.pitch);px=tx+Math.sin(CAMR.yaw)*hd;py=ty+D*Math.sin(CAMR.pitch);pz=tz+Math.cos(CAMR.yaw)*hd}
  const s=camSnap?1:Math.min(1,dt*(GM.mode==='title'?1:6));camSnap=0;camT.lerp(new THREE.Vector3(tx,ty,tz),s);camP.lerp(new THREE.Vector3(px,py,pz),s);cam.position.copy(camP);cam.lookAt(camT);
  skyG.position.copy(cam.position);skyG.visible=!P.in;scene.background=P.in?BG_IN:null;
- const ref=GM.mode==='title'?new THREE.Vector3(0,0,12):new THREE.Vector3(P.x,0,P.z);sun.target.position.copy(ref);sun.position.copy(ref).addScaledVector(GM.sunDir||new THREE.Vector3(0,1,0),70)}
+ const ref=GM.mode==='title'?new THREE.Vector3(0,0,12):new THREE.Vector3(P.x,0,P.z);{/* Licht in ganzen Schattenpunkten mitführen, sonst kriechen die Schattenkanten beim Laufen */const d=GM.sunDir||V3(0,1,0),X=V3(d.z,0,-d.x).normalize(),Y=V3(0,0,0).crossVectors(d,X),q=48/sun.shadow.mapSize.x,a=ref.dot(X),b=ref.dot(Y);ref.addScaledVector(X,Math.round(a/q)*q-a).addScaledVector(Y,Math.round(b/q)*q-b)}sun.target.position.copy(ref);sun.position.copy(ref).addScaledVector(GM.sunDir||new THREE.Vector3(0,1,0),70)}
 
 // ================= Update =================
 function collide(nx,nz){const pr=.32;for(const list of[col,placedCol])for(const c of list){const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz),m=c.r+pr;if(d<m&&d>1e-4){nx=c.x+dx/d*m;nz=c.z+dz/d*m}}
@@ -1695,7 +1737,7 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
  if(W.bld.lh){lhLight.position.set(LH[0],7.5,LH[1])}
  if(W.bld.salon&&W.bld.salon.userData.pole)W.bld.salon.userData.pole.rotation.y+=dt*2;
  for(const k of['holmTent','home']){const b=W.bld[k];if(b&&b.userData.flag)b.userData.flag.rotation.y=Math.sin(t*3)*.3}
- updAmbient(dt,t);updParts(dt);updFest(dt);updDlg(dt);updCam(dt);
+ updAmbient(dt,t);updParts(dt);updFest(dt);updDlg(dt);updCam(dt);updLicht(dt);
  accT+=dt;if(accT>1){accT=0;if(GM.mode==='play'){updHud();respawn()}}
 }
 function respawn(){for(const t of W.trees){const r=fruitReady(t);t.fr.forEach(f=>f.visible=r)}for(const f of W.flowers)f.g.visible=avail(f,3*60e3);for(const s of W.shells)s.g.visible=avail(s,2*60e3);
@@ -1735,7 +1777,16 @@ const SAFE={k:'mobileCrossing.start',n:0};try{SAFE.n=Math.min(3,+localStorage.ge
 function safeMark(n){try{n?localStorage.setItem(SAFE.k,n):localStorage.removeItem(SAFE.k)}catch(e){}}
 function safeOk(){if(GM.lost)return;safeMark(0);if(SAFE.n&&S){S.q=qNow();SAFE.n=0;save()}}
 function qNow(){const L=['ultra','hoch','akku'];return L[Math.min(2,Math.max(L.indexOf(S?S.q:'ultra'),0)+SAFE.n)]}
-function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixelRatio(q==='ultra'?Math.min(dpr,3):q==='hoch'?Math.min(dpr,2):Math.min(dpr,1.25));const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
+// Hält Hoch und Ultra flüssig: Schafft das Gerät die Bilder nicht mehr (warm, viel los), sinkt nur die Auflösung in kleinen Schritten und steigt später wieder.
+// Bringt weniger Auflösung nichts (Stromsparmodus begrenzt auf 30 Bilder), bleibt das Bild scharf.
+const TAKT={K:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:40,fest:false};
+function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:40,fest:false});TAKT.b.length=0}
+function taktSetz(i){TAKT.i=i;TAKT.weg=12;TAKT.gut=0;applyQ()}
+function takt(ms){const T=TAKT;if(T.fest||qNow()==='akku')return;if(ms>150){T.b.length=0;T.weg=12;return}if(T.weg>0){T.weg--;return}T.b.push(ms);if(T.b.length<60)return;
+ const a=T.b.sort((x,y)=>x-y).slice(0,54),m=a.reduce((x,y)=>x+y,0)/54;T.b=[];
+ if(m>19.5){T.gut=0;if(!T.ref)T.ref=m;if(T.i<T.K.length-1)taktSetz(T.i+1);else if(m>T.ref*.88){T.fest=true;taktSetz(0)}}
+ else{T.ref=0;if(T.i&&++T.gut>=T.warte){T.warte=Math.min(T.warte*2,600);taktSetz(T.i-1)}}}
+function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();R.setPixelRatio(q==='akku'?Math.min(dpr,1.25):Math.max(Math.min(dpr,q==='ultra'?3:2)*TAKT.K[TAKT.i],Math.min(dpr,1.25)));R.shadowMap.needsUpdate=true;const ms=q==='ultra'?3072:q==='hoch'?2048:1024;sun.shadow.radius=q==='ultra'?3.2:q==='hoch'?2.5:1.5;
  if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}onResize()}
 let lastW=0,lastH=0,lvhP=null;const RS={w:0,h:0,r:0};// zuletzt gesetzte Bildgröße: gleiche Größe nicht noch einmal setzen, das leert das Bild
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
@@ -1827,10 +1878,10 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  if(Math.hypot(S.pos[0],S.pos[1]-BRUNNEN.z)<BRUNNEN.r+.4)S.pos=[0,4];P.ch.position.set(S.pos[0],gY(S.pos[0],S.pos[1]),S.pos[1]);await step(.3);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
  update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
- let last=performance.now(),odd=false;const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(PAUSED)return;update(dt);if(odd=!odd)R.shadowMap.needsUpdate=true;/* Schatten nur jedes zweite Bild neu, spart fast die Hälfte der Arbeit */R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
+ let last=performance.now(),odd=false;const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;if(PAUSED){TAKT.weg=40;return}takt(ms);update(dt);if(odd=!odd)R.shadowMap.needsUpdate=true;/* Schatten nur jedes zweite Bild neu, spart fast die Hälfte der Arbeit */R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
