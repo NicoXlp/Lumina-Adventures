@@ -845,8 +845,8 @@ function treeTop(kind,g){
   const b=CROWNB=[[0,2.4,0,1.25]];for(let i=0;i<8;i++){const a=i/8*TAU+.2;b.push([Math.cos(a)*1.2,2.02+(i%2)*.22,Math.sin(a)*1.2,.66])}for(let i=0;i<6;i++){const a=i/6*TAU+.6;b.push([Math.cos(a)*.78,2.92+(i%2)*.15,Math.sin(a)*.78,.62])}b.push([.1,3.42,0,.6]);
   g.add(kind==='oak'?crown(b,'#37662a','#6d9a34','#b7bd45',22,15,190,.21):crown(b,'#2f6a2c','#62962f','#aebf40',22,15,190,.21))}}
 function mkTree(kind){const g=new THREE.Group(),top=baked('tree'+(kind==='pear'?'apple':kind),q=>treeTop(kind,q));g.add(top);const fr=[];
- // Früchte sitzen groß und außen auf dem Laub (nicht darin), rundum verteilt
- if(kind==='apple'||kind==='pear'){const f=baked('fr'+kind,q=>{const B=CROWNB,o=V3(0,2.35,0);for(let i=0;i<15;i++){const a=i*2.4+.5,el=-.12+.85*((i*7)%15)/15,d=V3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));let D=0;
+ // Früchte sitzen groß und außen auf dem Laub (nicht darin), rundum verteilt. Es hängen wenige, damit es locker aussieht; beim Schütteln fallen immer 6 (dropItem)
+ if(kind==='apple'||kind==='pear'){const f=baked('fr'+kind,q=>{const B=CROWNB,o=V3(0,2.35,0);for(let i=0;i<7;i++){const a=i*2.4+.5,el=-.1+.8*((i*3)%7)/7,d=V3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));let D=0;
   for(const [x,y,z,r,sy] of B){const k=sy||.9,ox=o.x-x,oy=(o.y-y)/k,oz=o.z-z,dy=d.y/k,A=d.x*d.x+dy*dy+d.z*d.z,b=ox*d.x+oy*dy+oz*d.z,c=ox*ox+oy*oy+oz*oz-r*r,q2=b*b-A*c;if(q2>0)D=Math.max(D,(-b+Math.sqrt(q2))/A)}
   const h=new THREE.Group(),fr=mkFruitRaw(kind);fr.position.y=-.17;fr.rotation.y=i;h.add(fr);h.scale.setScalar(1.4+(i%3)*.14);h.position.copy(o).addScaledVector(d,D+.12);h.rotation.set(Math.cos(a)*.25,0,-Math.sin(a)*.25);q.add(h)}});top.add(f);fr.push(f)}
  g.userData={top,fr};return g}
