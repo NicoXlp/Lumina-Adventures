@@ -77,7 +77,10 @@ html.tall,html.tall body{background:#f08f7c}
 const VIEW={w:0,h:0};
 // Querformat erkennen: iOS lässt das Layout (und damit die Media Query) nach dem Drehen manchmal hochkant stehen.
 // Deshalb genügt es, wenn eine der Quellen "quer" meldet – lieber das Spiel zeigen als den Hinweis stehen lassen.
-const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+// PC: Hauptzeigegerät ist eine Maus oder ein Trackpad (auch Laptops mit Berührungsbildschirm). Dort gibt es keinen Dreh-Hinweis, das Fenster darf jede Form haben
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/iPhone|iPad|Android/.test(navigator.userAgent);
+const TOUCH=!PC&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
+if(PC)document.documentElement.classList.add('pc');
 const ORI={force:false,t:0,set:false,cw:0,tall:0};
 const VP=document.querySelector('meta[name=viewport]'),VP0=VP.content;
 function scrDim(){return [Math.max(screen.width,screen.height),Math.min(screen.width,screen.height)]}
@@ -87,7 +90,7 @@ function fullTall(){return TOUCH&&(ORI.set||Math.abs(document.documentElement.cl
 // Springt die Layoutbreite selbst von quer auf hochkant, ist das eine echte Drehung: sofort glauben,
 // auch wenn window.orientation & Co. erst am Ende der Drehanimation nachziehen
 function layoutTurn(){const w=document.documentElement.clientWidth,[L,K]=scrDim();if(w===ORI.cw)return;if(TOUCH&&Math.abs(w-K)<3&&ORI.cw>K+40)ORI.tall=Date.now();else if(w>K+40)ORI.tall=0;ORI.cw=w}
-function isWide(){layoutTurn();if(mqWide())return true;if(!fullTall())return false;const q=sayWide();if(!q)ORI.tall=0;return q&&!(ORI.tall&&Date.now()-ORI.tall<1200)}
+function isWide(){if(PC)return true;layoutTurn();if(mqWide())return true;if(!fullTall())return false;const q=sayWide();if(!q)ORI.tall=0;return q&&!(ORI.tall&&Date.now()-ORI.tall<1200)}
 function sayWide(){if(ORI.force)return true;
  const so=screen.orientation;if(so&&/^landscape/.test(so.type||''))return true;
  if(typeof window.orientation==='number'&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&Math.abs(window.orientation)===90)return true;
@@ -101,11 +104,13 @@ function measureStage(){const pb=document.getElementById('probe'),vv=window.visu
  // Hinter dem Dreh-Hinweis bleibt die Spielfläche in Querformat-Größe stehen, dann muss beim Drehen nichts neu aufgebaut werden
  if(!wide&&fullTall())return VIEW.w>VIEW.h?{w:VIEW.w,h:VIEW.h,fix:true}:{w:L,h:K,fix:true};
  // Layout widerspricht der Ausrichtung: Bildschirmmaße nehmen
- if(wide&&(w<h||(TOUCH&&(Math.abs(w-K)<3||(Math.abs(w-L)<3&&h>K+2))))){w=L;h=K;fix=true}
+ if(!PC&&wide&&(w<h||(TOUCH&&(Math.abs(w-K)<3||(Math.abs(w-L)<3&&h>K+2))))){w=L;h=K;fix=true}
  // iOS-Web-App mit zu kurzem Fenster: etwas größere sichtbare Höhe übernehmen, aber nie veraltete Maße
  else if(vv&&Math.abs(vv.width-w)<2&&vv.height>h&&vv.height-h<120){h=Math.round(vv.height);fix=true}
  return {w,h,fix}}
-function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':''}
+function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':'';
+ // Am PC wachsen Anzeigen und Fenster mit dem Bildschirm mit
+ if(PC)st.style.setProperty('--ui',Math.max(.8,Math.min(2.2,VIEW.h/860,VIEW.w/1050)).toFixed(3))}
 function turnNow(){orientFix();layoutStage()}
 turnNow();
 // Schon während das Spiel lädt auf das Drehen reagieren; sobald es läuft (ORI.game), übernimmt game.js
@@ -157,6 +162,7 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
   <button id="phoneBtn" aria-label="Muschelfon öffnen"><svg viewBox="0 0 24 24" fill="#ffd9b8" stroke="#fff3d8" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.5c5 2.2 7.5 6 7.5 10.5 0 4.4-3.3 8.3-7.5 8.5-4.2-.2-7.5-4.1-7.5-8.5C4.5 8.5 7 4.7 12 2.5z"/><path d="M12 6v14M12 11l-3-2.5M12 15l3.2-2.8" fill="none" stroke="#c9683f" stroke-width="1.8" stroke-linecap="round"/></svg><i class="dot hide" id="pdot"></i></button>
   <div id="quest"><small>Hauptauftrag</small><b id="qt"></b><div id="qp"></div></div>
   <div id="joy"><div id="knob"></div></div>
+  <div id="keys"><span><kbd>W A S D</kbd>Laufen</span><span><kbd>Umschalt</kbd>Rennen</span><span><kbd>Leertaste</kbd>Aktion</span><span><kbd>Maus ziehen</kbd>Umsehen</span><span><kbd>Mausrad</kbd>Zoomen</span><span><kbd>Tab</kbd>Muschelfon</span><span><kbd>F1</kbd>Alle Tasten</span></div>
   <div id="actWrap"><div id="actLbl"></div><button id="btnA" aria-label="Aktion">A</button></div>
 </div>
 <div id="toasts"></div>
@@ -305,6 +311,26 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  #btnA{width:74px;height:74px;font-size:32px}
  #actWrap{right:calc(14px + var(--sar));bottom:calc(14px + var(--sab))}
 }
+</style>
+<style>
+/* PC: Maus und Tastatur statt Joystick */
+.pc #hud>*,.pc #dlg,.pc #deco,.pc #toasts,.pc .sh-in,.pc #tBtns{zoom:var(--ui,1)}
+.pc #joy{display:none}.pc.finger #joy{display:block}.pc.finger #keys{display:none}
+.pc #touch{cursor:grab}.pc #touch.zieh{cursor:grabbing}
+.pc button,.pc [data-i],.pc .chip,.pc #quest{cursor:pointer}
+.pc button{transition:filter .12s}.pc button:not(:disabled):hover{filter:brightness(1.07)}
+.pc button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.pc #actWrap{align-items:center}
+.pc #btnA::after,.pc #phoneBtn::after,.pc #shX::after{position:absolute;font:800 11.5px/1 Nunito,sans-serif;text-shadow:none;color:#5a3018;background:#fff6e4;border:2px solid #b8683a;border-radius:7px;padding:3px 7px;white-space:nowrap}
+.pc.finger #btnA::after,.pc.finger #phoneBtn::after{display:none}
+.pc #btnA{position:relative;margin-bottom:12px}.pc #btnA::after{content:'Leertaste';left:50%;bottom:-17px;transform:translateX(-50%)}
+.pc #phoneBtn::after{content:'Tab';left:50%;bottom:-13px;transform:translateX(-50%)}
+.pc #dch{counter-reset:w}.pc #dch button{counter-increment:w}.pc #dch button::before{content:counter(w);display:inline-block;min-width:1.5em;margin-right:9px;padding:2px 0;text-align:center;font-size:.8em;text-shadow:none;color:#5a3018;background:#fff6e4;border-radius:7px}
+#keys{display:none}
+.pc #keys{display:flex;position:absolute;left:14px;bottom:14px;gap:6px 14px;flex-wrap:wrap;max-width:min(560px,52cqw);padding:8px 14px;border-radius:16px;background:rgba(255,246,228,.88);border:2px solid #b8683a;color:var(--ink);font-size:13px;line-height:1.5;transition:opacity .6s;pointer-events:none}
+.pc #keys.weg{opacity:0}
+#hud:has(~#dlg:not(.hide)) #keys,#hud:has(~#deco:not(.hide)) #keys{display:none}
+#keys kbd{font:800 11.5px/1 Nunito,sans-serif;background:#fff;border:2px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 6px;margin-right:4px}
 </style>
 <div id="tipp" class="hide"><div id="tippB"><span id="tippL"></span><div class="row"><input class="txt" id="tippI" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Eingabe"><button class="btn" id="tippO">Fertig</button></div></div></div>
 <div id="title" class="solid"><h1 class="logo"><img src="icons/logo.webp" width="1100" height="1077" alt="Mobile Crossing" draggable="false"></h1><div id="tBtns"><div id="tLoad">Insel wird geladen…</div></div></div>
