@@ -820,6 +820,12 @@ function rigHair(g,id){const h=HANG[id];if(!h||!g)return null;let lo=0;for(const
 function swayHair(H,dt,ax,az,wx,wz,t){const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n,K=H.len>.6?46:80,D=H.len>.6?6.2:8;for(let i=0;i<n;i++){H.vx+=((ax+wx-H.x)*K-H.vx*D)*h;H.vz+=((az+wz-H.z)*K-H.vz*D)*h;H.x+=H.vx*h;H.z+=H.vz*h}
  const m=H.len*.62,X=clamp(H.x,-m,m),Z=clamp(H.z,-m*1.15,H.len*.05),wd=Math.hypot(wx,wz)*.55+Math.min(.05,Math.hypot(H.vx,H.vz)*.03);
  for(const {p,ix,w,bp} of H.L){const P=p.array;for(let j=0;j<ix.length;j++){const i=ix[j]*3,q=w[j],x=bp[i],y=bp[i+1],z=bp[i+2],a=t*3.1+y*6.5,wl=wd*q*(Math.sin(a+x*7)+.5*Math.sin(a*1.7+z*9)),ox=X*q+wl*.7,oz=Z*q+wl*.6*(z<0?1:.3);P[i]=x+ox;P[i+2]=z+oz;P[i+1]=y+Math.min(H.len*.42,(ox*ox+oz*oz)/(1.7*H.len)*(q>.02?1:0))}p.needsUpdate=true}}
+// Liegen im Bett: Neigung, Größe, Höhe und Abstand der Füße zur Bettmitte
+const LIEG={kipp:.175,s:.9,y:.645,fuss:.64,kopf:.06};
+// Hohe Frisuren (Afro, Dutt) rutschen etwas Richtung Fußende, damit sie nicht im Kopfteil stecken
+function liegFuss(c){const h=c.userData.head,m=new THREE.Matrix4(),b=new THREE.Box3();let y=0;c.updateMatrixWorld(true);const inv=h.matrixWorld.clone().invert();h.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;g.boundingBox||g.computeBoundingBox();y=Math.max(y,b.copy(g.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)).max.y)});return Math.min(.82,LIEG.fuss+Math.max(0,y-.4)*LIEG.s)}
+// Hängende Haare breiten sich flach auf der Matratze aus, statt durch das Bett zu hängen
+function legHair(H){H.flach=true;const S=Math.sin(LIEG.kipp),C=Math.cos(LIEG.kipp);for(const {p,ix,w,bp} of H.L){const P=p.array;for(let j=0;j<ix.length;j++){const i=ix[j]*3,x=bp[i],y=bp[i+1],g=((.6-LIEG.y)/LIEG.s-(y+HEADY)*S)/C-LIEG.kopf,z=bp[i+2],k=smooth3(.01,.3,w[j]),a=Math.abs(x);P[i]=z>g+.12&&a<.27?lerp(x,(x<0?-1:1)*(.25+a*.15),k):x;P[i+1]=y;P[i+2]=lerp(Math.max(z,g+(z-g)*.05),g+.03+(z-g)*.14,k)}p.needsUpdate=true}}
 // Windböen: ruhige Grundbrise mit gelegentlichem Auffrischen (Weltrichtung)
 function windAt(t,x,z,o){const g=.35+.65*Math.pow(.5+.5*Math.sin(t*.37+x*.05+Math.sin(t*.13)*2),2);o[0]=(.75+.35*Math.sin(t*.9+z*.2))*g;o[1]=(.35+.3*Math.sin(t*.71+1+x*.2))*g;return o}
 const WND=[0,0];
@@ -843,7 +849,9 @@ function animChar(c,t,mv,run){const u=c.userData,dt=u.lt===undefined?.016:clamp(
  // Haare
  const H=u.hair;if(H&&dt>0){const y=c.rotation.y,px=c.position.x,pz=c.position.z;let vx=0,vz=0,w=0;if(u.px!==undefined){vx=(px-u.px)/dt;vz=(pz-u.pz)/dt;w=Math.atan2(Math.sin(y-u.py),Math.cos(y-u.py))/dt;if(Math.hypot(vx,vz)>14)vx=vz=0;w=clamp(w,-7,7)}u.px=px;u.pz=pz;u.py=y;
   if(!fern&&sit!==2){const cs=Math.cos(y),sn=Math.sin(y),lx=vx*cs-vz*sn,lz=vx*sn+vz*cs,L=H.len;windAt(t,px,pz,WND);const wi=P.in?.05:.16;swayHair(H,dt,-lx*.05*L-w*.05*L+A*.05*L*Math.cos(f),-lz*.082*L-Math.abs(w)*.015*L+A*.03*L*Math.cos(2*f),(WND[0]*cs-WND[1]*sn)*wi*L,(WND[0]*sn+WND[1]*cs)*wi*L-.02*L,t)}}
- if(u.head){u.head.rotation.z=-b.rotation.z*.7+idle*.03*Math.sin(t*.8+q);const hd=u.head.userData,z=u.zw>0||hd.wink&&idle>.6&&(t+q)%11<.8?2:(t+u.blink*1.7)%(2.6+u.blink)<.13?1:0;if(u.zw>0)u.zw-=dt;if(hd.face&&hd.z!==z){hd.z=z;hd.face.material=z===2?hd.wink||hd.shut:z?hd.shut:hd.open}}// blinzeln, Dawson zwinkert ab und zu
+ if(H){if(sit===2){if(!H.flach)legHair(H)}else H.flach=false}
+ u.lz=sit===2?(u.lz||0)+dt:0;if(u.head)u.head.position.z=sit===2?LIEG.kopf:0;
+ if(u.head){u.head.rotation.z=-b.rotation.z*.7+idle*.03*Math.sin(t*.8+q);const hd=u.head.userData,z=u.zw>0||hd.wink&&idle>.6&&(t+q)%11<.8?2:(t+u.blink*1.7)%(2.6+u.blink)<.13||u.lz>1.4?1:0;if(u.zw>0)u.zw-=dt;if(hd.face&&hd.z!==z){hd.z=z;hd.face.material=z===2?hd.wink||hd.shut:z?hd.shut:hd.open}}// blinzeln, Dawson zwinkert ab und zu
 }
 
 // ---------- Werkzeug: Teile zu wenigen Netzen verschmelzen ----------
@@ -1762,7 +1770,7 @@ function firework(x,y,z){const c=pick(['#ff6b8a','#ffd24a','#6be0ff','#b38cff','
 
 // ================= Spieler =================
 const P={x:0,z:4,rot:PI,ch:null,vx:0,vz:0,mv:0,run:0,t:0,in:false,act:0,actT:0,tool:null,sit:null,lock:0};
-function rebuildPlayer(){if(P.ch){dyn.remove(P.ch);freeBaked(P.ch)}P.ch=fuss(buildChar(S.look,S.outfit),.52);dyn.add(P.ch);setTool(P.tool)}
+function rebuildPlayer(){if(P.ch){dyn.remove(P.ch);freeBaked(P.ch)}P.ch=fuss(buildChar(S.look,P.ohneHut?Object.assign({},S.outfit,{hat:'none'}):S.outfit),.52);dyn.add(P.ch);setTool(P.tool)}
 function setTool(k){P.tool=k;const arm=P.ch.userData.arms[0];const old=arm.getObjectByName('tool');if(old)arm.remove(old);if(!k)return;const t=mkTool(k);t.name='tool';t.position.set(0,-.375,.04);t.rotation.x=PI/2+.3;t.scale.setScalar(.85);arm.add(t)}
 function swing(type,dur=.45,tool){P.act=type;P.actT=dur;P.actD=dur;if(tool)setTool(tool)}
 
@@ -1875,7 +1883,7 @@ function pressA(){
 function faceTo(t){let x,z;if(t.o&&t.o.x!==undefined){x=t.o.x;z=t.o.z}else return;const a=Math.atan2(x-P.x,z-P.z);if(Math.hypot(x-P.x,z-P.z)>.1)P.rot=a}
 function dropItem(k,x,z,delay=0){if(walkE(x,z)<.2&&!P.in){x=lerp(x,P.x,.6);z=lerp(z,P.z,.6)}const m=k==='wood'?mkLog():k==='stone'?mkStone():mkFruit(k);m.scale.setScalar(k==='apple'||k==='pear'?.9:1);m.position.set(x,hAt(x,z)+2,z);m.rotation.y=rnd()*TAU;dyn.add(m);W.drops.push({k,x,z,m,t:-delay,y0:hAt(x,z)})}
 function useFurn(p){const id=p.o.id,f=FURN[id];
- if(f.seat){P.sit={y:f.seat,x:p.x,z:p.z,rot:-p.o.r*PI/2,lie:id==='bed'};sfx('pop');return}
+ if(f.seat){P.sit={y:f.seat,x:p.x,z:p.z,rot:-p.o.r*PI/2,lie:id==='bed'};if(P.sit.lie)setTool(null);sfx('pop');return}
  if(id==='radio'){S.music=S.music?0:1;save();toastText(S.music?'Das Radio spielt eine sanfte Melodie.':'Das Radio ist jetzt still.');return}
  if(id==='dresser'){openWardrobe();return}
  if(id==='campfire'){dialog([L0('Du wärmst dir die Hände am knisternden Feuer. Herrlich!')]);return}
@@ -2369,14 +2377,18 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
    const ddx=Math.sin(a)*sp*dt,ddz=Math.cos(a)*sp*dt;const r=collide(P.x+ddx,P.z+ddz)||collide(P.x+ddx,P.z)||collide(P.x,P.z+ddz);if(r){P.x=r[0];P.z=r[1]}P.mv=lerp(P.mv,1,dt*8);P.run=run;if(run&&!P.in&&rnd()<dt*12)bits(P.x,hAt(P.x,P.z)+.05,P.z,edge(P.x,P.z)<2.6?'#f2dfae':'#d3dc8a',1,{sp:.3,sy:0,up:1,g:-1,life:.4,s:.8});if(P.in||rnd()<dt*4){}
    if(Math.floor(t*(run?6.5:4.5))!==Math.floor((t-dt)*(run?6.5:4.5)))sfx('step')}
   else P.mv=lerp(P.mv,0,dt*10);
+  // Im Bett bleibt der Hut am Haken
+  {const o=!!(P.sit&&P.sit.lie&&S.outfit.hat!=='none');if(o!==!!P.ohneHut){P.ohneHut=o;rebuildPlayer()}}
   const y=P.in?0:gY(P.x,P.z);P.ch.position.set(P.x,y,P.z);P.ch.rotation.y=P.rot;P.ch.userData.sit=P.sit?(P.sit.lie?2:1):0;animChar(P.ch,t,P.mv>.3,P.run);
   const u=P.ch.userData;
-  if(P.sit){P.ch.position.set(P.sit.x,(P.in?0:hAt(P.sit.x,P.sit.z))+P.sit.y-.43,P.sit.z);P.ch.rotation.y=P.sit.rot;if(P.sit.lie){P.ch.rotation.x=-PI/2;P.ch.position.y+=.25;P.ch.position.z+=0}else P.ch.rotation.x=0}else P.ch.rotation.x=0;
+  // Sitzen und Liegen: erst zur Möbelrichtung drehen, dann nach hinten kippen (YXZ). Im Bett: Füße am Fußende, Kopf auf dem Kissen
+  {const l=!!(P.sit&&P.sit.lie),c=P.ch,b=P.in||!P.sit?0:hAt(P.sit.x,P.sit.z);c.rotation.order='YXZ';c.rotation.x=l?LIEG.kipp-PI/2:0;c.scale.setScalar(l?LIEG.s:1);const f=c.children.find(o=>o.material===FUSSM);if(f)f.visible=!l;
+   if(P.sit){const r=c.rotation.y=P.sit.rot,o=l?P.sit.f||(P.sit.f=liegFuss(c)):0;c.position.set(P.sit.x+Math.sin(r)*o,b+(l?LIEG.y:P.sit.y-.43),P.sit.z+Math.cos(r)*o)}}
   if(P.actT>0){P.actT-=dt;const k=1-P.actT/P.actD,s=Math.sin(k*PI);const a=u.arms[0];if(P.act==='chop'||P.act==='net')a.rotation.x=-2.6*s+.6*k;else if(P.act==='cast')a.rotation.x=-2.4*s;else if(P.act==='stroke'){// in die Hocke gehen und über den Kopf streicheln
     const e=smooth3(0,.16,k)*smooth3(1,.86,k),w=Math.sin((P.actD-P.actT)*5.2);u.legs.forEach((l,i)=>{l.rotation.x=-1.05*e;bend(l,2*e,-.95*e)});P.ch.position.y-=.235*e;u.b.rotation.x=.3*e;u.head.rotation.x=.12*e;u.head.rotation.y*=1-e;a.rotation.x=lerp(a.rotation.x,-1.12-.13*w,e);a.rotation.z=lerp(a.rotation.z,.1+.16*w,e);bend(a,-.25*e-.1*w*e);u.arms[1].rotation.x=lerp(u.arms[1].rotation.x,-.75,e);bend(u.arms[1],-1*e)}else{a.rotation.x=-1.3*s;u.arms[1].rotation.x=-1.3*s}if(P.actT<=0&&(P.act==='chop'||P.act==='net')&&FISH.ph==='idle')setTool(null)}
   if(FISH.ph!=='idle'){u.arms[0].rotation.x=-1.1;u.legs.forEach(l=>l.rotation.x=0)}
   updFish(dt);
-  TGT=findTarget();const lbl=TGT?TGT.label:(FISH.ph!=='idle'?'Einholen':DECO.on&&DECO.id?'Platzieren':'');{const s=FISH.ph!=='idle'?'Einholen':DECO.on&&DECO.id?'Platzieren':lbl;if(s!==GM.lbl){GM.lbl=s;$('#actLbl').textContent=s;$('#btnA').classList.toggle('dim',!s)}}
+  TGT=findTarget();const lbl=P.sit?'Aufstehen':TGT?TGT.label:(FISH.ph!=='idle'?'Einholen':DECO.on&&DECO.id?'Platzieren':'');{const s=FISH.ph!=='idle'?'Einholen':DECO.on&&DECO.id?'Platzieren':lbl;if(s!==GM.lbl){GM.lbl=s;$('#actLbl').textContent=s;$('#btnA').classList.toggle('dim',!s)}}
   updDeco();
  }
  // NPCs
