@@ -14,6 +14,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Was du auf der Insel machen kannst](#was-du-auf-der-insel-machen-kannst)
 - [Die Geschichte](#die-geschichte)
 - [Die Bewohner](#die-bewohner)
+- [Freundschaft, Liebe und Familie](#freundschaft-liebe-und-familie)
 - [Haus und Deko](#haus-und-deko)
 - [Deine Figur](#deine-figur)
 - [Dein Haustier](#dein-haustier)
@@ -125,6 +126,25 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 
 Nicht alle sind von Anfang an da. Sie ziehen im Lauf der Geschichte ein.
 
+## Freundschaft, Liebe und Familie
+
+**Freundschaft** wächst, wenn du mit den Bewohnern plauderst, Aufgaben erledigst, ihnen Essen gibst, etwas schenkst oder etwas mit ihnen unternimmst. Es gibt fünf Stufen, und mit den Stufen erfährst du mehr über sie. Jeder Bewohner hat Bedürfnisse (Hunger, Gesellschaft, Spaß) und eigene, zufällige Vorlieben: Lieblingsthema, liebste Beschäftigung, Lieblingsgeschenke und etwas, das er nicht mag.
+
+**Sexualität:** Es gibt Hetero, Schwul, Lesbisch und Bisexuell. Deine eigene wählst du beim Erstellen deiner Figur und kannst sie in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht. Die Bewohner bekommen ihre zufällig, mindestens eine Person passt immer zu dir.
+
+| Ab wann | Was möglich ist |
+|---|---|
+| Freundschaftsstufe 2 | Flirten, wenn ihr zueinander passt |
+| Liebesstufe 3 | ein Paar werden |
+| Liebesstufe 4 | zusammenziehen (dein Haus muss gebaut sein) |
+| Liebesstufe 5 | heiraten (1.000 Taler für die Ringe) und die gemeinsame Nacht im eigenen Haus |
+
+Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen (höchstens drei Kinder). Du gibst ihm einen Namen, und es lebt bei dir.
+
+Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir.
+
+Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreundet sein, mehr nicht.
+
 ## Haus und Deko
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
@@ -163,7 +183,8 @@ Dein Handy auf der Insel:
 |---|---|
 | Rucksack | Werkzeuge, Rohstoffe, Fänge und Möbel ansehen |
 | Aufträge | Hauptauftrag, Schwarzes Brett, Wünsche der Nachbarn, erledigte Kapitel |
-| Garderobe | Aussehen und Kleidung ändern |
+| Freunde | Freundschaft, Liebe, Bedürfnisse und Vorlieben aller Bewohner |
+| Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |
 | Deko | Möbel aufstellen und wieder aufheben |
 | Sammlung | alle entdeckten Fische und Schmetterlinge |
