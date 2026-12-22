@@ -108,19 +108,52 @@ Stell dich ans Ufer, auf eine Brücke oder auf den Steg, schau aufs Wasser und d
 | Sardine | sehr häufig | 90 Taler |
 | Makrele | häufig | 160 Taler |
 | Barsch | häufig | 240 Taler |
-| Kugelfisch | selten | 380 Taler |
-| Lachs | selten | 520 Taler |
-| Thunfisch | sehr selten | 1.200 Taler |
+| Forelle | häufig | 280 Taler |
+| Clownfisch | seltener | 300 Taler |
+| Kugelfisch | seltener | 380 Taler |
+| Doktorfisch | seltener | 420 Taler |
+| Koi | seltener | 450 Taler |
+| Lachs | seltener | 520 Taler |
+| Hecht | seltener | 600 Taler |
+| Kaiserfisch | selten | 700 Taler |
+| Thunfisch | selten | 1.200 Taler |
+| Schwertfisch | sehr selten | 2.200 Taler |
+| Riffhai | sehr selten | 2.800 Taler |
 
-### Schmetterlinge fangen
-Tagsüber flattern Schmetterlinge um die Blumen. Geh nah heran und drück A, um den Kescher zu schwingen. Manchmal entwischen sie.
+### Meerestiere
+Beim Angeln beißen auch andere Meeresbewohner an. Krabben laufen über den Strand, dort fängst du sie mit dem Kescher.
 
-| Schmetterling | Häufigkeit | Wert |
+| Meerestier | Häufigkeit | Wert |
 |---|---|---|
-| Kohlweißling | häufig | 120 Taler |
-| Zitronenfalter | häufig | 180 Taler |
-| Tagpfauenauge | seltener | 320 Taler |
-| Morphofalter | sehr selten | 900 Taler |
+| Seestern | seltener | 150 Taler |
+| Garnele | seltener | 180 Taler |
+| Strandkrabbe | am Strand, mit dem Kescher | 240 Taler |
+| Seeigel | seltener | 260 Taler |
+| Qualle | seltener | 320 Taler |
+| Seepferdchen | selten | 650 Taler |
+| Hummer | selten | 900 Taler |
+| Krake | sehr selten | 1.100 Taler |
+| Rochen | sehr selten | 1.300 Taler |
+| Meeresschildkröte | sehr selten | 1.800 Taler |
+
+### Insekten fangen
+Tagsüber sind Falter, Hummeln, Libellen und Käfer unterwegs, nachts leuchten Glühwürmchen und der Mondfalter fliegt. Geh nah heran und drück A, um den Kescher zu schwingen. Manchmal entwischen sie.
+
+| Insekt | Häufigkeit | Wert |
+|---|---|---|
+| Kohlweißling | sehr häufig | 120 Taler |
+| Marienkäfer | häufig | 140 Taler |
+| Zitronenfalter | sehr häufig | 180 Taler |
+| Hummel | häufig | 200 Taler |
+| Grashüpfer | häufig | 220 Taler |
+| Glühwürmchen | sehr häufig | 240 Taler |
+| Admiral | häufig | 260 Taler |
+| Tagpfauenauge | häufig | 320 Taler |
+| Libelle | seltener | 380 Taler |
+| Schwalbenschwanz | seltener | 420 Taler |
+| Mondfalter | seltener | 800 Taler |
+| Morphofalter | selten | 900 Taler |
+| Hirschkäfer | selten | 1.000 Taler |
 
 Alles, was du schon einmal gefangen hast, steht in deiner **Sammlung**.
 
@@ -188,10 +221,10 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 ## Haus und Deko
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
-- **21 Möbel und Deko-Objekte**, zum Beispiel Küche, Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
+- **78 Möbel und Deko-Objekte** für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
 - **Deko-Modus:** Objekt auswählen, drehen und vor dir abstellen. Die Vorschau zeigt, ob der Platz frei ist. Mit A hebst du Dinge wieder auf.
-- **6 Tapeten und 5 Böden**, kostenlos und jederzeit wechselbar
-- **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, am Radio die Musik an- und ausschalten, sich an der Kommode umziehen
+- **24 Tapeten und 20 Böden** zur Auswahl mit Vorschau, kostenlos und jederzeit wechselbar
+- **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, in der Wanne baden, duschen, in der Hängematte entspannen, Klavier spielen, an Radio und Jukebox die Musik an- und ausschalten, sich an der Kommode umziehen
 
 ### Haus ausbauen
 Am Briefkasten vor deinem Haus oder im Muschelfon unter „Haus“ baust du an. Die Räume werden nacheinander frei: Der nächste Ausbau ist erst möglich, wenn der vorige fertig ist.
@@ -221,7 +254,7 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 - **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
 - Hüte, Oberteile, Unterteile und Schuhe, frei kombinierbar
 
-Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
+Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
 
 Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Lange Haare schwingen beim Laufen mit und wehen im Wind.
 
@@ -231,7 +264,7 @@ Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fe
 ## Läden und Taler
 Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
 
-- **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Schmetterlinge und Früchte auf einmal.
+- **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Meerestiere, Insekten und Früchte auf einmal.
 - **Salon Alma:** Frisuren und Trendfarben. An deinen ersten Spieltagen kommen neue Frisuren dazu, die letzte am 7. Tag. Es zählt jeder Tag, an dem du das Spiel öffnest.
 - **Miras Pflanzenladen:** Samen für Bäume, Blumen, Obst und Gemüse. Er öffnet neben Miras Haus, sobald Mira eingezogen ist.
 
@@ -246,7 +279,7 @@ Dein Handy auf der Insel:
 | Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |
 | Deko | Möbel aufstellen und wieder aufheben |
-| Sammlung | alle entdeckten Fische und Schmetterlinge |
+| Sammlung | alle entdeckten Fische, Meerestiere und Insekten |
 | Karte | Inselkarte mit allen Orten und deiner Position |
 | Optionen | Grafik, Ton und Spielstand |
 | Hilfe | Steuerung und Tipps |
