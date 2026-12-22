@@ -1213,7 +1213,7 @@ function mkHouse(wall,roof,sign){const g=new THREE.Group(),W=3.1,H=1.85,D=3,GH=1
  for(let k=0;k<6;k++)for(let i=0;i<4;i++){const a=i/4*TAU+(k%2)*.4,s=mesh(rockGeo(),ROCKM,-.85+Math.cos(a)*.15,b+H+.75+k*.2,-.5+Math.sin(a)*.15);s.scale.set(.26,.19,.26);s.rotation.y=k+i;g.add(s)}g.add(mesh(rbox(.62,.13,.62,.05),T('#b38762','clay'),-.85,b+H+1.95,-.5));g.userData.smoke=[-.85,b+H+2.05,-.5];hausDetail(g,{W,H,D,b,ang,L,RD,ry});
  archDoor(g,.86,1.42,b-.02,D/2+.03);for(const s of[-1,1]){woodWin(g,s*1.03,1.28,D/2+.02);woodWin(g,s*(W/2+.02),1.3,.1,s*PI/2);woodWin(g,s*.78,1.3,-D/2-.02,PI)}
  if(!sign){const r=mesh(tor(.17,.05,TAU,8,22),M('#d8b58c'),0,2.62,D/2+.05);g.add(r);const w=mesh(cyl(.16,.16,.04,20),winMat,0,2.62,D/2+.03,false);w.rotation.x=PI/2;g.add(w)}
- [[-1.3,.55,.38],[1.32,1.5,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
+ [[-1.3,.55,.38],[1.05,1.97,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
  lampAt(g,-.78,b+.02,D/2+.42,1.05);[[.0,2.0,.36],[.12,2.58,.31],[-.08,3.1,.33]].forEach(([x,z,r],i)=>{const m=mesh(trittGeo(i%4,'#e9d3ac'),ROCKH,x,.03,z);m.scale.set(r/.35,1,r/.35*.8);m.rotation.y=i*.35;g.add(m)});
  [[-1.62,1.75,'#f58fa8',0],[1.55,1.85,'#f58fa8',1],[1.95,.6,'#f4705c',2],[-1.98,.3,'#fff6e6',1],[-1.1,-1.85,'#ffb347',0],[1.2,-1.9,'#fff6e6',2]].forEach(([x,z,c,i])=>{const q=mkBush(i,c);q.position.set(x,0,z);q.scale.setScalar(.95);g.add(q)});
  return bake(g)}
