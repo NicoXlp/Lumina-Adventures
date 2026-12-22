@@ -2,7 +2,7 @@
 
 # Mobile Crossing
 
-**Ein gemütliches 3D-Insel-Lebensspiel für iPhone und iPad.** Du ziehst auf die kleine, etwas verwilderte Insel Lumina, beginnst in einem Zelt und machst daraus Stück für Stück dein Zuhause: sammeln, angeln, einrichten, Nachbarn kennenlernen und den alten Leuchtturm wieder zum Leuchten bringen.
+**Ein gemütliches 3D-Insel-Lebensspiel für iPhone, iPad und PC.** Du ziehst auf die kleine, etwas verwilderte Insel Lumina, beginnst in einem Zelt und machst daraus Stück für Stück dein Zuhause: sammeln, angeln, einrichten, Nachbarn kennenlernen und den alten Leuchtturm wieder zum Leuchten bringen.
 
 Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft direkt im Browser, lässt sich wie eine App installieren und funktioniert danach auch offline. Alle Texte sind auf Deutsch.
 
