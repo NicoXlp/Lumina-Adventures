@@ -77,7 +77,28 @@ Axt, Angel und Kescher bekommst du gleich zu Beginn von Holm.
 - **Einpflanzen:** Samen im Rucksack antippen, einen Platz suchen und mit A einpflanzen. Die Vorschau zeigt, ob dort etwas wachsen kann.
 - **Bäume:** Apfel, Birne, Eiche, Tanne und Palme sind nach etwa 20 Minuten ausgewachsen, auch wenn das Spiel geschlossen ist.
 - **Blumen:** Wiesenblumen, Tulpen, Sonnenblumen und Lavendel blühen nach etwa 5 Minuten und nach dem Pflücken wieder nach 3 Minuten.
+- **Obst und Gemüse:** Tomaten, Karotten, Kartoffeln, Salat, Weizen, Erdbeeren und Kürbisse sind nach etwa 6 Minuten reif. Tomaten und Erdbeeren tragen danach immer wieder neu, alle anderen erntest du einmal.
 - **Umsetzen:** Junge Pflanzen kannst du jederzeit ausgraben. Du bekommst die Samen zurück.
+
+### Kochen
+Eine Küche gibt es in Kikis Laden. Stell sie auf, stell dich davor und drücke A.
+
+| Gericht | Zutaten |
+|---|---|
+| Frisches Brot | 3 Weizen |
+| Ofenkartoffeln | 3 Kartoffeln |
+| Bunter Salat | 1 Salat, 2 Tomaten, 1 Karotte |
+| Tomatensuppe | 4 Tomaten |
+| Gemüseeintopf | 2 Karotten, 2 Kartoffeln, 2 Tomaten |
+| Kürbissuppe | 1 Kürbis, 1 Karotte, 2 Kartoffeln |
+| Spaghetti | 2 Weizen, 3 Tomaten |
+| Tomatenpizza | 3 Weizen, 3 Tomaten |
+| Fisch mit Gemüse | 1 Fisch, 2 Kartoffeln, 1 Karotte |
+| Obstsalat | 1 Apfel, 1 Birne, 3 Erdbeeren |
+| Erdbeertorte | 2 Weizen, 4 Erdbeeren |
+| Apfelkuchen | 2 Weizen, 3 Äpfel |
+
+Gerichte kannst du im Rucksack antippen und essen, verschenken, verkaufen oder hungrigen Bewohnern geben.
 
 ### Angeln
 Stell dich ans Ufer, auf eine Brücke oder auf den Steg, schau aufs Wasser und drück A. Erscheint das **„!“**, drück schnell noch einmal A. Ziehst du zu früh oder zu spät, ist der Fisch weg.
@@ -164,7 +185,7 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 ## Haus und Deko
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
-- **21 Möbel und Deko-Objekte**, zum Beispiel Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
+- **22 Möbel und Deko-Objekte**, zum Beispiel Küche, Bett, Sofa, Bücherregal, Aquarium, Lagerfeuer, Brunnen, Laterne, Sonnenschirm und Gartenzwerg
 - **Deko-Modus:** Objekt auswählen, drehen und vor dir abstellen. Die Vorschau zeigt, ob der Platz frei ist. Mit A hebst du Dinge wieder auf.
 - **6 Tapeten und 5 Böden**, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, am Radio die Musik an- und ausschalten, sich an der Kommode umziehen
@@ -191,7 +212,7 @@ Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
 
 - **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Schmetterlinge und Früchte auf einmal.
 - **Salon Alma:** Frisuren und Trendfarben. An deinen ersten Spieltagen kommen neue Frisuren dazu, die letzte am 7. Tag. Es zählt jeder Tag, an dem du das Spiel öffnest.
-- **Miras Pflanzenladen:** Samen für Bäume und Blumen. Er öffnet neben Miras Haus, sobald Mira eingezogen ist.
+- **Miras Pflanzenladen:** Samen für Bäume, Blumen, Obst und Gemüse. Er öffnet neben Miras Haus, sobald Mira eingezogen ist.
 
 ## Das Muschelfon
 Dein Handy auf der Insel:
