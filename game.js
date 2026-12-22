@@ -2689,16 +2689,21 @@ function lookSection(){
  <div class="lbl">Hautton</div><div class="sw">${SKINS.map(c=>`<button data-skin="${c}" class="${S.look.skin===c?'on':''}" style="background:${c}" aria-label="Hautton"></button>`).join('')}</div>
  <div class="lbl">Bart</div>${chips(BEARD,'beard')}
  <div class="lbl">Brille</div>${chips(ACC,'acc')}`}
+// Vorschau der Haustiere: vier Ansichten, Antippen dreht das Tier weiter
+let petSeite=0;const PETV=[[.75,.32,1.6],[1.6,.3,.15],[.6,.4,-1.6],[-1.6,.3,.5]];
+function petBild(type,c,v=0,size=150){const k=`pet:${type}:${c}:${v}:${size}`;return TH[k]||(TH[k]=(()=>{const o=buildPet(type,c);animPet(o,1,false,false,0,.016);return shoot(o,size,V3(...PETV[v]))})())}
+const petVorschau=()=>S.pet?`<button class="pv petv" id="petv" aria-label="Haustier drehen"><img src="${petBild(S.pet.type,S.pet.c,petSeite,420)}" alt="${esc(PETS[S.pet.type].n)}"><b id="petN">${esc(S.pet.n)}</b><small>Antippen zum Drehen</small></button>`:`<div class="pv petv"><b>Kein Haustier</b><small>Wähle eins aus, dann siehst du es hier.</small></div>`;
 function petSection(){const pt=S.pet;
- return `<div class="lbl" style="margin-top:2px">Haustier</div><div class="row">${[['none','Keins'],...Object.entries(PETS).map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="chip ${(pt?pt.type:'none')===k?'on':''}" data-pt="${k}">${n}</button>`).join('')}</div>
+ return `<div class="lbl" style="margin-top:2px">Haustier</div><div class="grid">${Object.entries(PETS).map(([k,v])=>`<button class="slot ${pt&&pt.type===k?'on':''}" data-pt="${k}"><img src="${petBild(k,pt&&pt.type===k?pt.c:v.cols[0])}" alt="">${v.n}</button>`).join('')}<button class="slot ${pt?'':'on'}" data-pt="none" style="justify-content:center">Keins</button></div>
  ${pt?`<div class="lbl">Fellfarbe</div><div class="sw">${PETS[pt.type].cols.map(c=>`<button data-pc="${c}" class="${pt.c===c?'on':''}" style="background:${c}" aria-label="Fellfarbe"></button>`).join('')}</div>
  <div class="lbl">Name</div><input class="txt" id="pnm" maxlength="12" value="${esc(pt.n)}" autocomplete="off">
  <p style="color:var(--ink2);font-size:13.5px;margin:8px 2px 0">Dein Haustier folgt dir überallhin. Drück A, um es zu streicheln.</p>`:''}`}
-function bindPet(b,upd){b.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>{const t=el.dataset.pt;S.pet=t==='none'?null:{type:t,c:PETS[t].cols[0],n:PETS[t].def};refreshPets();upd()});
+function bindPet(b,upd){const pv=b.querySelector('#petv');if(pv)pv.onclick=()=>{petSeite=(petSeite+1)%PETV.length;pv.querySelector('img').src=petBild(S.pet.type,S.pet.c,petSeite,420);sfx('tick')};
+ b.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>{const t=el.dataset.pt;if(S.pet&&S.pet.type===t)return;petSeite=0;sfx('tick');S.pet=t==='none'?null:{type:t,c:PETS[t].cols[0],n:PETS[t].def};refreshPets();upd()});
  b.querySelectorAll('[data-pc]').forEach(el=>el.onclick=()=>{S.pet.c=el.dataset.pc;refreshPets();upd()});
- const pn=b.querySelector('#pnm');if(pn)pn.onchange=pn.onblur=()=>{const v=pn.value.trim().slice(0,12);if(v&&S.pet){S.pet.n=v;refreshPets();save()}}}
+ const pn=b.querySelector('#pnm');if(pn)pn.oninput=()=>{const e=b.querySelector('#petN');if(e)e.textContent=pn.value.trim().slice(0,12)||S.pet.n};if(pn)pn.onchange=pn.onblur=()=>{const v=pn.value.trim().slice(0,12);if(v&&S.pet){S.pet.n=v;refreshPets();save()}}}
 function openWardrobe(creating){let tab=creating?'look':'top';const render=()=>{
- let h=`<div class="ward"><div class="pv"><img id="pvImg" src="${portrait(S.look,S.outfit)}" alt="Deine Figur"></div><div>`;
+ let h=`<div class="ward">${tab==='pet'?petVorschau():`<div class="pv"><img id="pvImg" src="${portrait(S.look,S.outfit)}" alt="Deine Figur"></div>`}<div>`;
  if(creating)h+=`<div class="lbl" style="margin-top:0">Dein Name</div><input class="txt" id="nm" maxlength="14" value="${esc(S.name)}" placeholder="Name eingeben" autocomplete="off">`;
  h+=`<div class="tabs" style="margin-top:${creating?12:0}px">${[['look','Aussehen'],['pet','Haustier'],['hat','Hüte'],['top','Oberteile'],['bot','Unterteile'],['shoe','Schuhe']].map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
  if(tab==='look')h+=lookSection();
@@ -2739,7 +2744,7 @@ function openSalon(){let tab='hair';const render=()=>{
  b.querySelectorAll('[data-hc]').forEach(el=>el.onclick=()=>{S.look.hairC=el.dataset.hc;upd()});
  b.querySelectorAll('[data-tc]').forEach(el=>el.onclick=()=>{const c=el.dataset.tc;if(!S.hcols.includes(c)){if(S.money<HCOL_P){toastText('Dafür reichen deine Taler noch nicht.');sfx('no');return}S.money-=HCOL_P;S.hcols.push(c);updHud();sfx('coin');toastText('Neue Trendfarbe freigeschaltet!')}S.look.hairC=c;upd()})};
  openSheet('Salon Alma','');render()}
-function openPetApp(){const render=()=>{$('#shB').innerHTML=petSection();bindPet($('#shB'),()=>{save();render()})};openSheet('Haustier','');render()}
+function openPetApp(){petSeite=0;const render=()=>{const y=$('#shB').scrollTop;$('#shB').innerHTML=`<div class="ward">${petVorschau()}<div>${petSection()}</div></div>`;$('#shB').scrollTop=y;bindPet($('#shB'),()=>{save();render()})};openSheet('Haustier','');render()}
 function openDex(){const sec=(c,n)=>{const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].cat===c);return `<div class="sec">${n}</div><div class="grid">${ks.map(k=>{const got=(S.seen||{})[k];return `<div class="slot ${got?'':'lock'}"><img src="${thumb(k)}" alt="" style="${got?'':'filter:brightness(0) opacity(.35)'}">${got?esc(ITEMS[k].n):'???'}<span class="pr">${got?`<i class="coin"></i>${ITEMS[k].p}`:''}</span></div>`}).join('')}</div>`};
  openSheet('Sammlung',`<p style="margin:0 4px;color:var(--ink2)">Alles, was du jemals geangelt oder gefangen hast.</p>`+sec('fish','Fische')+sec('bug','Schmetterlinge'))}
 function openMap(){openSheet('Inselkarte','<canvas id="mapc" width="900" height="900"></canvas>',()=>{const c=$('#mapc'),x=c.getContext('2d'),s=900,k=s/66,o=s/2;const tp=(a,b)=>[o+a*k,o+b*k];
