@@ -212,7 +212,7 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 | Liebesstufe 4 | zusammenziehen (dein Haus muss gebaut sein) |
 | Liebesstufe 5 | heiraten (1.000 Taler für die Ringe) und die gemeinsame Nacht im eigenen Haus |
 
-**Ferienhaus:** Wohnt dein Schatz bei dir, wird das leer stehende Haus (bei Holm das Zelt) zum Ferienhaus. Du kannst es betreten und mit Möbeln, Tapeten und Böden einrichten. Bei einer Trennung zieht die Person dorthin zurück, und deine Möbel wandern in den Rucksack.
+**Ferienhaus:** Wohnt dein Schatz bei dir, wird das leer stehende Haus zum Ferienhaus, bei Holm das Zelt zum Ferienzelt. Du kannst es betreten und mit Möbeln, Tapeten und Böden einrichten. Familie und Haustier kommen mit, und auf der Inselkarte ist es eingezeichnet. Bei einer Trennung zieht die Person dorthin zurück, und deine Möbel wandern in den Rucksack.
 
 Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
 
@@ -224,9 +224,25 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
 - **78 Möbel und Deko-Objekte** für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
-- **Deko-Modus:** Objekt auswählen und mit dem Finger oder der Maus frei platzieren. Es rastet alle 25 cm und bündig an der Wand ein, die Pfeile schieben es in Schritten von 10 cm. Eine helle Linie zeigt, wenn es genau mittig steht. Aufgestelltes lässt sich antippen und verschieben oder einpacken. Möbel dürfen auf Teppichen stehen.
 - **24 Tapeten und 20 Böden** zur Auswahl mit Vorschau, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, in der Wanne baden, duschen, in der Hängematte entspannen, Klavier spielen, an Radio und Jukebox die Musik an- und ausschalten, sich an der Kommode umziehen
+
+### Deko-Modus
+Du öffnest ihn im Muschelfon unter „Deko“. Wähle ein Objekt und zieh es mit dem Finger oder der Maus an seinen Platz.
+
+| Aktion | Touch | Tastatur und Maus |
+|---|---|---|
+| Verschieben | Objekt ziehen | Maus bewegen |
+| In Schritten von 10 cm schieben | Pfeile auf dem Bildschirm | Pfeiltasten |
+| Drehen | Objekt antippen | R oder rechte Maustaste |
+| Hinstellen | A-Knopf | Mausklick, Leertaste, E oder Enter |
+| Aufgestelltes verschieben | antippen | anklicken |
+| Einpacken | Knopf in der Leiste | Entf oder Rücktaste |
+| Beenden | Knopf in der Leiste | Esc |
+
+- Möbel rasten alle 25 cm und bündig an der Wand ein. Eine helle Linie zeigt, wenn etwas genau mittig steht.
+- Die Vorschau zeigt die echten Farben. Wird sie rot, ist dort kein Platz.
+- Möbel dürfen auf Teppichen stehen.
 
 ### Haus ausbauen
 Am Briefkasten vor deinem Haus oder im Muschelfon unter „Haus“ baust du an. Die Räume werden nacheinander frei: Der nächste Ausbau ist erst möglich, wenn der vorige fertig ist.
@@ -251,14 +267,14 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 
 - männlich, weiblich oder divers
 - **6 Körperformen:** Schlank, Dünn, Trainiert, Normal, Curvy und Chubby
-- Hautton, Augenform, Augenfarbe, Bart und Brille
+- 5 Hauttöne, 5 Augenformen, 6 Augenfarben, 4 Bärte und 3 Brillen
 - **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
 - **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
-- Hüte, Oberteile, Unterteile und Schuhe, frei kombinierbar
+- **Kleidung:** 13 Hüte, 29 Oberteile, 16 Unterteile und 13 Paar Schuhe, frei kombinierbar
 
 Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
 
-Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Lange Haare schwingen beim Laufen mit und wehen im Wind.
+Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Haare schwingen beim Laufen mit und wehen im Wind. Die Kleidung beugt sich bei jeder Körperform mit.
 
 ## Dein Haustier
 Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fellfarbe und eigenem Namen. Dein Tier folgt dir überallhin und lässt sich gern streicheln. Dabei gehst du in die Hocke, und dein Tier freut sich mit kleinen Herzen. Du kannst es jederzeit wechseln oder ohne Haustier spielen.
@@ -281,6 +297,7 @@ Dein Handy auf der Insel:
 | Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |
 | Deko | Möbel aufstellen, verschieben und einpacken |
+| Haus | Haus ausbauen und von außen gestalten (sobald es gebaut ist) |
 | Sammlung | alle entdeckten Fische, Meerestiere und Insekten |
 | Karte | Inselkarte mit allen Orten und deiner Position |
 | Optionen | Grafik, Ton und Spielstand |
