@@ -596,13 +596,14 @@ function darker(h,k=.88){const c=new THREE.Color(h);c.multiplyScalar(k);return '
 const mixC=(a,b,k)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString();
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 // ================= Spielfiguren: das Inselvölkchen =================
-// Alles ist aus weichen, durchgehenden Formen modelliert (loft, mantle, strand); das Gesicht ist auf den Kopf gemalt.
-const HR=.335,HEADY=1.31;
-const smooth3=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+// Alles ist aus weichen, durchgehenden Formen modelliert (loft, mantle, strand); Nase, Lippen, Wangen und Augenhöhlen sind aus dem Kopf geformt, Haut und Augen darauf gemalt.
+// HR = Grundmaß des Kopfes, KS = Größe des Kopfes am Körper, HEADY = Höhe der Kopfmitte
+const HR=.335,KS=.63,HEADY=1.487;
+const smooth3=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},glk=(x,m,b)=>Math.exp(-((x-m)/b)*((x-m)/b));
 // Kopfoberfläche: Winkel ab Scheitel (th), Winkel um die Hochachse (ph, 0 = Gesicht), e = Abstand zur Haut
-function skull(th,ph,e=0,o=V3(0,0,0)){const s=Math.sin(th),y=Math.cos(th),f=Math.cos(ph);let rx=HR*1.05,ry=HR*.96,rz=HR*.97;
- const lo=Math.max(0,-y);rx*=1-.05*lo*lo;rz*=1-.05*lo*lo;const ck=Math.exp(-Math.pow((y+.42)/.3,2))*Math.exp(-Math.pow((Math.abs(ph)-.8)/.55,2))*.022+Math.exp(-Math.pow((y+.8)/.16,2))*Math.exp(-Math.pow(ph/.4,2))*.014;
- return o.set(s*Math.sin(ph)*(rx+e+ck),y*(ry+e),s*f*(rz+e+ck*.8)-(f<0?s*f*.02:0))}
+function skull(th,ph,e=0,o=V3(0,0,0)){const y=Math.cos(th),s0=Math.sin(th),f=Math.cos(ph),lo=Math.max(0,-y),s=lo>0?Math.pow(Math.max(0,s0),1-.36*smooth3(0,.7,lo)):s0,hi=smooth3(-.2,.4,-f);
+ const rx=HR*.8*(1-.1*lo*lo),rz=HR*(f>0?.89:.92)*(1-(f>0?.03:.24*-f)*lo*lo),ry=HR*.98,kinn=lo*lo*lo*.026*Math.max(0,f)*glk(ph,0,.75);
+ return o.set(s*Math.sin(ph)*(rx+e),y*(ry+e),s*f*(rz+e+kinn)-.012*hi*(1-lo))}
 function surf(nu,nv,fn){const p=[],c=[],u=[],ix=[],k=new THREE.Color(),o=V3(0,0,0),w=[0,0];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){k.setRGB(1,1,1);w[0]=j/nv*1.2;w[1]=i/nu;fn(i/nu,j/nv,o,k,w);p.push(o.x,o.y,o.z);c.push(k.r,k.g,k.b);u.push(w[0],w[1])}
  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();
@@ -618,76 +619,107 @@ function strand(key,pts,w,o={}){return geo('st'+key,()=>{const cu=new THREE.Catm
  return surf(n,o.seg||12,(u,v,p,k,q)=>{const i=Math.round(u*n),a=v*TAU,f=fr[i],R=w(u)*(1+.1*Math.cos(a*(o.rid||3)+u*(o.tw||0))),c=Math.cos(a)*R,s=Math.sin(a)*R*(o.flat||1);p.copy(f[0]).addScaledVector(f[1],c).addScaledVector(f[2],s);const d=.8+.2*Math.cos(a*(o.rid||3)+u*(o.tw||0))+.16*Math.exp(-Math.pow((u-.3)/.16,2));k.setRGB(d,d,d);q[0]=v*1.2;q[1]=u*1.5})})}
 const hairM=c=>T(c,'hair',{roughness:.6,side:THREE.DoubleSide});
 // ---------- Gesicht ----------
-function faceTex(L,shut){const key='fc'+[L.skin,L.eyes,L.eyeC,L.hairC,L.g==='w',L.beard&&L.beard!=='none',L.markant,L.glitzer,shut].join();return geo(key,()=>canvasTex(512,512,(x,s)=>{
- const X=p=>256+p*163,Y=t=>t*512,sk=L.skin,fem=L.g==='w'||L.eyes==='wimpern',dark=new THREE.Color(sk).getHSL({}).l<.5,lash=mixC(L.hairC,'#20130c',.82),line=mixC(sk,dark?'#2a0f08':'#8a3a24',dark?.55:.5);
- x.fillStyle=sk;x.fillRect(0,0,s,s);x.lineCap='round';x.lineJoin='round';
- const glowC=(px,py,rx,ry,c,a)=>{x.save();x.translate(px,py);x.scale(rx,ry);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,c);g.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));x.globalAlpha=a;x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()};
- glowC(256,Y(.36),120,40,'rgba(255,255,255,1)',dark?.06:.2);glowC(256,Y(.62),30,34,'rgba(255,255,255,1)',dark?.08:.22);
- for(const q of[-1,1])glowC(X(q*.66),Y(.645),50,36,dark?'rgba(206,74,50,1)':'rgba(255,112,96,1)',dark?.42:L.glitzer?.16:.5);
- // zarte Lidschatten
- for(const q of[-1,1])glowC(X(q*.41),Y(.49),46,34,dark?'rgba(60,20,10,1)':'rgba(214,120,90,1)',.22);
- if(L.glitzer)for(const q of[-1,1])for(const [y,rx,ry,a] of[[.503,38,24,.42],[.518,31,18,.34]])glowC(X(q*(.41+(.505-.5))),Y(y),rx,ry,q<0?'rgba(196,84,112,1)':'rgba(140,172,70,1)',a);// Lidschatten in Pink und Grün
- const ey=Y(.545),big=L.eyes==='funkel'?1.1:L.markant||L.glitzer?.92:1;
- const zu=shut,mk=L.markant;for(const q of[-1,1]){const shut=zu===2?q<0:zu,cx=X(q*.41);x.save();x.translate(cx,ey);x.scale(q,1);
-  if(shut||L.eyes==='froh'){x.strokeStyle=lash;x.lineWidth=7;x.beginPath();if(shut&&L.eyes!=='froh'){x.moveTo(-23,2);x.quadraticCurveTo(2,20,25,0)}else{x.moveTo(-24,9);x.quadraticCurveTo(0,-25,24,9)}x.stroke();if(fem)for(const k of[0,1]){x.lineWidth=4.5;x.beginPath();x.moveTo(22-k*8,shut&&L.eyes!=='froh'?3+k*5:4-k*8);x.lineTo(33-k*6,(shut&&L.eyes!=='froh'?6+k*8:0-k*9));x.stroke()}}
-  else{const w=23*big,h=(L.eyes==='sanft'?27:33)*big;
-   const eye=()=>{x.beginPath();x.moveTo(-w,2);x.bezierCurveTo(-w,-h*.95,w*.55,-h*1.2,w,-h*.32);x.bezierCurveTo(w*1.15,h*.5,w*.5,h,0,h);x.bezierCurveTo(-w*.6,h,-w,h*.6,-w,2);x.closePath()};
-   x.save();eye();x.fillStyle='#fffaf2';x.fill();x.clip();
-   const ic=L.eyeC||EYEC[0],R=22*big,ix=-1.5,iy=1;let g=x.createLinearGradient(0,iy-R*1.25,0,iy+R*1.3);g.addColorStop(0,mixC(ic,'#120a08',.72));g.addColorStop(.45,ic);g.addColorStop(1,mixC(ic,'#fff2c8',.62));x.fillStyle=g;x.beginPath();x.ellipse(ix,iy,R*.93,R*1.25,0,0,TAU);x.fill();x.strokeStyle=mixC(ic,'#120a08',.75);x.lineWidth=3.4;x.stroke();
-   for(let i=0;i<22;i++){const a=i/22*TAU;x.strokeStyle=i%2?'rgba(255,255,255,.2)':'rgba(0,0,0,.14)';x.lineWidth=1.4;x.beginPath();x.moveTo(ix+Math.cos(a)*R*.45,iy+Math.sin(a)*R*.6);x.lineTo(ix+Math.cos(a)*R*.8,iy+Math.sin(a)*R*1.08);x.stroke()}
-   x.fillStyle='#140b09';x.beginPath();x.ellipse(ix,iy-1,R*.46,R*.64,0,0,TAU);x.fill();
-   x.fillStyle='rgba(60,25,15,.26)';x.fillRect(-40,-h*1.2,80,h*.62);// Schatten des Lids
+// Lage der Züge: Augen (Winkel, Höhe), Nasenspitze, Mund. Höhen in PI ab Scheitel
+const GA=.465,GAH=.522,GN=.618,GMU=.708,GT0=.33,GT1=.93,GPH=1.35;
+// Plastisches Gesicht: wie weit die Haut an jeder Stelle vor dem glatten Schädel liegt
+function relief(t,ph){const a=Math.abs(ph);if(a>1.5||t<.3||t>.99)return 0;const n=t<GN?glk(t,GN,.043):glk(t,GN,.021);
+ return -.021*glk(a,GA-.03,.24)*glk(t,GAH-.004,.047)+.0155*glk(a,GA,.17)*glk(t,GAH,.031)+.011*glk(a,.4,.36)*glk(t,.452,.028)// Augenhöhle, Augapfel, Brauenbogen
+  +.013*glk(ph,0,.085)*smooth3(.46,.52,t)*smooth3(GN+.02,GN-.02,t)+.047*glk(ph,0,.098)*n+.02*glk(a,.105,.05)*glk(t,GN+.011,.017)// Nase
+  +.013*glk(ph,0,.4)*glk(t,GMU,.05)+.0105*glk(ph,0,.17)*glk(t,GMU-.0125,.0105)+.012*glk(ph,0,.145)*glk(t,GMU+.0145,.0115)-.006*glk(ph,0,.21)*glk(t,GMU,.0055)-.006*glk(a,.25,.035)*glk(t,GMU-.001,.014)// Lippen und Mundwinkel
+  +.014*glk(a,.6,.27)*glk(t,.625,.055)+.012*glk(ph,0,.42)*glk(t,.83,.05)-.007*glk(ph,0,.2)*glk(t,.765,.018)}
+function haut(t,ph,e=0,o=V3(0,0,0)){return skull(t*PI,ph,e+relief(t,ph),o)}
+const HELL=c=>new THREE.Color(c).getHSL({}).l;
+const istFem=L=>L.g==='w'||L.eyes==='wimpern';
+function faceTex(L,shut){const S0=shut?512:768,key='fc'+[L.skin,L.eyes,L.eyeC,L.hairC,L.g==='w',L.beard&&L.beard!=='none'?L.beard:'',L.markant,L.glitzer,shut].join();return geo(key,()=>canvasTex(S0,S0,(x,s)=>{
+ // Zeichenfläche 512 x 512; k = Bildpunkte je Bogenmaß, in beide Richtungen gleich nah am wirklichen Kopf
+ x.scale(s/512,s/512);const kx=256/GPH,ky=512/(GT1-GT0),X=p=>256+p*kx,Y=t=>(t-GT0)*ky,sk=L.skin,fem=istFem(L),dark=HELL(sk)<.5,lash=mixC(L.hairC,'#1a100b',.85),line=mixC(sk,dark?'#2a0f08':'#8a3a24',dark?.55:.5),rot=dark?'#a8452c':'#e8604a',r=mulberry(21),r2=mulberry(5);
+ x.fillStyle=sk;x.fillRect(0,0,512,512);x.lineCap='round';x.lineJoin='round';
+ const glow=(px,py,rx,ry,c,a)=>{const q='#'+new THREE.Color(c).getHexString();x.save();x.translate(px,py);x.scale(rx,ry);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,q+'ff');g.addColorStop(.5,q+'80');g.addColorStop(1,q+'00');x.globalAlpha=a;x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()};
+ // Hauttöne: warme Wangen und Nase, Schatten unter Brauen, Nase, Unterlippe und an den Schläfen
+ glow(256,Y(.40),130,46,'#ffffff',dark?.05:.14);glow(256,Y(GN-.004),27,34,rot,L.glitzer?.2:.34);glow(256,Y(.56),13,60,'#ffffff',dark?.1:.2);
+ for(const q of[-1,1]){glow(X(q*.62),Y(.632),62,58,rot,dark?.3:L.glitzer?.12:.26);glow(X(q*(GA-.05)),Y(GAH-.035),58,36,mixC(sk,'#7a2f1c',.6),.3);glow(X(q*.13),Y(GN+.018),14,11,mixC(sk,'#5a1f12',.7),.5);glow(X(q*.115),Y(GN+.024),7,5,'#3a120a',dark?.5:.45);glow(X(q*.16),Y(.53),16,46,mixC(sk,'#7a2f1c',.6),.2)}
+ glow(256,Y(GN+.032),30,13,mixC(sk,'#6a2616',.7),.3);glow(256,Y(.758),44,16,mixC(sk,'#6a2616',.7),.3);
+ // feine Poren und Hautflecken
+ for(let i=0;i<900;i++){x.globalAlpha=.05+r()*.05;x.fillStyle=r()<.5?'#ffffff':line;x.beginPath();x.arc(20+r()*472,10+r()*490,.7+r()*.9,0,TAU);x.fill()}x.globalAlpha=1;
+ if(L.glitzer)for(const q of[-1,1])for(const [y,rx,ry,a] of[[-.05,58,34,.38],[-.03,48,26,.3]])glow(X(q*(GA+.01)),Y(GAH+y),rx,ry,q<0?'#c4546f':'#8cac46',a);
+ const ey=Y(GAH),mk=L.markant,big=(L.eyes==='funkel'?1.24:L.eyes==='wimpern'?1.2:mk||L.glitzer?1.06:1.15);
+ // Haarstriche der Brauen
+ const braue=(q,by,neig,dick,col)=>{const n=fem?64:120;x.strokeStyle=col;for(let i=0;i<n;i++){const u=(i+r2()*.9)/n,px=-39+u*82,bog=-15*Math.sin(Math.PI*Math.pow(u,.8)*.86)+neig*u,h=dick*(u<.15?.65+u*2.3:1-Math.pow((u-.15)/.85,1.6)*.72),v=(r2()-.5)*2,sx=px,sy=by+bog+v*h;x.globalAlpha=.55+r2()*.4;x.lineWidth=1.5+r2()*1.1;const w=lerp(-1.15,.32,smooth3(0,.45,u))+v*.35,l=9+r2()*5;x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(sx+Math.cos(w)*l*.6,sy+Math.sin(w)*l*.6,sx+Math.cos(w*.6)*l,sy+Math.sin(w*.7)*l*.9);x.stroke()}x.globalAlpha=.42;x.lineWidth=dick*1.5;x.beginPath();x.moveTo(-34,by);x.quadraticCurveTo(4,by-21+neig*.4,34,by-4+neig);x.stroke();x.globalAlpha=1};
+ for(const q of[-1,1]){const zu=shut===2?q<0:!!shut,cx=X(q*GA);x.save();x.translate(cx,ey);x.scale(q,1);
+  if(zu||L.eyes==='froh'){const fr=L.eyes==='froh'&&!zu,W=33*big;// geschlossenes Lid mit Wimpernkante
+   glow(0,2,46,30,mixC(sk,'#7a2f1c',.55),.35);x.strokeStyle=lash;x.lineWidth=5.4;x.beginPath();if(fr){x.moveTo(-W,9);x.quadraticCurveTo(0,-24,W,7)}else{x.moveTo(-W,4);x.quadraticCurveTo(2,23,W+2,1)}x.stroke();x.globalAlpha=.4;x.strokeStyle=line;x.lineWidth=2.4;x.beginPath();if(fr){x.moveTo(-W*.8,19);x.quadraticCurveTo(2,5,W*.85,17)}else{x.moveTo(-W,-9);x.quadraticCurveTo(0,-17,W,-10)}x.stroke();x.globalAlpha=1;
+   if(fem)for(let k=0;k<5;k++){const u=.35+k*.16,px=lerp(-W,W+2,u),py=fr?lerp(9,7,u)-31*u*(1-u)*2:lerp(4,1,u)+20*u*(1-u)*2;x.strokeStyle=lash;x.lineWidth=2.8;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+4,py+(fr?-4:7),px+8+k,py+(fr?-9:9));x.stroke()}}
+  else{const w=35*big,sa=L.eyes==='sanft',ho=(sa?23:28)*big,hu=(sa?19:21)*big;// Mandelform: innerer Winkel tiefer, außen leicht angehoben
+   const oben=()=>{x.bezierCurveTo(-w*.62,-ho*.98,w*.42,-ho*1.32,w,-3)},eye=()=>{x.beginPath();x.moveTo(-w,6);oben();x.bezierCurveTo(w*.66,hu*1.12,-w*.42,hu*1.3,-w,6);x.closePath()};
+   x.save();eye();let g=x.createLinearGradient(0,-ho,0,hu);g.addColorStop(0,'#cdc4bf');g.addColorStop(.34,'#f7f2ec');g.addColorStop(1,'#efe6df');x.fillStyle=g;x.fill();x.clip();glow(-w+3,6,11,10,'#e58a78',.75);glow(w-2,0,14,14,'#e0a090',.35);
+   const ic=L.eyeC||EYEC[0],Ri=21.5*big,ix=-1,iy=-1.5;
+   g=x.createRadialGradient(ix,iy+Ri*.35,Ri*.1,ix,iy,Ri);g.addColorStop(0,mixC(ic,'#fff0b8',.55));g.addColorStop(.52,mixC(ic,'#ffe9a8',.12));g.addColorStop(.84,mixC(ic,'#0a0a08',.25));g.addColorStop(1,mixC(ic,'#0a0806',.8));x.fillStyle=g;x.beginPath();x.arc(ix,iy,Ri,0,TAU);x.fill();
+   for(let i=0;i<64;i++){const a=i/64*TAU+r()*.08,h=r();x.strokeStyle=h<.5?mixC(ic,'#fff6d0',.75):mixC(ic,'#0c0a06',.6);x.globalAlpha=.2+r()*.3;x.lineWidth=.8+r()*.9;x.beginPath();x.moveTo(ix+Math.cos(a)*Ri*(.42+r()*.1),iy+Math.sin(a)*Ri*(.42+r()*.1));x.lineTo(ix+Math.cos(a+.05)*Ri*(.72+r()*.2),iy+Math.sin(a+.05)*Ri*(.72+r()*.2));x.stroke()}x.globalAlpha=1;
+   x.fillStyle='#0b0706';x.beginPath();x.arc(ix,iy,Ri*.44,0,TAU);x.fill();
+   glow(ix,iy+Ri*.62,Ri*.72,Ri*.4,mixC(ic,'#fff3c0',.7),.5);
+   // Lidschatten auf dem Augapfel, Glanzlichter
+   g=x.createLinearGradient(0,-ho*1.05,0,2);g.addColorStop(0,'rgba(36,14,10,.72)');g.addColorStop(1,'rgba(36,14,10,0)');x.fillStyle=g;x.fillRect(-w-4,-ho*1.3,w*2+8,ho*1.4);
+   x.fillStyle='#fff';x.beginPath();x.ellipse(ix-q*7.2*big,iy-8*big,4.9*big,5.6*big,0,0,TAU);x.fill();x.globalAlpha=.75;x.beginPath();x.arc(ix+q*7*big,iy+8.5*big,2.5*big,0,TAU);x.fill();x.globalAlpha=1;if(L.eyes==='funkel'){x.beginPath();x.arc(ix+q*8,iy-6,2.6,0,TAU);x.fill()}
+   if(sa){x.fillStyle=L.glitzer?mixC(sk,q<0?'#c0506f':'#8aa83c',.35):mixC(sk,line,.14);x.beginPath();x.moveTo(-w-3,2);x.quadraticCurveTo(0,-ho*.86,w+3,-6);x.lineTo(w+3,-50);x.lineTo(-w-3,-50);x.fill()}
    x.restore();
-   x.fillStyle='#fff';x.beginPath();x.ellipse(-q*8-1.5,-12*big,6.6*big,8.4*big,0,0,TAU);x.fill();x.globalAlpha=.85;x.beginPath();x.arc(q*8-1.5,13*big,3.4*big,0,TAU);x.fill();x.globalAlpha=1;
-   if(L.eyes==='funkel'){x.beginPath();x.arc(q*9-1,-3,2.6,0,TAU);x.fill()}
-   if(L.eyes==='sanft'){x.save();eye();x.clip();x.fillStyle=L.glitzer?mixC(sk,q<0?'#c0506f':'#8aa83c',.42):mixC(sk,line,.16);x.fillRect(-40,-60,80,60-9);x.restore()}
-   // Wimpernkranz: innen fein, außen kräftig
-   x.fillStyle=lash;x.beginPath();const ly=L.eyes==='sanft'?9:0;if(ly){x.moveTo(-w-1,-6);x.quadraticCurveTo(0,-15,w+5,-7);x.quadraticCurveTo(w+2,-1,w-2,-3);x.quadraticCurveTo(0,-9,-w-1,-6)}else{x.moveTo(-w-2,3);x.bezierCurveTo(-w-3,-h*1.12,w*.55,-h*1.42,w+6,-h*.42);x.bezierCurveTo(w*.7,-h*.92,-w*.72,-h*.92,-w-2,3)}x.fill();
-   x.strokeStyle=lash;if(fem)for(let k=0;k<3;k++){x.lineWidth=4.6-k*.6;x.beginPath();x.moveTo(w-1-k*7,-h*(ly?.25:.5)-k*(ly?1:5));x.quadraticCurveTo(w+7-k*6,-h*(ly?.35:.6)-k*7,w+11-k*7,-h*(ly?.6:.85)-k*6);x.stroke()}
-   x.globalAlpha=.5;x.strokeStyle=line;x.lineWidth=2.6;x.beginPath();x.moveTo(-w*.4,h*1.05);x.quadraticCurveTo(w*.35,h*1.2,w*.85,h*.62);x.stroke();x.globalAlpha=1}
-  // Braue
-  const br=mixC(L.hairC,dark?'#1a0e08':'#3a1e10',dark?.5:.35);x.fillStyle=mk?mixC(L.hairC,sk,.12):br;const by=-52*big-(fem?3:0)+(mk?zu===2?q<0?11:-5:0:0),th=fem?6:9.5;if(mk){if(shut&&zu===2){x.strokeStyle=line;x.globalAlpha=.4;x.lineWidth=3;for(const k of[0,1]){x.beginPath();x.moveTo(33,2+k*7);x.lineTo(41,-1+k*11);x.stroke()}x.globalAlpha=1}x.beginPath();x.moveTo(-25,by+1);x.quadraticCurveTo(-4,by-8,12,by-8);x.quadraticCurveTo(26,by-4,34,by+10);x.quadraticCurveTo(21,by+5,11,by+4);x.quadraticCurveTo(-6,by+5,-23,by+13);x.quadraticCurveTo(-29,by+8,-25,by+1)}else if(L.glitzer){x.fillStyle=mixC(L.hairC,'#1e120c',.42);x.beginPath();x.moveTo(-25,by+5);x.quadraticCurveTo(-4,by-3,14,by-4);x.quadraticCurveTo(26,by-1,35,by+11);x.quadraticCurveTo(22,by+8,12,by+8);x.quadraticCurveTo(-6,by+9,-23,by+17);x.quadraticCurveTo(-29,by+11,-25,by+5)}else{x.beginPath();x.moveTo(-21,by+7);x.quadraticCurveTo(2,by-9,27,by+5);x.quadraticCurveTo(4,by-9+th*1.5,-20,by+7+th)}x.closePath();x.fill();x.restore()}
- // Nasenschatten, Mund
- x.globalAlpha=.32;x.strokeStyle=line;x.lineWidth=4;x.beginPath();x.moveTo(247,Y(.638));x.quadraticCurveTo(256,Y(.65),265,Y(.638));x.stroke();x.globalAlpha=1;
- const my=Y(.705),grin=L.eyes==='funkel'||L.eyes==='froh';if(mk){// schiefes Lächeln, rechts höher
-  x.beginPath();x.moveTo(230,my+3);x.quadraticCurveTo(244,my-1,254,my+2);x.quadraticCurveTo(270,my,285,my-8);x.quadraticCurveTo(272,my+18,254,my+18);x.quadraticCurveTo(240,my+17,230,my+3);x.fillStyle=mixC(sk,'#d2504a',.6);x.fill();x.strokeStyle=mixC(line,'#7a2018',.5);x.lineWidth=4.2;x.beginPath();x.moveTo(227,my+2);x.quadraticCurveTo(256,my+13,287,my-9);x.stroke();x.lineWidth=3;x.beginPath();x.moveTo(284,my-14);x.quadraticCurveTo(291,my-10,289,my-3);x.stroke();x.globalAlpha=.35;x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(248,my+14);x.quadraticCurveTo(258,my+15,267,my+10);x.stroke();x.globalAlpha=1}
- else if(grin&&!(L.beard&&L.beard!=='none')){x.beginPath();x.moveTo(236,my-5);x.quadraticCurveTo(256,my+2,276,my-5);x.quadraticCurveTo(273,my+19,256,my+19);x.quadraticCurveTo(239,my+19,236,my-5);x.fillStyle='#7c2420';x.fill();x.save();x.clip();x.fillStyle='#fff8ee';x.fillRect(230,my-8,52,9.5);x.fillStyle='#f0807a';x.beginPath();x.ellipse(256,my+18,12,8,0,0,TAU);x.fill();x.restore();x.strokeStyle=line;x.lineWidth=3;x.stroke()}
- else{x.strokeStyle=mixC(line,'#7a2018',.4);x.lineWidth=5;x.beginPath();x.moveTo(237,my-3);x.quadraticCurveTo(256,my+12,275,my-3);x.stroke();x.lineWidth=3;for(const q of[-1,1]){x.beginPath();x.moveTo(256+q*18.5,my-6);x.lineTo(256+q*21.5,my-1);x.stroke()}x.globalAlpha=fem?.55:.28;x.strokeStyle=dark?'#d0705a':'#f0887a';x.lineWidth=5;x.beginPath();x.moveTo(248,my+13);x.quadraticCurveTo(256,my+16,264,my+13);x.stroke();x.globalAlpha=1}
- if(!dark&&['#e06a5a','#b5702e','#ff8a3d','#e8c070'].includes(L.hairC)){const r=mulberry(6);x.fillStyle=mixC(sk,'#a8522c',.42);for(let i=0;i<20;i++){const q=i%2?1:-1;x.beginPath();x.ellipse(X(q*(.24+r()*.46)),Y(.595+r()*.045),2.3,1.9,0,0,TAU);x.fill()}}
- // Dreitagebart
- if(L.beard==='stoppel'){const r=mulberry(3);x.fillStyle=mixC(L.hairC,sk,.25);for(let i=0;i<1500;i++){const p=(r()-.5)*2.7,t=.66+r()*.24,k=Math.hypot(p*.62,(t-.7)*16);if(Math.abs(p)<.95&&t<.68+Math.abs(p)*.02||Math.hypot(p*3.2,(t-.705)*24)<.75)continue;x.globalAlpha=.55;x.fillRect(X(p),Y(t),2.1,3)}x.globalAlpha=1}
+   // Lidkante mit Wimpern, Lidfalte, feuchtes Unterlid
+   const rand=(d1,d2,c,a)=>{x.globalAlpha=a;x.fillStyle=c;x.beginPath();if(sa){x.moveTo(-w-2,4);x.quadraticCurveTo(0,-ho*.86-d1,w+3,-6);x.quadraticCurveTo(0,-ho*.86+d2,-w-2,4)}else{x.moveTo(-w-2,7);x.bezierCurveTo(-w*.64,-ho*.98-d1,w*.42,-ho*1.32-d1,w+3,-4);x.bezierCurveTo(w*.42,-ho*1.32+d2,-w*.62,-ho*.98+d2,-w-2,7)}x.fill();x.globalAlpha=1};rand(fem?5.5:4.2,2.4,lash,1);
+   x.globalAlpha=.5;x.strokeStyle=mixC(sk,'#6a2616',.55);x.lineWidth=2.6;x.beginPath();x.moveTo(-w*.9,-ho*.42-6);x.bezierCurveTo(-w*.5,-ho-12,w*.45,-ho-18,w+4,-13);x.stroke();
+   x.globalAlpha=.75;x.strokeStyle=mixC(sk,'#c06a58',.5);x.lineWidth=2.2;x.beginPath();x.moveTo(-w,7);x.bezierCurveTo(-w*.42,hu*1.36,w*.66,hu*1.18,w,-2);x.stroke();x.globalAlpha=.3;x.strokeStyle=mixC(sk,'#6a2616',.55);x.lineWidth=2;x.beginPath();x.moveTo(-w*.75,hu+8);x.quadraticCurveTo(w*.1,hu+15,w*.85,hu*.6+4);x.stroke();x.globalAlpha=1;
+   x.strokeStyle=lash;const n=fem?9:5;for(let k=0;k<n;k++){const u=fem?.28+k*.085:.55+k*.1,a=1-u,px=a*a*a*-w+3*a*a*u*-w*.62+3*a*u*u*w*.42+u*u*u*w,py=(a*a*a*6+3*a*a*u*-ho*.98+3*a*u*u*-ho*1.32+u*u*u*-3)*(sa?.72:1),l=fem?7+k*1.1:4;x.lineWidth=fem?2.5:1.7;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+l*.4*u,py-l*.75,px+l*(.35+u*.75),py-l*(1.15-u*.35));x.stroke()}}
+  const br=mixC(L.hairC,dark?'#1a0e08':'#2a170d',dark?.55:HELL(L.hairC)>.6?.3:.35);braue(q,-49*big-(fem?4:0)+(mk&&shut===2?q<0?9:-6:0),mk?7:L.glitzer?9:fem?3:5,mk?8.6:L.glitzer?7.4:fem?4.6:8.2,br);x.restore()}
+ // Lippen: weich gefüllt, mit Schattenlinie, Mundwinkel leicht angehoben
+ {const my=Y(GMU),lp=mixC(sk,dark?'#b0443a':fem?'#d8504e':'#d0604e',fem?.52:.36),W=fem?44:47,h1=mk?-7:0,grin=(L.eyes==='funkel'||L.eyes==='froh')&&!(L.beard&&L.beard!=='none'),lin=mixC(sk,'#4a140c',dark?.75:.7);
+  if(grin){x.fillStyle='#5c1a18';x.beginPath();x.moveTo(256-W,my-7);x.quadraticCurveTo(256,my+4,256+W,my-7);x.quadraticCurveTo(256+W*.62,my+27,256,my+27);x.quadraticCurveTo(256-W*.62,my+27,256-W,my-7);x.fill();x.save();x.clip();x.fillStyle='#fbf6ee';x.beginPath();x.moveTo(256-W,my-9);x.lineTo(256+W,my-9);x.quadraticCurveTo(256+W*.6,my+12,256,my+13);x.quadraticCurveTo(256-W*.6,my+12,256-W,my-9);x.fill();x.fillStyle='#d8645e';x.beginPath();x.ellipse(256,my+27,20,10,0,0,TAU);x.fill();x.restore();x.strokeStyle=lp;x.lineWidth=5.5;x.beginPath();x.moveTo(256-W,my-7);x.quadraticCurveTo(256-W*.62,my+29,256,my+29);x.quadraticCurveTo(256+W*.62,my+29,256+W,my-7);x.quadraticCurveTo(256,my+2,256-W,my-7);x.stroke()}
+  else{x.fillStyle=lp;x.beginPath();x.moveTo(256-W,my-1);x.bezierCurveTo(256-W*.5,my-9,256-14,my-17,256,my-11.5);x.bezierCurveTo(256+14,my-17,256+W*.5,my-9+h1*.5,256+W,my-1+h1);x.bezierCurveTo(256+W*.55,my+20,256+16,my+22,256,my+22);x.bezierCurveTo(256-16,my+22,256-W*.55,my+20,256-W,my-1);x.fill();
+   glow(256,my+13,24,6,'#ffffff',dark?.16:.32);x.strokeStyle=lin;x.globalAlpha=.85;x.lineWidth=3.2;x.beginPath();x.moveTo(256-W-3,my-4);x.bezierCurveTo(256-W*.5,my+6,256-10,my+1,256,my+3);x.bezierCurveTo(256+10,my+1,256+W*.5,my+6+h1*.4,256+W+3,my-4+h1);x.stroke();x.globalAlpha=1}
+  for(const q of[-1,1])glow(256+q*(W+4),my-3+(q>0?h1:0),9,9,mixC(sk,'#5a1f12',.7),.55);if(mk){x.globalAlpha=.35;x.strokeStyle=line;x.lineWidth=2.6;x.beginPath();x.moveTo(256+W+12,my-22);x.quadraticCurveTo(256+W+21,my-10,256+W+15,my+3);x.stroke();x.globalAlpha=1}}
+ if(!dark&&['#e06a5a','#b5702e','#ff8a3d','#e8c070'].includes(L.hairC)){x.fillStyle=mixC(sk,'#a8522c',.42);for(let i=0;i<42;i++){const q=i%2?1:-1;x.globalAlpha=.5+r2()*.5;x.beginPath();x.ellipse(X(q*(.18+r2()*.6)),Y(.575+r2()*.07),1.3+r2()*1.5,1.2+r2()*1.1,0,0,TAU);x.fill()}x.globalAlpha=1}
+ // Bart: Haut darunter ist schon dunkel und voller feiner Härchen, so gibt es keine harten Kanten
+ const B=BARTF[L.beard];if(B){const q=mulberry(3),bc=mixC(L.hairC,'#1a0f0a',.4);for(let i=0;i<(L.beard==='stoppel'?5200:9000);i++){const p=(q()-.5)*2.7,t=.45+q()*.48,m=B(t,p);if(m<=0||q()>m*1.5)continue;x.globalAlpha=L.beard==='stoppel'?.34:.62;x.strokeStyle=q()<.3?mixC(L.hairC,sk,.2):bc;x.lineWidth=1.3;const l=L.beard==='stoppel'?2.6:7;x.beginPath();x.moveTo(X(p),Y(t));x.lineTo(X(p)+Math.sin(p)*l*.5+(q()-.5)*2,Y(t)+l);x.stroke()}x.globalAlpha=1}
+ // zum Rand hin nur Hautfarbe, damit Gesicht und Kopf nahtlos ineinander übergehen
+ for(const [a,b,c,d] of[[0,0,26,0],[512,0,486,0],[0,0,0,14],[0,512,0,494]]){if(B&&a!==b&&(b===512))continue;const g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,sk);g.addColorStop(1,'#'+new THREE.Color(sk).getHexString()+'00');x.fillStyle=g;x.fillRect(0,0,512,512)}
  }))}
+// Bartformen: Dichte (0–1) an jeder Stelle des Gesichts
+const bartMund=(t,a)=>1-smooth3(1.25,.8,Math.hypot(a/.3,(t-GMU-.004)/.029)),bartSchnurr=(t,a)=>smooth3(.0,.012,t-lerp(GN+.034,GN+.04,a/.3))*smooth3(.725+.03*smooth3(.2,.34,a),.7+.03*smooth3(.2,.34,a),t)*smooth3(.42,.3,a),
+ bartWange=(t,a)=>{const o=a<.5?lerp(.725,.665,smooth3(.12,.42,a)):lerp(.665,.47,Math.pow(clamp((a-.5)/.85,0,1),1.7)),u=lerp(.945,.655,Math.pow(clamp((a-.15)/1.25,0,1),1.05));return smooth3(o-.006,o+.022,t)*smooth3(u+.03,u,t)*smooth3(1.5,1.38,a)};
+const BARTF={voll:(t,p)=>{const a=Math.abs(p);return Math.max(bartSchnurr(t,a),bartWange(t,a))*bartMund(t,a)},schnurr:(t,p)=>bartSchnurr(t,Math.abs(p))*bartMund(t,Math.abs(p)),
+ kinn:(t,p)=>{const a=Math.abs(p);return Math.max(bartSchnurr(t,a),smooth3(.68,.7,t)*smooth3(.5,.34,a)*smooth3(.99,.94,t)*(t<.76?smooth3(.17,.26,a)+smooth3(.745,.765,t):1))*bartMund(t,a)}};
+BARTF.dicht=BARTF.voll;BARTF.stoppel=(t,p)=>.8*BARTF.voll(t,p);BARTF.fein=(t,p)=>{const a=Math.abs(p);return bartSchnurr(t,a*.95)*bartMund(t,a)*.9+smooth3(.745,.755,t)*smooth3(.8,.78,t)*smooth3(.09,.05,a)};
+// Bart aus vielen feinen Härchen über einem weichen Polster
+function bartBau(g,L){const B=BARTF[L.beard];if(!B||L.beard==='stoppel')return;const dicht={voll:1,dicht:.62,kinn:.9,schnurr:.85,fein:.45}[L.beard],D=.026*dicht,fc=mixC(L.hairC,'#1a0f0a',.06),mt=T(fc,'fur',{roughness:.8,side:THREE.DoubleSide}),A=L.beard==='schnurr'||L.beard==='fein'?.55:1.5,t0=A<1?.63:.46,t1=A<1?.81:.995;
+ const dicke=(t,p)=>{const m=B(t,p),a=Math.abs(p);return D*Math.pow(m,.6)*(1-.55*smooth3(.75,1.35,a))*(1+.45*glk(a,0,.45)*smooth3(.78,.92,t))};
+ g.add(mesh(geo('bartP'+L.beard,()=>surf(44,A<1?48:92,(u,v,p,k,w)=>{const ph=(v*2-1)*A,t=lerp(t0,t1,u),m=B(t,ph),n=Math.sin(ph*61+t*40)*Math.sin(t*170+ph*23);haut(t,ph,m<.04?-.012:-.004+dicke(t,ph)*(1+.22*n),p);const d=(.72+.24*n)*lerp(.75,1,m);k.setRGB(d,d,d);w[0]=ph*1.3;w[1]=t*3})),mt,0,0,0,false));
+ g.add(mesh(geo('bartH'+L.beard,()=>{const P=[],N=[],K=[],U=[],I=[],r=mulberry(17),n=A<1?L.beard==='fein'?300:520:1500;let c=0,vers=0;const o=V3(0,0,0),q=V3(0,0,0),e=V3(0,0,0);
+  while(c<n&&vers++<n*14){const ph=(r()*2-1)*A,t=lerp(t0,t1,r()),m=B(t,ph);if(m<.12||r()>m*1.2)continue;c++;const dk=dicke(t,ph),l=(.03+.022*r())*(A<1?.8:1),a=Math.abs(ph),sch=bartSchnurr(t,a)>.3;// Wuchsrichtung: nach unten, Schnurrbart zur Seite
+   haut(t,ph,dk*.55-.002,o);const dt=sch?.35:1,dp=sch?Math.sign(ph)*1.4:(r()-.5)*.5-(t>.85?ph*.15:0);haut(Math.min(.995,t+l*.9*dt),ph+l*dp*2.4,dk*(sch?1:.95)+.004+.007*r(),q);if(t>.86)q.y-=l*.22;const x=V3(0,1,0).cross(o).normalize(),w=.003+.0016*r(),nn=e.copy(o).normalize(),h=.72+r()*.5,i=P.length/3;
+   const mid=V3(0,0,0).lerpVectors(o,q,.5).addScaledVector(nn,.0035);for(const [z,b] of[[o,1],[mid,.8]])for(const s of[-1,1]){P.push(z.x+x.x*w*b*s,z.y+x.y*w*b*s,z.z+x.z*w*b*s);N.push(nn.x+x.x*s*.5,nn.y,nn.z+x.z*s*.5);K.push(h,h,h);U.push(s*.02+r(),b)}P.push(q.x,q.y,q.z);N.push(nn.x,nn.y,nn.z);K.push(h*1.25,h*1.25,h*1.25);U.push(r(),0);I.push(i,i+1,i+2,i+1,i+3,i+2,i+2,i+3,i+4)}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(K,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);return G}),mt,0,0,0,false))}
+// Ohr mit Rand, Muschel und Läppchen; schließt hinten am Kopf an
+const OHRT=.553,OHRP=1.66;
+function ohr(s){return geo('mohr'+s,()=>surf(18,34,(u,v,p,k)=>{const a=v*TAU*s,c=Math.cos(a),n=Math.sin(a),f=u<.72?u/.72:1,h=u<.72?0:(u-.72)/.28,lo=Math.max(0,-c),R=f*(1-h*.5),y=.083*c*R*(1-.04*lo),z=-.052*n*R*(1-.36*lo*lo)-.012*c*R;
+ const rand=glk(f,.86,.12),mu=glk(f,0,.55)*(1-.55*lo*f);p.set(s*((u<.72?.016+.0125*rand*(1-.45*lo)-.021*mu+.006*glk(Math.hypot(y+.01,z-.028),0,.016):.018-.05*h)+.0),y,z);const d=1-.32*mu*(u<.72?1:0)-.1*glk(f,.6,.1)*(u<.72?1:0);k.setRGB(lerp(1,d,.55)*1.0,d*.96,d*.94)}))}
 function buildFace(head,L){
- const hg=geo('headF',()=>surf(40,56,(u,v,p,k,w)=>{const ph=(v-.5)*TAU;skull(u*PI,ph,0,p);w[0]=.5+ph/PI;w[1]=1-u}));
- const open=new THREE.MeshStandardMaterial({map:faceTex(L,0),roughness:.48}),shut=new THREE.MeshStandardMaterial({map:faceTex(L,1),roughness:.48});const f=mesh(hg,open);head.add(f);
- const skin=T(L.skin,'clay',{roughness:.48}),g=new THREE.Group();head.add(g);
- const n=mesh(sph(.036,16,12),M(mixC(L.skin,'#ff7a62',.16),{roughness:.45}),0,-.105,HR*.975,false);n.scale.set(1.12,.86,.8);g.add(n);
- for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*HR*1.0,-.035,-.015);e.rotation.set(0,-s*.35,s*.12);const a=mesh(sph(.074,16,12),M(L.skin,{roughness:.48}));a.scale.set(.42,1,.74);e.add(a);const i=mesh(sph(.05,12,10),M(mixC(L.skin,'#c8452e',.32),{roughness:.5}),s*.014,.002,.012,false);i.scale.set(.42,1,.72);e.add(i);g.add(e)}
- const bd=L.beard||'none',hm=hairM(L.hairC);
- if(bd==='dicht')bartDicht(g,L);if(L.glitzer)glitzerSteine(g);
- if(bd==='voll'||bd==='kinn'){const full=bd==='voll',A=full?1.5:.62;g.add(mesh(geo('bart'+bd,()=>surf(16,44,(u,v,p,k,w)=>{const ph=(v*2-1)*A,a=Math.abs(ph)/A;const t0=full?lerp(.735,.5,Math.pow(a,1.6)):.76,t1=full?lerp(.99,.66,Math.pow(a,1.7)):.95;const e=(full?.075:.05)*Math.pow(Math.sin(Math.min(1,u*1.04)*PI),.55)*(1-a*.6),c=.5+.5*Math.cos(ph*15+u*2);skull(lerp(t0,t1,u)*PI,ph,e+c*.012*Math.sin(u*PI)-.004,p);p.y-=(full?.07:.05)*u*u*(1-a*a);const d=.7+.32*c;k.setRGB(d,d,d);w[0]=ph*1.4;w[1]=u*.7})),hm))}
- if(bd==='schnurr'||bd==='voll'||bd==='kinn')for(const s of[-1,1])g.add(mesh(strand('schn'+s,[V3(0,-.158,.318),V3(s*.05,-.156,.322),V3(s*.1,-.18,.3),V3(s*.142,-.176,.272)],u=>.034*Math.pow(Math.sin(PI*(.22+u*.76)),.8)+.004,{flat:.8,n:10}),hm,0,0,0,false));
+ // Netz ist im Gesicht dicht, am Hinterkopf grob
+ const hg=geo('headF',()=>surf(74,84,(u,v,p,k,w)=>{const q=v-.5,ph=TAU*(q-.112*Math.sin(TAU*q)),t=u-.105*(Math.sin(TAU*(u-.6))+.5878);haut(t,ph,0,p);w[0]=.5+ph/GPH/2;w[1]=1-(t-GT0)/(GT1-GT0)}));
+ const open=new THREE.MeshStandardMaterial({map:faceTex(L,0),roughness:.5}),shut=new THREE.MeshStandardMaterial({map:faceTex(L,1),roughness:.5});const f=mesh(hg,open);head.add(f);
+ const g=new THREE.Group();head.add(g);
+ for(const s of[-1,1]){const e=skull(OHRT*PI,s*OHRP,-.006),o=mesh(ohr(s),M(mixC(L.skin,'#ff7a5a',.07),{roughness:.5}),e.x,e.y,e.z);o.rotation.set(-.1,-s*.42,s*.1);g.add(o)}
+ bartBau(g,L);if(L.glitzer)glitzerSteine(g);
  const ac=L.acc||'none';
  if(ac!=='none'){const eck=ac==='eckig',fr=M(ac==='sonne'?'#33241f':eck?'#6a3526':'#d9a441',{roughness:.3,metalness:ac==='brille'?.25:0});
-  // Fassung folgt der Rundung des Gesichts: Punkt auf dem Glas (a, b) -> Kopfoberfläche mit Abstand
-  const RX=eck?.1:.094,RY=eck?.076:.09,Q=eck?.5:.96,at=(s,x,y,e)=>{const p=skull(.55*PI,s*.42,.05+e),c=Math.cos(s*.36),n=Math.sin(s*.36);return V3(p.x+x*c,p.y+y,p.z-x*n)},po=v=>Math.sign(v)*Math.pow(Math.abs(v),Q);
-  for(const s of[-1,1]){g.add(mesh(geo('fass'+eck+s,()=>surf(44,8,(u,v,p)=>{const a=u*TAU,b=v*TAU,r=.0095,k=1+Math.cos(b)*r/.085;p.copy(at(s,po(Math.cos(a))*RX*k,po(Math.sin(a))*RY*k,Math.sin(b)*r))})),fr,0,0,0,false));
+  // Fassung folgt der Rundung des Gesichts und ruht auf dem Nasenrücken
+  const RX=eck?.093:.086,RY=eck?.066:.08,Q=eck?.5:.96,mi=[-1,1].map(s=>skull((GAH+.004)*PI,s*(GA+.005),.03)),at=(s,x,y,e)=>{const p=mi[s<0?0:1],c=Math.cos(s*.2),n=Math.sin(s*.2);return V3(p.x+x*c+e*n,p.y+y,p.z-x*n+e*c)},po=v=>Math.sign(v)*Math.pow(Math.abs(v),Q);
+  for(const s of[-1,1]){g.add(mesh(geo('fass'+eck+s,()=>surf(52,10,(u,v,p)=>{const a=u*TAU,b=v*TAU,r=.0088,k=1+Math.cos(b)*r/.08;p.copy(at(s,po(Math.cos(a))*RX*k,po(Math.sin(a))*RY*k,Math.sin(b)*r))})),fr,0,0,0,false));
    if(ac==='sonne')g.add(mesh(geo('glas'+s,()=>surf(6,32,(u,v,p,k)=>{const a=v*TAU;p.copy(at(s,Math.cos(a)*RX*u,Math.sin(a)*RY*u,.012*(1-u*u)));const h=.5+.5*Math.sin(a)*u,sh=Math.exp(-Math.pow((Math.sin(a)*u*.7+Math.cos(a)*u*.7-.35)/.13,2))*.35;k.setRGB(.16-.08*h+sh,.09-.03*h+sh,.1+.02*h+sh)})),M('#ffffff',{roughness:.14,side:THREE.DoubleSide}),0,0,0,false));
-   const o=at(s,s*RX,.018,0);g.add(mesh(strand('bug'+eck+s,[o,skull(.525*PI,s*1.02,.03),skull(.51*PI,s*1.32,.026),skull(.505*PI,s*1.62,.03)],u=>.0085,{n:14,seg:8}),fr,0,0,0,false))}
-  const i0=at(-1,RX,.012,0),i1=at(1,-RX,.012,0);g.add(mesh(strand('steg'+eck,[i0,V3(0,i0.y+.016,i0.z+.026),i1],u=>.0085,{n:10,seg:8}),fr,0,0,0,false))}
- if(bd==='fein'){// schmaler Schnurrbart mit hochgezogenen Spitzen, kleiner Bart unter der Lippe
-  for(const s of[-1,1])g.add(mesh(strand('fein'+s,[skull(.652*PI,s*.03,.002),skull(.66*PI,s*.13,.006),skull(.67*PI,s*.26,.005),skull(.664*PI,s*.36,.005),skull(.65*PI,s*.405,.005)],u=>.0145*Math.pow(1-u,.62)*(.72+.6*Math.min(1,u*4)*(1-u*.4))+.0025,{flat:.62,n:18,seg:10,rid:4}),hm,0,0,0,false));
-  g.add(mesh(strand('fliege',[skull(.75*PI,0,-.002),skull(.762*PI,0,.004),skull(.776*PI,0,.004),skull(.789*PI,0,.0)],u=>.019*Math.pow(1-u,.6)+.002,{flat:.42,n:10,seg:10,rid:4}),hm,0,0,0,false))}
- if(L.ohrring){const o=mesh(tor(.026,.0062,TAU,10,24),M('#e2e6ec',{roughness:.22,metalness:.45}),L.ohrring*HR*1.045,-.125,.004,false);o.rotation.y=1.2;g.add(o)}
- bake(g);head.userData.face=f;head.userData.open=open;head.userData.shut=shut;if(L.zwinkert)head.userData.wink=new THREE.MeshStandardMaterial({map:faceTex(L,2),roughness:.48})}
-// Kurzer, dichter Vollbart: liegt eng an, Koteletten laufen bis zu den Ohren aus, dazu ein gestutzter Schnurrbart
-function bartDicht(g,L){const hm=hairM('#ffffff'),B=C(mixC(L.hairC,'#1e120c',.3)),H=C(L.skin);g.add(mesh(geo('bartD'+L.hairC+L.skin,()=>surf(30,110,(u,v,p,k,w)=>{const A=1.6,ph=(v*2-1)*A,a=Math.abs(ph),mund=Math.exp(-Math.pow(a/.27,4)),t0=.75-.08*smooth3(.2,.36,a)+.016*smooth3(.5,.8,a)-.18*smooth3(.85,1.5,a),t1=lerp(.925,.655,Math.pow(a/A,2.1)),r=Math.min(1,u/.12)*Math.min(1,(1-u)/.1)*Math.min(1,(A-a)/.12),fr=Math.sin(ph*64+u*6)*.5+Math.sin(ph*37-u*11)*.5;skull((lerp(t0,t1,u)+.004*Math.sin(ph*47)*(1-u))*PI,ph,-.004+r*(.0125+.003*fr+.006*Math.exp(-Math.pow(a/.4,2))*smooth3(.2,.8,u)),p);
-  k.copy(H).lerp(B,smooth3(-.05,.24,u+.05*fr)*smooth3(0,.13,A-a)).multiplyScalar(1+.24*fr*smooth3(.1,.3,u));w[0]=ph*1.6;w[1]=u*.8})),hm));
- const sm=hairM(mixC(L.hairC,'#1e120c',.3));for(const s of[-1,1])g.add(mesh(strand('schnD'+s,[skull(.668*PI,-s*.02,.001),skull(.664*PI,s*.1,.006),skull(.668*PI,s*.21,.007),skull(.677*PI,s*.32,.005),skull(.683*PI,s*.42,.001)],u=>.0225*Math.pow(Math.sin(PI*(.3+u*.55)),.8)+.002,{flat:.5,n:16,seg:10,rid:5}),sm,0,0,0,false))}
+   const o=at(s,s*RX,.02,0);g.add(mesh(strand('bug'+eck+s,[o,V3(lerp(o.x,s*.272,.75),o.y,o.z-.05),skull(.5*PI,s*1.25,.02),skull(.505*PI,s*1.62,.014)],u=>.0075,{n:16,seg:8}),fr,0,0,0,false))}
+  const i0=at(-1,RX,.016,0),i1=at(1,-RX,.016,0),nr=haut(.5,0,.0115);g.add(mesh(strand('steg'+eck,[i0,V3(0,i0.y+.012,Math.max(nr.z,i0.z+.008)),i1],u=>.008,{n:12,seg:8}),fr,0,0,0,false))}
+ if(L.ohrring){const e=skull(OHRT*PI,L.ohrring*OHRP,-.006),o=mesh(tor(.024,.006,TAU,10,24),M('#e2e6ec',{roughness:.22,metalness:.45}),e.x+L.ohrring*.022,e.y-.1,e.z+.006,false);o.rotation.y=1.2;g.add(o)}
+ bake(g);head.userData.face=f;head.userData.open=open;head.userData.shut=shut;if(L.zwinkert)head.userData.wink=new THREE.MeshStandardMaterial({map:faceTex(L,2),roughness:.5})}
 // Geschliffene Schmucksteine im Gesicht: ein Netz für alle, jede Facette mit eigenem Lichtwert
 function glitzerSteine(g){g.add(mesh(geo('glitz',()=>{const P=[],C0=[],U=[],I=[],q=new THREE.Color(),F=['#ff5fa8','#a4e034','#ffb03a','#45c3f0','#c9a2ff','#ff7a4a','#f4f2ff','#2fc7a2'],S=[[-.34,.622,.0085],[-.47,.612,.0105],[-.6,.6,.0085],[-.54,.642,.0075],[-.7,.622,.0095],[-.79,.58,.007],[-.8,.5,.0075],
   [.33,.625,.0075],[.44,.612,.0105],[.57,.602,.008],[.5,.642,.009],[.66,.628,.0105],[.75,.592,.0075],[.82,.53,.0085],[.8,.455,.007],[.68,.405,.009],[.54,.38,.0075]];
- S.forEach(([a,t,r],i)=>{const m=skull(t*PI,a,0),n=skull(t*PI,a,.1).sub(m).normalize(),x=V3(0,1,0).cross(n).normalize(),y=V3(0,0,0).crossVectors(n,x),c=F[(i*5+(i>>2))%8],pt=(k,R,h)=>{const w=(k+(h>.5?.5:0))/6*TAU;return m.clone().addScaledVector(x,Math.cos(w)*R*r).addScaledVector(y,Math.sin(w)*R*r).addScaledVector(n,.003+h*r*.62)};
+ S.forEach(([a,t,r],i)=>{const m=haut(t,a,0),n=haut(t,a,.1).sub(m).normalize(),x=V3(0,1,0).cross(n).normalize(),y=V3(0,0,0).crossVectors(n,x),c=F[(i*5+(i>>2))%8],pt=(k,R,h)=>{const w=(k+(h>.5?.5:0))/6*TAU;return m.clone().addScaledVector(x,Math.cos(w)*R*r).addScaledVector(y,Math.sin(w)*R*r).addScaledVector(n,.003+h*r*.62)};
   const tri=(A,B,D,l)=>{q.set(c).convertSRGBToLinear();if(l>1)q.lerp(new THREE.Color(1,1,1),l-1);else q.multiplyScalar(l);for(const p of[A,B,D]){P.push(p.x,p.y,p.z);C0.push(q.r,q.g,q.b);U.push(0,0);I.push(I.length)}};
   for(let k=0;k<6;k++){const l=.62+.75*Math.abs(Math.sin(k*2.1+i));tri(pt(k,1,-.3),pt(k+1,1,-.3),pt(k,.62,1),l);tri(pt(k+1,1,-.3),pt(k+1,.62,1),pt(k,.62,1),l*.82+.1);tri(pt(k,.62,1),pt(k+1,.62,1),m.clone().addScaledVector(n,.003+r*.62),k===1?1.75:k===2?1.4:1.1)}});
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C0,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();return G}),M('#ffffff',{roughness:.2}),0,0,0,false))}
