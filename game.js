@@ -2206,7 +2206,7 @@ function mkHouse(wall,roof,sign,o={}){const g=new THREE.Group(),W=3.1,H=o.og?3.2
  if(!sign){const r=mesh(tor(.17,.05,TAU,8,22),M('#d8b58c'),0,H+.77,D/2+.05);g.add(r);const w=mesh(cyl(.16,.16,.04,20),winMat,0,H+.77,D/2+.03,false);w.rotation.x=PI/2;g.add(w)}
  if(!(o.wand&&o.wand.art)&&!o.og)[[-1.3,.55,.38],[1.05,1.97,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
  lampAt(g,-.8,bo(-.8,D/2+.48)-.008,D/2+.48,1.05);[[.0,2.0,.36],[.12,2.58,.31],[-.08,3.1,.33]].forEach(([x,z,r],i)=>{const m=mesh(trittGeo(i%4,'#e9d3ac'),ROCKH,x,.03+bo(x,z),z);m.scale.set(r/.35,1,r/.35*.8);m.rotation.y=i*.35;g.add(m)});
- [[-1.72,2.24,'#f58fa8',0],[2.02,2.16,'#f58fa8',1],[2.3,.5,'#f4705c',2],[-2.3,.52,'#fff6e6',1],...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),[1.2,-2.25,'#fff6e6',2]].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
+ [[-1.72,2.24,'#f58fa8',0],[2.02,2.16,'#f58fa8',1],...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),[-2.3,.52,'#fff6e6',1],...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),[1.2,-2.25,'#fff6e6',2]].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
  return bake(g)}
 // Fahne aus Stoff: am Mast fest, Wellen wandern zum freien Ende, bei Flaute sinkt sie herab. Alle Fahnen teilen sich ein Netz.
 const FAHNE={ph:0,w:.6,a:0,nu:18,nv:6};
@@ -2469,7 +2469,7 @@ function refreshBuildings(){
  putHome();
  if(S.built.shop){put('shop',mkStall(),POS.shop[0],POS.shop[1]);put('salon',mkSalon(),POS.salon[0],POS.salon[1],.14)}
  const VH={mira:['#ffe6d2','#d9665a',.16],bruno:['#f6e0b8','#b5602c',-.16],pip:['#fff0d6','#c9702f',-.12],dawson:['#f4e6d6','#4d6a86',DAWA],cole:['#f8eadf','#7c668f',COLA]};
- for(const v of S.villagers)put('h_'+v,mkHouse(VH[v][0],VH[v][1],0,{wo:[...POS[v],VH[v][2]],ohneGelb:v==='dawson'}),POS[v][0],POS[v][1],VH[v][2]);
+ for(const v of S.villagers)put('h_'+v,mkHouse(VH[v][0],VH[v][1],0,{wo:[...POS[v],VH[v][2]],ohneGelb:v==='dawson',treppe:v==='pip'}),POS[v][0],POS[v][1],VH[v][2]);
  if(S.villagers.includes('mira'))put('flor',mkFlor(),...POS.flor);
  put('lh',mkLighthouse(S.built.lh),LH[0],LH[1],0);
  staticCol();refreshNPCs();bodenAO();
@@ -3842,9 +3842,12 @@ function mkFeld(x0,z0,n,fuell){const lo=new Uint8Array(n*n).fill(255),hi=new Uin
  const les=(f,x,z)=>{const u=clamp((x-x0)*10-.5,0,n-1.01),v=clamp((z-z0)*10-.5,0,n-1.01),i=u|0,j=v|0,a=u-i,b=v-j,k=j*n+i;return((f[k]*(1-a)+f[k+1]*a)*(1-b)+(f[k+n]*(1-a)+f[k+n+1]*a)*b)/250-.03};
  return{lo:(x,z)=>les(lo,x,z),hi:(x,z)=>les(hi,x,z)}}
 function moebelIn(where,setz){for(const p of W.placed)if(p.where===where&&!FURN[p.o.id].flat)for(const [x,y,z] of form(p.o.id)){const [a,b]=drehR(p.o.r,x,z);setz(p.x+a,y,p.z+b)}}
+// Treppe zum Plateau: Laternenpfosten und Mauern als Hindernis, damit alle mit Abstand daran vorbeigehen
+function aufgangIn(setz){const block=(s0,s1,l0,l1,y)=>{for(const v of[-1,1])for(let s=s0;s<s1+.04;s+=.05)for(let l=l0;l<l1+.04;l+=.05)setz(...((q)=>[q[0],y,q[1]])(aufP(Math.min(s,s1),v*Math.min(l,l1))))};
+ block(3.33,3.87,1.1,1.64,.5);block(3.47,3.73,1.24,1.5,1.3);block(-.4,3.4,1.24,1.54,.5);block(-.4,3.4,1.5,1.54,1.3)}
 function feld(){const w=P.in?'in':'out';if(HIND[w])return HIND[w];
  return HIND[w]=P.in?mkFeld(RX-4,RZ-4,80,setz=>{moebelIn('in',setz);const alt=ROOMW.map(q=>q.g.scale.y);ROOMW.forEach(q=>q.g.scale.y=1);room.updateMatrixWorld(true);for(const q of ROOMW)punkte(q.g,room,(x,y,z)=>setz(RX+x,y,RZ+z));ROOMW.forEach((q,i)=>q.g.scale.y=alt[i])})
- :mkFeld(-32,-32,640,setz=>{moebelIn('out',setz);for(const k in W.bld){const o=W.bld[k],q=new THREE.Group();q.position.y=o.position.y;q.updateMatrixWorld(true);punkte(o,q,setz)}})}
+ :mkFeld(-32,-32,640,setz=>{moebelIn('out',setz);aufgangIn(setz);for(const k in W.bld){const o=W.bld[k],q=new THREE.Group();q.position.y=o.position.y;q.updateMatrixWorld(true);punkte(o,q,setz)}})}
 // Wie tief steckt jemand mit Körperradius rb und Kopfradius rh im Hindernis? <=0 heißt frei
 const eng=(x,z,rb,rh)=>{const f=feld();return Math.max(rb-f.lo(x,z),rh?rh-f.hi(x,z):-9)};
 // Kopfradius mit Frisur und Hut
