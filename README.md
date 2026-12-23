@@ -231,6 +231,7 @@ Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sic
 - **78 Möbel und Deko-Objekte** für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
 - **24 Tapeten und 20 Böden** zur Auswahl mit Vorschau, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, in der Wanne baden, duschen, in der Hängematte entspannen, Klavier spielen, an Radio und Jukebox die Musik an- und ausschalten, sich an der Kommode umziehen
+- **Paarfoto für den Nachttisch:** Nachttisch antippen und ein Foto von dir und deinem Lieblingsmenschen aufstellen, mit Rahmen in Gold, Rosa, Himmelblau oder Mintgrün
 
 ### Deko-Modus
 Du öffnest ihn im Muschelfon unter „Deko“. Wähle ein Objekt und zieh es mit dem Finger oder der Maus an seinen Platz.
