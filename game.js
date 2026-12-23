@@ -1311,7 +1311,7 @@ function weihBaum(){const o=baked('weihnacht',g=>{const r=mulberry(24);let nr=0;
   if(i<5)for(let k=i%2;k<n-1;k+=2){const q=.18-.016*i,p=P(k/n*TAU,.93,q*.85);weihTeil(g,sph(q,14,10).clone(),WFARB[nr++%5],p.x,p.y,p.z,.1,0);weihTeil(g,cyl(q*.24,q*.28,q*.3,6).clone(),'#f0c860',p.x,p.y+q*1.05,p.z,.2,0)}
   if(i<5){const L=[];for(let k=0;k<=36;k++)L.push(P(k/36*TAU,.52+.05*Math.sin(k/36*TAU*n),.05));weihTeil(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),n*5,.036-.003*i,4),'#f2b632',0,0,0,.12,0)}
   const N=[13,11,9,7,5,3][i];for(let k=0;k<N;k++){const p=P((k+.3*r())/N*TAU,.74,.07);weihTeil(g,sph(.078-.005*i,8,6).clone(),WFARB[(k+i*2)%5],p.x,p.y,p.z,1,r())}});
- weihTeil(g,sternForm(.4),'#ffcb3d',0,4.42,0,.8,.1)});o.visible=WETT.jz.x>.5;return o}
+ weihTeil(g,sternForm(.4),'#ffcb3d',0,4.3,0,.8,.1);/* Tülle: steckt auf der Baumspitze und hält den Stern */weihTeil(g,cyl(.034,.085,.24,12).clone(),'#f0b93a',0,4.09,0,.3,.1)});o.visible=WETT.jz.x>.5;return o}
 // Schmuck an- und abhängen, wenn die Jahreszeit wechselt
 const WKETTE={s:new THREE.Group(),w:new THREE.Group(),von:0,bis:0,pt:null};
 function weihnacht(an){for(const t of W.trees)if(t.g.userData.weih)t.g.userData.weih.visible=an;WKETTE.s.visible=!an;WKETTE.w.visible=an;if(!WKETTE.pt)return;const A=WKETTE.pt.geometry.attributes.color,k=new THREE.Color();for(let i=0;i<A.count;i++){k.copy(C(an&&i>=WKETTE.von&&i<WKETTE.bis?WFARB[(i-WKETTE.von)%5]:'#ffbe5c'));A.setXYZ(i,k.r,k.g,k.b)}A.needsUpdate=true}
