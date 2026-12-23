@@ -21,6 +21,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Läden und Taler](#läden-und-taler)
 - [Das Muschelfon](#das-muschelfon)
 - [Tag und Nacht](#tag-und-nacht)
+- [Jahreszeiten und Wetter](#jahreszeiten-und-wetter)
 - [Spielstand und Einstellungen](#spielstand-und-einstellungen)
 - [Technik](#technik)
 
@@ -309,6 +310,18 @@ Dein Handy auf der Insel:
 
 ## Tag und Nacht
 Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends ändern sich Himmel, Wolken und Licht. Nachts steht der Mond am Himmel. Nachts funkeln Sterne und Glühwürmchen, Laternen und Fenster leuchten, und der reparierte Leuchtturm strahlt warm über die Insel.
+
+## Jahreszeiten und Wetter
+Auf Lumina ist dieselbe Jahreszeit wie im Kalender. Alle zwei Stunden kann sich das Wetter ändern, immer passend zur Jahreszeit.
+
+| Jahreszeit | So sieht es aus |
+|---|---|
+| Winter (Dezember bis Februar) | Schnee auf Wiese, Bäumen und Dächern, oft schneit es. Alle Tannen sind Weihnachtsbäume, und am Hauptplatz hängt eine bunte Weihnachtslichterkette. |
+| Frühling (März bis Mai) | Viele Bäume blühen rosa, Blütenblätter schweben durch die Luft, dazwischen kurze Regenschauer. |
+| Sommer (Juni bis August) | Meist Sonne und blauer Himmel, selten ein Sommerregen. |
+| Herbst (September bis November) | Buntes Laub, fallende Blätter, Regen und manchmal Nebel. |
+
+In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 
 ## Spielstand und Einstellungen
 - **Automatisch gespeichert:** Dein Fortschritt liegt nur auf deinem Gerät. Es gibt kein Konto und keine Anmeldung.
