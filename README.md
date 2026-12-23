@@ -218,6 +218,8 @@ Beim Umarmen und Küssen treten beide Figuren aufeinander zu. Große Hüte nehme
 
 Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
 
+Kinder wachsen in drei echten Tagen heran: Kind, Teenager, erwachsen. Mit 18 entscheidest du, ob dein Kind bei dir wohnen bleibt oder in die weite Welt zieht. Unter „Freunde & Familie“ kannst du es jederzeit wieder nach Hause einladen.
+
 Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir.
 
 Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreundet sein, mehr nicht.
