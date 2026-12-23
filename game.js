@@ -2320,6 +2320,8 @@ function spawnNature(){
  // eine Tanne macht Platz für Coles Haus
  {const t=W.trees.find(t=>t.id==='t8'),c=t&&col.find(c=>c.x===t.x&&c.z===t.z);if(t){t.x=20.7;t.z=-3.3;t.g.position.set(t.x,hAt(t.x,t.z),t.z);if(c){c.x=t.x;c.z=t.z}}}
  buildCoast();buildDecor();kleinkram();
+ // der Birnbaum neben der Treppe lässt den Aufgang frei
+ {const t=W.trees.find(t=>t.id==='t13'),c=t&&col.find(c=>c.x===t.x&&c.z===t.z);if(t){t.x=3.9;t.z=9;t.g.position.set(t.x,hAt(t.x,t.z),t.z);if(c){c.x=t.x;c.z=t.z}}}
  // mitten in der Felswand des Plateaus wächst kein Baum mehr
  {const t=W.trees.find(t=>t.id==='t32');if(t){world.remove(t.g);W.trees=W.trees.filter(q=>q!==t);colWeg(t.x,t.z)}}
 }
@@ -2360,7 +2362,7 @@ function mkAufgang(){const g=new THREE.Group(),r=mulberry(727),D=steinNeu(),{n,d
  const RH=.265;for(const s of[-1,1])for(let k=0;k<7;k++){const y=(k+1)*RH,e=Math.min(3.42,(1-(y-.34)/1.6)*3.4-.1);let a=-.42-(k%2)*.16;while(a<e-.12){let b=Math.min(e,a+.4+r()*.26);if(e-b<.2)b=e;const o=r()*.03,P=q(a+.008,b-.008,s*(w+.005),s*(w+.33+o),.012);steinIn(D,P,y-RH-(k?0:.15),y-.008+(r()-.5)*.012,pick(['#b99a78','#a98c70','#c4a586','#cdb08c','#b3a18e'],r),r,.02);a=b}}
  for(const s of[-1,1]){const c=s*(w+.17);for(let k=0;k<3;k++)steinIn(D,q(3.38,3.82,c-.22,c+.22,.03),k*.25-(k?0:.15),(k+1)*.25-.008,pick(['#b99a78','#c4a586','#a98c70'],r),r,.03);steinIn(D,q(3.33,3.87,c-.27,c+.27,.02),.75,.85,'#dcc4a4',r,.03);lampAt(g,3.6,.85,c,.85)}
  g.add(mesh(steinGeo(D),ROCKH));g.position.set(AUF.x,LAND,AUF.z);g.rotation.y=AUF.ry;
- [[4.05,1.75,.62,0],[4,-1.8,.55,1]].forEach(([a,l,s,i])=>{const [x,z]=aufP(a,l),b=mkBush(i,i?'#fff6e6':'#f58fa8');b.position.set(x,hAt(x,z)-.03,z);b.scale.setScalar(s);b.rotation.y=i*2;world.add(b)});return g}
+ return g}
 // Unbewegliche Gruppen, die nah beieinander stehen, je Material in einem Rutsch zeichnen (Felder von q Metern)
 function buendeln(L,ziel,q){const F=new Map(),v=new THREE.Vector3(),nm=new THREE.Matrix3();for(const b of L){b.updateMatrixWorld(true);b.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.basis||o.geometry,k=[Math.floor(b.position.x/q),Math.floor(b.position.z/q),o.material.uuid].join();let e=F.get(k);if(!e)F.set(k,e={m:o.material,n:0,l:[]});e.l.push([g,o.matrixWorld]);e.n+=g.attributes.position.count})}
  for(const e of F.values()){const P=new Float32Array(e.n*3),N=new Float32Array(e.n*3),U=new Float32Array(e.n*2),C=new Float32Array(e.n*3).fill(1),L=e.m.feld?new Uint8Array(e.n*4):null,I=[],B=new THREE.Box3();let o=0;for(const [g,m] of e.l){const a=g.attributes,n=a.position.count;nm.getNormalMatrix(m);
@@ -3908,6 +3910,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
   S.pfl=(S.pfl||[]).filter(p=>{if(!bei(p.x,p.z,ITEMS[p.k]&&ITEMS[p.k].baum?1.2:.3))return true;if(!p.s&&ITEMS[p.k])S.inv[p.k]=(S.inv[p.k]|0)+1;return false});saveT=1};
  if(!S.villagers.includes('dawson')){S.villagers.push('dawson');if(S.created)GM.neuDaw=1;raeumen(beiDaw)}
  if(!S.coleP){S.coleP=1;raeumen(beiCole)}
+ if(!S.birnP){S.birnP=1;if(!(S.baum&&S.baum.t13===2))raeumen((x,z,m)=>Math.hypot(x-3.9,z-9)<.6+m)}// neuer Platz des Birnbaums
  if(!S.flor){S.flor=1;S.outdoor=S.outdoor.filter(o=>{if(!FURN[o.id]||!cellsFor(o.x,o.z,FURN[o.id].fp,o.r).c.some(c=>imFlor(c[0],c[1],.5)))return true;S.inv[o.id]=(S.inv[o.id]|0)+1;return false});saveT=1}
  if(!Array.isArray(S.hairs))S.hairs=HAIR_FREE.slice();HAIR_FREE.forEach(k=>S.hairs.includes(k)||S.hairs.push(k));S.look=Object.assign({g:'d',eyeC:EYEC[0],beard:'none',acc:'none'},S.look);if(S.pet===undefined)S.pet={type:'dog',c:'#c98a4a',n:'Bello'};if(!HAIR[S.look.hair])S.look.hair='kurz';if(!S.hairs.includes(S.look.hair))S.hairs.push(S.look.hair);if(!Array.isArray(S.hcols))S.hcols=[];if(S.story>=9&&!S.hairs.includes('flecht'))S.hairs.push('flecht');if(!EYES[S.look.eyes])S.look.eyes='rund';
  {const d=new Date(),dk=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(S.lastDay!==dk){const first=!S.days;S.days=(S.days|0)+1;S.lastDay=dk;if(!first&&S.built.shop){const nw=Object.keys(HAIR).filter(k=>HAIR[k].day===S.days);if(nw.length)GM.newHair=nw.map(k=>HAIR[k].n).join(' & ')}}}
