@@ -617,7 +617,7 @@ function strand(key,pts,w,o={}){return geo('st'+key,()=>{const cu=new THREE.Catm
  for(let i=0;i<=n;i++){const t=cu.getTangent(i/n),Nn=V3(0,0,0).crossVectors(t,B).normalize();B=V3(0,0,0).crossVectors(Nn,t).normalize();fr.push([cu.getPoint(i/n),B.clone(),Nn])}
  return surf(n,o.seg||12,(u,v,p,k,q)=>{const i=Math.round(u*n),a=v*TAU,f=fr[i],R=w(u)*(1+.1*Math.cos(a*(o.rid||3)+u*(o.tw||0))),c=Math.cos(a)*R,s=Math.sin(a)*R*(o.flat||1);p.copy(f[0]).addScaledVector(f[1],c).addScaledVector(f[2],s);const d=.8+.2*Math.cos(a*(o.rid||3)+u*(o.tw||0))+.16*Math.exp(-Math.pow((u-.3)/.16,2));k.setRGB(d,d,d);q[0]=v*1.2;q[1]=u*1.5})})}
 const hairM=c=>T(c,'hair',{roughness:.6,side:THREE.DoubleSide}),HELL=c=>new THREE.Color(c).getHSL({}).l;
-const haarTon=c=>mixC(c,'#9a6a44',.12*smooth3(.42,.16,HELL(c))),lockM=c=>M(haarTon(c),{roughness:.62,side:THREE.DoubleSide});// dunkles Haar bekommt etwas Wärme
+const haarTon=c=>mixC(c,'#b8693a',.2*smooth3(.42,.16,HELL(c))*smooth3(.1,.3,new THREE.Color(c).getHSL({}).s)),lockM=c=>M(haarTon(c),{roughness:.62,side:THREE.DoubleSide});// dunkles Haar bekommt etwas Wärme
 const rosig=c=>mixC(c,'#f2917c',.1+.14*smooth3(.35,.8,HELL(c)));
 // ---------- Gesicht ----------
 function faceTex(L,shut){const key='fc'+[L.skin,L.eyes,L.eyeC,L.hairC,L.g==='w',L.beard&&L.beard!=='none',L.markant,L.glitzer,shut].join();return geo(key,()=>canvasTex(512,512,(x,s)=>{
@@ -659,19 +659,25 @@ function faceTex(L,shut){const key='fc'+[L.skin,L.eyes,L.eyeC,L.hairC,L.g==='w',
  // Dreitagebart
  if(L.beard==='stoppel'){const r=mulberry(3);x.fillStyle=mixC(L.hairC,sk,.25);for(let i=0;i<1500;i++){const p=(r()-.5)*2.7,t=.66+r()*.24,k=Math.hypot(p*.62,(t-.7)*16);if(Math.abs(p)<.95&&t<.68+Math.abs(p)*.02||Math.hypot(p*3.2,(t-.705)*24)<.75)continue;x.globalAlpha=.55;x.fillRect(X(p),Y(t),2.1,3)}x.globalAlpha=1}
  }))}
-function buildFace(head,L){
+function buildFace(head,L){head.userData.bart=[];
  const hg=geo('headF',()=>surf(40,56,(u,v,p,k,w)=>{const ph=(v-.5)*TAU;skull(u*PI,ph,0,p);w[0]=.5+ph/PI;w[1]=1-u}));
  const open=new THREE.MeshStandardMaterial({map:faceTex(L,0),roughness:.48}),shut=new THREE.MeshStandardMaterial({map:faceTex(L,1),roughness:.48});const f=mesh(hg,open);head.add(f);
  const skin=T(L.skin,'clay',{roughness:.48}),g=new THREE.Group();head.add(g);
  const n=mesh(sph(.036,16,12),M(mixC(L.skin,'#ff7a62',.16),{roughness:.45}),0,-.105,HR*.975,false);n.scale.set(1.12,.86,.8);g.add(n);
- for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*HR*1.0,-.035,-.015);e.rotation.set(0,-s*.35,s*.12);const a=mesh(sph(.074,16,12),M(L.skin,{roughness:.48}));a.scale.set(.42,1,.74);e.add(a);const i=mesh(sph(.05,12,10),M(mixC(L.skin,'#c8452e',.32),{roughness:.5}),s*.014,.002,.012,false);i.scale.set(.42,1,.72);e.add(i);g.add(e)}
+ for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*HR*1.0,-.035,-.015);e.rotation.set(0,-s*.35,s*.12);const a=mesh(s===L.ohrring?geo('ohrlang',()=>{// Ohr mit weichem Läppchen aus einem Stück
+   const G=new THREE.SphereGeometry(.074,32,28),P=G.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y<0){const k=-y/.074;P.setY(i,y*(1+.34*k));P.setZ(i,P.getZ(i)+.012*k*k)}}G.computeVertexNormals();return G}):sph(.074,16,12),M(L.skin,{roughness:.48}));a.scale.set(.42,1,.74);e.add(a);const i=mesh(sph(.05,12,10),M(mixC(L.skin,'#c8452e',.32),{roughness:.5}),s*.014,.002,.012,false);i.scale.set(.42,1,.72);e.add(i);g.add(e)}
  const bd=L.beard||'none',hm=hairM(L.hairC);
- if(bd==='dicht')bartDicht(g,L);if(L.glitzer)glitzerSteine(g);
- if(bd==='voll'||bd==='kinn'){const full=bd==='voll',A=full?1.02:.56,lm=lockM(L.hairC),Lo=[],z=mulberry(7);
-  g.add(mesh(geo('bart'+bd,()=>surf(14,40,(u,v,p,k)=>{const ph=(v*2-1)*A,a=Math.abs(ph)/A,t0=lerp(.742,full?.68:.77,a*a),t1=lerp(.96,full?.8:.86,a*a),e=.03*Math.pow(Math.sin(Math.min(1,u*1.02)*PI),.5)*(1-a*a*.8);skull(lerp(t0,t1,u)*PI,ph,e-.006,p);k.setRGB(.7,.7,.7)})),lm));
-  for(const [t0,t1,n,x,w] of full?[[.8,.985,9,.012,.062],[.765,.915,10,.024,.06],[.725,.845,9,.03,.055]]:[[.8,.96,5,.012,.055],[.77,.9,5,.022,.05]])for(let i=0;i<n;i++){const f=(i+.5)/n*2-1,a=Math.abs(f);Lo.push({p:f*A*.93,t0:lerp(t0,t0-(full?.045:.0),a*a),t1:lerp(t1,t1-(full?.13:.05),a*a),w:w*(1-.3*a*a),d:.5,x:x*(1-.55*a*a),ho:.012,h:.93+z()*.14,dr:-f*.12})}
-  g.add(mesh(locken('ba'+bd,Lo,(l,u,x,o)=>skull(lerp(l.t0,l.t1,u)*PI,l.p+l.dr*u,x,o),{stuf:7}),lm))}
- if(bd==='schnurr'||bd==='voll'||bd==='kinn')for(const s of[-1,1])g.add(mesh(strand('schn'+s,[V3(0,-.158,.318),V3(s*.05,-.156,.322),V3(s*.1,-.18,.3),V3(s*.142,-.176,.272)],u=>.029*Math.pow(Math.sin(PI*(.22+u*.76)),.8)+.004,{flat:.8,n:10,rid:0}),lockM(L.hairC),0,0,0,false));
+ if(L.glitzer)glitzerSteine(g);
+ const bg=L.hair==='glatze'?g:{add:o=>head.userData.bart.push(o)};// wippt mit den Haaren mit
+ if(bd==='voll'||bd==='kinn'||bd==='dicht'){const full=bd!=='kinn',fl=bd==='dicht'?.6:1,A=full?1.06:.56;
+  // Eine weiche, rundum abgerundete Form; die Locken sind als überlappende Blätter hineingeprägt
+  bg.add(mesh(geo('bart'+bd,()=>{const Lo=[];for(const [n,sp,t0,t1,w,x] of full?[[6,.92,.45,1.12,.215,0],[7,1.0,.12,.74,.18,.012],[6,.95,-.25,.4,.2,.022]]:[[4,.85,.4,1.12,.3,0],[4,1.05,-.25,.62,.29,.014]])for(let i=0;i<n;i++)Lo.push([((i+.5)/n*2-1)*sp,t0,t1+.05*((i*3)%2),w,x]);
+   return surf(44,116,(u,v,p,k,W)=>{W[0]=W[1]=0;const f0=v*2-1,f=Math.sin(f0*PI/2)*.6+f0*.4,a=Math.abs(f),run=Math.pow(Math.max(0,1-Math.pow(a,5)),.5),mi=full?lerp(.868,.75,Math.pow(a,1.9)):lerp(.872,.835,a*a),hf=(full?lerp(.122,.082,a):lerp(.1,.07,a*a))*run,U=lerp(-.02,1.02,u),t=mi+(u*2-1)*hf;
+    let h=0,q=.5;for(const [c,t0,t1,w,x] of Lo){const s=(U-t0)/(t1-t0);if(s<0||s>1)continue;const br=w*(s<.45?lerp(.75,1,Math.sin(s/.45*PI/2)):Math.pow(1-Math.pow((s-.45)/.55,2.2),.62)),d=(f-c)/br;if(Math.abs(d)>=1)continue;const ri=Math.max(glk(Math.abs(d),.42,.13),.5*glk(d,0,.1))*smooth3(.05,.35,s),y=x+.034*Math.sqrt(1-d*d)*(1-.2*s)*(1-.16*ri)+.02*s*s;if(y>h){h=y;q=(.84+.3*s-.18*Math.pow(Math.abs(d),4))*(1-.15*ri)*(1+.16*glk(s,.4,.15))}}
+    const rand=Math.pow(clamp(Math.min(u,1-u)/.1,0,1),.5)*Math.pow(run,.6);skull(Math.min(.998,t)*PI,f*A,-.006+(.016+h)*rand*fl,p);p.y-=(full?.036:.026)*u*u*(1-a*a)*(1+.35*Math.sin(f*17+1));const d=(h?q:.62)*(1+.24*u);k.setRGB(d*1.02,d,d*.98)})}),lockM(L.hairC)))}
+ if(bd==='schnurr'||bd==='voll'||bd==='kinn'||bd==='dicht'){const lm=lockM(L.hairC),voll=bd==='voll',Lo=[];// zwei Lagen je Seite, von der Nase nach außen unten geschwungen
+  for(const s of[-1,1])for(const [e,t1,w,x,h] of[[.46,.722,.03,.006,1.0],[.33,.706,.027,.014,1.1]])Lo.push({s,e,t1,w,x,ho:.004,d:.62,h});
+  bg.add(mesh(locken('sb'+bd,Lo,(l,u,x,o)=>skull((lerp(.672,l.t1,Math.pow(u,1.7))+.004*Math.sin(u*PI))*PI,l.s*lerp(-.03,l.e,u),x+.008,o),{stuf:12}),lm,0,0,0,false))}
  const ac=L.acc||'none';
  if(ac!=='none'){const eck=ac==='eckig',fr=M(ac==='sonne'?'#33241f':eck?'#6a3526':'#d9a441',{roughness:.3,metalness:ac==='brille'?.25:0});
   // Fassung folgt der Rundung des Gesichts: Punkt auf dem Glas (a, b) -> Kopfoberfläche mit Abstand
@@ -683,12 +689,11 @@ function buildFace(head,L){
  if(bd==='fein'){// schmaler Schnurrbart mit hochgezogenen Spitzen, kleiner Bart unter der Lippe
   for(const s of[-1,1])g.add(mesh(strand('fein'+s,[skull(.652*PI,s*.03,.002),skull(.66*PI,s*.13,.006),skull(.67*PI,s*.26,.005),skull(.664*PI,s*.36,.005),skull(.65*PI,s*.405,.005)],u=>.0145*Math.pow(1-u,.62)*(.72+.6*Math.min(1,u*4)*(1-u*.4))+.0025,{flat:.62,n:18,seg:10,rid:4}),hm,0,0,0,false));
   g.add(mesh(strand('fliege',[skull(.75*PI,0,-.002),skull(.762*PI,0,.004),skull(.776*PI,0,.004),skull(.789*PI,0,.0)],u=>.019*Math.pow(1-u,.6)+.002,{flat:.42,n:10,seg:10,rid:4}),hm,0,0,0,false))}
- if(L.ohrring){const o=mesh(tor(.026,.0062,TAU,10,24),M('#e2e6ec',{roughness:.22,metalness:.45}),L.ohrring*HR*1.045,-.125,.004,false);o.rotation.y=1.2;g.add(o)}
+ if(L.ohrring){// Creole: ein feiner Ring, der durch das Läppchen geht
+  const q=L.ohrring,e=new THREE.Group(),R=.027;e.position.set(q*HR*1.0,-.035,-.015);e.rotation.set(0,-q*.35,q*.12);
+  const o=mesh(tor(R,.0043,TAU,14,48),M('#eef1f5',{roughness:.16,metalness:.5}),q*.0125,-.0735-R*.86,.009,false);o.rotation.set(0,q*.5,q*.4);e.add(o);g.add(e)}
  bake(g);head.userData.face=f;head.userData.open=open;head.userData.shut=shut;if(L.zwinkert)head.userData.wink=new THREE.MeshStandardMaterial({map:faceTex(L,2),roughness:.48})}
 // Kurzer, dichter Vollbart: liegt eng an, Koteletten laufen bis zu den Ohren aus, dazu ein gestutzter Schnurrbart
-function bartDicht(g,L){const hm=hairM('#ffffff'),B=C(mixC(L.hairC,'#1e120c',.3)),H=C(L.skin);g.add(mesh(geo('bartD'+L.hairC+L.skin,()=>surf(30,110,(u,v,p,k,w)=>{const A=1.6,ph=(v*2-1)*A,a=Math.abs(ph),mund=Math.exp(-Math.pow(a/.27,4)),t0=.75-.08*smooth3(.2,.36,a)+.016*smooth3(.5,.8,a)-.18*smooth3(.85,1.5,a),t1=lerp(.925,.655,Math.pow(a/A,2.1)),r=Math.min(1,u/.12)*Math.min(1,(1-u)/.1)*Math.min(1,(A-a)/.12),fr=Math.sin(ph*64+u*6)*.5+Math.sin(ph*37-u*11)*.5;skull((lerp(t0,t1,u)+.004*Math.sin(ph*47)*(1-u))*PI,ph,-.004+r*(.0125+.003*fr+.006*Math.exp(-Math.pow(a/.4,2))*smooth3(.2,.8,u)),p);
-  k.copy(H).lerp(B,smooth3(-.05,.24,u+.05*fr)*smooth3(0,.13,A-a)).multiplyScalar(1+.24*fr*smooth3(.1,.3,u));w[0]=ph*1.6;w[1]=u*.8})),hm));
- const sm=hairM(mixC(L.hairC,'#1e120c',.3));for(const s of[-1,1])g.add(mesh(strand('schnD'+s,[skull(.668*PI,-s*.02,.001),skull(.664*PI,s*.1,.006),skull(.668*PI,s*.21,.007),skull(.677*PI,s*.32,.005),skull(.683*PI,s*.42,.001)],u=>.0225*Math.pow(Math.sin(PI*(.3+u*.55)),.8)+.002,{flat:.5,n:16,seg:10,rid:5}),sm,0,0,0,false))}
 // Geschliffene Schmucksteine im Gesicht: ein Netz für alle, jede Facette mit eigenem Lichtwert
 function glitzerSteine(g){g.add(mesh(geo('glitz',()=>{const P=[],C0=[],U=[],I=[],q=new THREE.Color(),F=['#ff5fa8','#a4e034','#ffb03a','#45c3f0','#c9a2ff','#ff7a4a','#f4f2ff','#2fc7a2'],S=[[-.34,.622,.0085],[-.47,.612,.0105],[-.6,.6,.0085],[-.54,.642,.0075],[-.7,.622,.0095],[-.79,.58,.007],[-.8,.5,.0075],
   [.33,.625,.0075],[.44,.612,.0105],[.57,.602,.008],[.5,.642,.009],[.66,.628,.0105],[.75,.592,.0075],[.82,.53,.0085],[.8,.455,.007],[.68,.405,.009],[.54,.38,.0075]];
@@ -705,82 +710,100 @@ function underHat(g,id){const h=COVER[id];if(!h)return;const o=V3(0,0,0);for(con
  if(h.brim){const r=Math.hypot(x,z);if(r>.34){const u=clamp((r-.385)/.275,0,1),b=.15-.075*Math.sin(u*PI*.5)+.03*u*u+.02+.1*z-.03;if(y>b)y=b}}
  q.setXYZ(i,x,y,z)}m.geometry.computeBoundingSphere()}}
 // Haarmantel: wächst vom Scheitel nach unten. len(ph) = Länge in Vielfachen von PI, ab dem Ohr fällt langes Haar frei herab.
-function mantle(key,o){return geo('mt'+key,()=>{const N=o.n||16,vol=o.vol===undefined?.05:o.vol,cl=o.cling;return surf(26,o.seg||96,(u,v,p,k,w)=>{
- const ph0=(v-.5)*TAU,a=Math.abs(ph0),last=u>.965,s=last?.955:Math.min(1,u/.955),c=Math.pow(Math.abs(Math.cos((ph0+(o.off||0))*N/2)),.75),jag=o.jag===undefined?.13:o.jag;
- let Ln=o.len(ph0,a)*(1-jag*(1-c)*(a<1.1||!o.even?1:.35));const t=Ln*s*PI,TD=.53*PI,front=1-smooth3(.7,1.2,a);
+function mantP(o,ph0,s,x,p,last){const N=o.n||16,vol=o.vol===undefined?.05:o.vol,a=Math.abs(ph0),c=Math.pow(Math.abs(Math.cos((ph0+(o.off||0))*N/2)),.75),jag=o.jag===undefined?.13:o.jag,Ln=o.len(ph0,a)*(1-jag*(1-c)*(a<1.1||!o.even?1:.35)),t=Ln*s*PI,TD=.53*PI,front=1-smooth3(.7,1.2,a);
  let ph=ph0+(o.sweep||0)*front*s*s+(o.wave?Math.sin(s*Ln*9+1.6*Math.cos(ph0*2)+.8*Math.sin(ph0*5))*o.wave*smooth3(.35,.7,s*Ln):0);
  const top=Math.max(0,Math.cos(Math.min(t,PI/2)));let e=vol*(.45+.55*top)+.018+.02*c*smooth3(.08,.4,s)*(o.rid===undefined?1:o.rid);if(o.lift)e+=o.lift(ph0,t/PI,s);if(o.noise)e+=o.noise*(Math.sin(ph0*9+t*5)*Math.sin(t*11+ph0*3)*.5+.5);
- e*=1-.35*smooth3(.75,1,s);if(last)e*=.15;
- if(cl||t<=TD)skull(t,ph,e,p);else{const d=(t-TD)*HR*1.02;skull(TD,ph,e+(o.flare||0)*d*(1-smooth3(.6,1,s)*(o.curl||0)),p);p.y-=d;if(a<1.25)p.z*=1-.25*Math.min(1,d*2)}
- const b=(.62+.4*c)*(.86+.14*Math.min(1,s*2))+.2*Math.exp(-Math.pow((t/PI-.27)/.07,2))*(o.shine===undefined?1:o.shine)+(o.dark?-.1*(1-s):0),q=last?.5:b;if(o.farbe)o.farbe(ph0,t/PI,q,k);else k.setRGB(q,q,q);w[0]=ph0*1.15;w[1]=t*.42})})}
+ e*=1-.35*smooth3(.75,1,s);if(last)e*=.15;e+=x;
+ if(o.cling||t<=TD)skull(t,ph,e,p);else{const d=(t-TD)*HR*1.02;skull(TD,ph,e+(o.flare||0)*d*(1-smooth3(.6,1,s)*(o.curl||0)),p);p.y-=d;if(a<1.25)p.z*=1-.25*Math.min(1,d*2)}
+ return[c,t,ph,e]}
+function mantle(key,o){return geo('mt'+key,()=>surf(26,o.seg||96,(u,v,p,k,w)=>{const ph0=(v-.5)*TAU,last=u>.965,s=last?.955:Math.min(1,u/.955),[c,t]=mantP(o,ph0,s,o.tief||0,p,last);
+ const b=((.62+.4*c)*(.86+.14*Math.min(1,s*2))+.2*Math.exp(-Math.pow((t/PI-.27)/.07,2))*(o.shine===undefined?1:o.shine)+(o.dark?-.1*(1-s):0))*(o.grund||1),q=last?.5:b;if(o.farbe)o.farbe(ph0,t/PI,q,k);else k.setRGB(q,q,q);w[0]=ph0*1.15;w[1]=t*.42}))}
 const hem=(f,s,b,x0=.72,x1=1.15)=>(ph,a)=>a<1.7?lerp(f,s,smooth3(x0,x1,a)):lerp(s,b,smooth3(1.7,2.15,a));
 const part=(c,f,s,b)=>(ph,a)=>a<.95?lerp(c,f,Math.pow(smooth3(0,.95,a),.8)):a<1.7?lerp(f,s,smooth3(.95,1.25,a)):lerp(s,b,smooth3(1.7,2.15,a));
 // Dicke, weich modellierte Locken wie die Blätter im Logo. pos(q,u,x,o) = Punkt der Bahn q bei u (0 Ansatz, 1 Spitze), x = Abstand von der Haut
-function locken(key,L,pos,q={}){return geo('lo'+key,()=>{const P=[],N=[],K=[],U=[],I=[],S=q.stuf||9,A=[-1,-.8,-.42,0,.42,.8,1],J=A.length,a=V3(0,0,0),b=V3(0,0,0),T1=V3(0,0,0),nn=V3(0,0,0),sd=V3(0,0,0);
- for(const l of L){const i0=P.length/3,hl=l.h||1;for(let i=0;i<=S;i++){const u=i/S,x=(l.x||0)-.05*(1-smooth3(0,.3,u))+(l.ho||.02)*smooth3(.35,1,u);pos(l,u,x,a);if(u<.98){pos(l,u+.02,x+.0004,b);T1.subVectors(b,a)}else{pos(l,u-.02,x-.0004,b);T1.subVectors(a,b)}T1.normalize();nn.set(a.x,a.y*(a.y<0?.25:1),a.z);nn.normalize();sd.crossVectors(T1,nn).normalize();nn.crossVectors(sd,T1).normalize();
+function locken(key,L,pos,q={}){return geo('lo'+key,()=>{const P=[],N=[],K=[],U=[],I=[],S=q.stuf||9,A=[-1,-.82,-.55,-.28,0,.28,.55,.82,1],J=A.length,a=V3(0,0,0),b=V3(0,0,0),T1=V3(0,0,0),nn=V3(0,0,0),sd=V3(0,0,0);
+ for(const l of L){const i0=P.length/3,hl=l.h||1;for(let i=0;i<=S;i++){const u=i/S,x=(l.x||0)-.05*(1-smooth3(0,.3,u))+(l.ho||.02)*smooth3(.35,1,u)+(l.kick||0)*Math.pow(u,3);pos(l,u,x,a);if(u<.98){pos(l,u+.02,x+.0004,b);T1.subVectors(b,a)}else{pos(l,u-.02,x-.0004,b);T1.subVectors(a,b)}T1.normalize();nn.set(a.x,a.y*(a.y<0?.25:1),a.z);nn.normalize();sd.crossVectors(T1,nn).normalize();nn.crossVectors(sd,T1).normalize();
    const br=l.w*(u<.45?lerp(.62,1,Math.sin(u/.45*PI/2)):Math.pow(Math.max(0,1-Math.pow((u-.45)/.55,2.1)),.6))+.0008,h=br*(l.d||.5);
-   for(let j=0;j<J;j++){const g=A[j],hh=h*Math.sqrt(Math.max(0,1-g*g*.98));P.push(a.x+sd.x*g*br+nn.x*hh,a.y+sd.y*g*br+nn.y*hh,a.z+sd.z*g*br+nn.z*hh);const d=hl*(.74+.34*smooth3(0,.85,u))*(1-.3*Math.pow(Math.abs(g),3))*(1+.07*glk(g,-.3,.3));K.push(d*(1+.05*u),d,d*(1-.04*u));N.push(0,0,0);U.push(0,0)}
+   for(let j=0;j<J;j++){const g=A[j],ri=(j===2||j===6?1:j===4?.5:0)*smooth3(.08,.4,u),hh=h*Math.sqrt(Math.max(0,1-g*g*.98))*(1-.2*ri);P.push(a.x+sd.x*g*br+nn.x*hh,a.y+sd.y*g*br+nn.y*hh,a.z+sd.z*g*br+nn.z*hh);const d=hl*(.74+.34*smooth3(0,.85,u))*(1-.3*Math.pow(Math.abs(g),3))*(1-.17*ri)*(1+.2*glk(u,.36,.13)*(1-.5*g*g)+.1*smooth3(.75,1,u));const f=l.f3;f?K.push(d*f[0],d*f[1],d*f[2]):K.push(d*(1+.05*u),d,d*(1-.04*u));N.push(0,0,0);U.push(0,0)}
    if(i<S)for(let j=0;j<J-1;j++){const y=i0+i*J+j;I.push(y,y+1,y+J,y+1,y+J+1,y+J)}}}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(K,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();return G})}
+// runde Büschel, gleichmäßig über den Kopf verteilt: 0 in der Fuge, 1 auf der Kuppe
+const WOLKE=[];function wolke(t,ph){if(!WOLKE.length){const z=mulberry(5);for(let i=0;i<190;i++){const y=1-2*(i+.5)/190,q=Math.sqrt(1-y*y),a=i*2.39996+z()*.3;WOLKE.push([q*Math.sin(a),y,q*Math.cos(a),.8+z()*.4])}}
+ const x=Math.sin(t)*Math.sin(ph),y=Math.cos(t),z=Math.sin(t)*Math.cos(ph);let m=0;for(const w of WOLKE){const d=((x-w[0])**2+(y-w[1])**2+(z-w[2])**2)/(.036*w[3]);if(d<1)m=Math.max(m,Math.sqrt(1-d))}return m}
 const glk=(x,m,b)=>Math.exp(-Math.pow((x-m)/b,2));
 function addHair(head,id,c,hat,skin){if(!HAIR[id]&&id!=='straehne'&&id!=='welle')id='kurz';if(id==='glatze')return;
- const m=hairM(c),g=new THREE.Group(),sk=skin||'#f6c9a0';head.add(g);const cov=hat;if(hat==='flower')hat='';const H=hat?'h':'',add=(ge,x=0,y=0,z=0,mt=m)=>{const o=mesh(ge,mt,x,y,z);g.add(o);return o};
- const cap=(k,o)=>add(mantle(id+k+H,hat?Object.assign({},o,{vol:Math.max(.02,o.vol||0)}):o));
+ const m=lockM(c),g=new THREE.Group(),sk=skin||'#f6c9a0';head.add(g);(head.userData.bart||[]).forEach(o=>g.add(o));const cov=hat;if(hat==='flower')hat='';const H=hat?'h':'',add=(ge,x=0,y=0,z=0,mt=m)=>{const o=mesh(ge,mt,x,y,z);g.add(o);return o};
+ const lm=lockM(c),lu=lockM(mixC(c,'#1a0e08',.12));
+ const cap=(k,o,q={})=>{const O=Object.assign({},o,{rid:.15,jag:.03,shine:0},hat?{vol:Math.max(.02,o.vol||0)}:null),z=mulberry(q.saat||31),Lo=[],lang=!o.cling,D=q.d||1;
+  add(mantle(id+k+H,Object.assign({},O,{tief:-.012,glatt:1})),0,0,0,lu);
+  // Umfang wird mit Locken gefüllt, deren Breite zum Abstand passt; von unten nach oben, damit obere Lagen die Ansätze decken
+  const reihe=(s0,s1,b,x,ho,vz)=>{let p=-PI+vz*b/HR;while(p<PI+vz*b/HR-.02){const l=Math.min(1,O.len(p,Math.abs(p))*1),rad=Math.max(.35,Math.sin(Math.min(.5,l*(s0+s1)/2)*PI)),dp=b/(HR*rad)*(.96+z()*.08);const w=dp*HR*rad*.78;Lo.push({p:p+dp/2,s0,s1:s1*(1+(z()-.5)*(q.wirr||(lang?.025:.045))),w,d:.42,x,ho,h:.92+z()*.16,dr:(z()-.5)*(q.dreh||.05)+(q.zug||0),kick:0,f3:q.f3&&q.f3(p+dp/2,(s0+s1)/2)});p+=dp}};
+  const dreh=()=>{if(q.hoch)for(const l of Lo)if(Math.abs(l.p)<q.hoch){const a=l.s0;l.s0=l.s1;l.s1=a*.9;l.kick*=.5;l.dr*=.6}};
+  if(lang){reihe(.3,1.02,.135*D,.0,.004,0);reihe(.1,.8,.145*D,.01,.004,.5);if(!hat)reihe(.01,.46,.15*D,.02,.004,.2)}
+  else{reihe(.6,1.03,.13*D,.0,.006,0);reihe(.3,.8,.14*D,.01,.006,.5);if(!hat)reihe(.02,.5,.15*D,.021,.006,.2)}
+  dreh();if(q.frei)for(let i=Lo.length;i--;)if(Math.abs(Lo[i].p)<q.frei)Lo.splice(i,1);if(q.wel)for(const l of Lo)l.wel=q.wel;
+  return add(locken(id+k+H,Lo,(l,u,x,o)=>{const ph=l.p+l.dr*u*u+(l.wel?l.wel*smooth3(.15,.6,u)*Math.sin(u*PI*(lang?3.4:1.8)):0);mantP(O,Math.atan2(Math.sin(ph),Math.cos(ph)),Math.min(1.06,lerp(l.s0,l.s1,u)),hat?Math.min(x,.02):x,o)},{stuf:lang?16:9}),0,0,0,q.f3?lockM('#ffffff'):lm)};
  const st=(k,pts,w,o)=>add(strand(id+k,pts,w,o)),tie=(x,y,z,r,rx,ry,col)=>{const t=add(tor(r,.026,TAU,10,20),x,y,z,M(col||'#e8604c',{roughness:.6}));t.rotation.set(rx,ry||0,0);return t};
- const S1=(th,ph,e)=>skull(th*PI,ph,e),spike=(k,L,w,o)=>L.forEach((q,i)=>st(k+i,q,u=>w*Math.pow(1-u,.75)*(u<.12?.6+u*3.3:1)+.003,Object.assign({n:8,seg:8,rid:2},o)));
- const fuzz=(k,len,sk2)=>add(mantle(id+k,{vol:.002,len,jag:.02,rid:.1,cling:1,n:30,shine:.3}),0,0,0,sk2?T(mixC(c,sk,.42),'fur',{roughness:.95,side:THREE.DoubleSide}):T(c,'fur',{roughness:.95,side:THREE.DoubleSide}));
+ const S1=(th,ph,e)=>skull(th*PI,ph,e),spike=(k,L,w,o)=>L.forEach((q,i)=>st(k+i,q,u=>w*(u<.38?lerp(.62,1,Math.sin(u/.38*PI/2)):Math.pow(Math.max(0,1-Math.pow((u-.38)/.62,1.8)),.72))+.002,Object.assign({n:8,seg:8,rid:2},o)));
+ const fuzz=(k,len,sk2)=>add(geo('fuzz'+id+k,()=>surf(26,72,(u,v,p,k,w)=>{const ph=(v-.5)*TAU,t=Math.min(1,u/.94)*len(ph,Math.abs(ph))*PI;skull(t,ph,u>.95?-.004:.014*Math.pow(1-Math.pow(Math.min(1,u/.94),6),.5)+.004,p);const d=.8+.16*(1-u)+.05*Math.sin(ph*61+t*40)*Math.sin(t*70+ph*23);k.setRGB(d*1.02,d,d*.98);w[0]=ph*1.4;w[1]=t*1.4})),0,0,0,lockM(sk2?mixC(c,sk,.3):c));
+ // geschwungener Haaransatz, dazu zwei weiche Löckchen vor den Ohren
+ const rund=(f,b)=>(p,a)=>a<1.7?lerp(f,.485,Math.pow(smooth3(.05,1.45,a),1.15)):lerp(.485,b,smooth3(1.7,2.5,a));
+ const flaum=()=>add(locken('fl'+id,[[-1.2,.4,.6,.03,.16],[1.2,.4,.6,.03,-.16],[-1.02,.36,.52,.02,-.12],[1.02,.36,.52,.02,.12]].map(([p,t0,t1,w,dr])=>({p,t0,t1,w,dr,d:.45,h:1.02,x:.012,ho:.012,kick:.03})),(l,u,x,o)=>skull(lerp(l.t0,l.t1,u)*PI,l.p+l.dr*Math.sin(u*PI*.8),x,o),{stuf:9}),0,0,0,lm);
+ // Strähnen, die vom Haaransatz zum Haargummi laufen; Z = Richtungen der Gummis
+ const kamm=(k,len,Z,q={})=>{add(mantle(id+k+'u'+H,{vol:.01,len,jag:0,rid:0,cling:1,n:20,glatt:1,tief:-.004}),0,0,0,lu);const L=[],z=mulberry(17),D=Z.map(a=>V3(...a).normalize()),n=q.n||28,v=V3(0,0,0);
+  for(const [f,m,w,x] of[[1.01,n,.066,0],[.66,n*.7|0,.07,.012]])for(let i=0;i<m;i++){const p=((i+.5+(z()-.5)*.35)/m)*TAU-PI,t=len(p,Math.abs(p))*f*PI,a=V3(Math.sin(t)*Math.sin(p),Math.cos(t),Math.sin(t)*Math.cos(p));let b=D[0];if(D[1]&&p>0)b=D[1];if(a.angleTo(b)<.32)continue;L.push({a,b,w:w*(.85+z()*.3),d:.36,x,ho:.004,h:.92+z()*.16,vo:Math.max(0,Math.cos(p))*(Z[1]?0:.3)})}
+  return add(locken('km'+id+k+H,L,(l,u,x,o)=>{const f=u*.96;v.copy(l.a).lerp(l.b,f);v.y+=l.vo*Math.sin(f*PI);v.normalize();return skull(Math.acos(clamp(v.y,-1,1)),Math.atan2(v.x,v.z),hat?Math.min(.02,x+.012):x+.014+.016*Math.sin(f*PI)+.02*f*f*f,o)},{stuf:14}),0,0,0,lm)};
+ // Tolle: Lagen dicker Strähnen, die am Haaransatz entspringen, hochsteigen und nach hinten fallen
+ const rolle=(k,H0,len,q={})=>{const L=[],z=mulberry(23),v=V3(0,0,0),B=q.b||1.05,sx=q.sx||0;for(const [f,n,h] of[[.99,9,1],[.8,8,.8],[.6,7,.58],[.36,6,.36]])for(let i=0;i<n;i++){const p=((i+.5)/n*2-1)*B+(z()-.5)*.06,t=len(p,Math.abs(p))*f*PI,a=V3(Math.sin(t)*Math.sin(p),Math.cos(t),Math.sin(t)*Math.cos(p)),g=Math.exp(-Math.pow(Math.abs(p)/(B*.86),2.6));L.push({a,b:V3(Math.sin(p)*.62+sx,.8,-.62+.1*f).normalize(),w:.088*(.9+z()*.25),d:.5,x:0,ho:.006,kick:0,h:.94+z()*.14,H:hat?0:H0*h*(.35+.65*g)*(.94+z()*.12)})}
+  return add(locken('ro'+id+k+H,L,(l,u,x,o)=>{v.copy(l.a).lerp(l.b,u);v.normalize();const e=.022+l.H*Math.exp(-Math.pow((u-.33)/.36,2))*smooth3(0,.16,u);return skull(Math.acos(clamp(v.y,-1,1)),Math.atan2(v.x,v.z),hat?Math.min(.02,x+.01):x+e,o)},{stuf:16}),0,0,0,lm)};
  const braid=(k,x,y,z,n,dx,dy,dz,r)=>{for(let i=0;i<n;i++){const f=i/(n-1),q=r*(1-f*.45);for(const s of[-1,1]){const b=add(geo('brd',()=>surf(8,12,(u,v,p,k)=>{const a=v*TAU,t=u*PI,h=Math.sin(t);p.set(h*Math.cos(a)*.8,Math.cos(t)*1.35,h*Math.sin(a)*.85);const d=.78+.24*Math.abs(Math.sin(a*2));k.setRGB(d,d,d)})),x+dx*f+s*q*.42,y+dy*f,z+dz*f-Math.sin(f*PI)*.03+(s>0?.008:-.008));b.scale.setScalar(q);b.rotation.z=s*.62}}
   tie(x+dx*1.05,y+dy*1.05,z+dz*1.05,r*.45,PI/2);st(k+'e',[V3(x+dx*1.05,y+dy*1.05,z+dz*1.05),V3(x+dx*1.08,y+dy*1.05-.05,z+dz*1.08),V3(x+dx*1.05,y+dy*1.05-.12,z+dz*1.05)],u=>r*.6*Math.sin(PI*(.25+u*.72)),{n:6})};
  const knot=(k,x,y,z,r)=>{const b=add(geo('knot',()=>surf(22,40,(u,v,p,k)=>{const t=u*PI,a=v*TAU,sp=.5+.5*Math.cos(a*3+t*5),R=1+.09*sp;p.set(Math.sin(t)*Math.cos(a)*R,Math.cos(t)*.86*R,Math.sin(t)*Math.sin(a)*R);const d=.66+.4*sp;k.setRGB(d,d,d)})),x,y,z);b.scale.setScalar(r);b.rotation.set(-.4,0,x*-.8)};
  const pulled={vol:.012,jag:.05,n:26,rid:.45};// streng nach hinten gekämmt
  switch(id){
- case 'kurz':{add(mantle(id+H,{len:hem(.34,.47,.64),sweep:.2,cling:1,n:9,vol:.035,rid:.3,jag:.05,shine:0,grund:1}),0,0,0,lockM(c));
+ case 'kurz':{add(mantle(id+H,{len:hem(.34,.47,.64),sweep:.2,cling:1,n:9,vol:.035,rid:.3,jag:.05,shine:0,}),0,0,0,lockM(mixC(c,'#1a0e08',.12)));
   // Lagen von unten nach oben, Wirbel leicht links vom Scheitel
-  const Lo=[],z=mulberry(31),lg=(p,t0,t1,w,o)=>Lo.push(Object.assign({p,t0,t1,w,d:.46,h:.88+z()*.24,dr:(z()-.5)*.16},o));
-  // alle Locken fallen leicht zur selben Seite, dadurch wirkt es gekämmt statt geschuppt
-  for(let i=0;i<9;i++){const p=1.95+i/8*(TAU-3.9);lg(p,.36,.655+.035*Math.sin(i*2.1),.078,{x:.0,ho:.012,dr:.12})}
-  for(const s of[-1,1])for(const [p,t0,t1,w] of[[1.72,.3,.5,.07],[1.4,.26,.535,.062],[1.2,.24,.49,.07]])lg(s*p,t0,t1,w,{x:.006,ho:.012,dr:s*.06});
-  for(let i=0;i<10;i++){const p=1.45+i/9*(TAU-2.9);lg(p,.13,.5+.06*Math.sin(i*2.7+1),.088,{x:.02,ho:.014,dr:.24+z()*.1})}
-  for(const [p,t1,w] of[[-1.25,.455,.08],[-.98,.43,.078],[-.72,.41,.08],[-.44,.385,.082],[1.05,.45,.08],[.8,.425,.08]])lg(p,.07,t1,w,{x:.018,ho:.024,dr:-.2});
-  for(const [p,t1,w] of[[.62,.425,.09],[.34,.41,.092],[.04,.39,.094],[-.24,.365,.09]])lg(p-.3,.05,t1,w,{x:.03,ho:.03,dr:.5});
-  for(let i=0;i<8;i++)lg(i/8*TAU+.3,.0,.26+.07*Math.sin(i*1.9),.082,{x:.036,ho:.008,dr:.55});
+  const Lo=[],z=mulberry(31),lg=(p,t0,t1,w,o)=>Lo.push(Object.assign({p,t0,t1,w,d:.46,h:.94+z()*.12,dr:(z()-.5)*.08,kick:0},o));
+  for(let i=0;i<11;i++){const p=1.62+i/10*(TAU-3.24);lg(p,.44,.655+.015*Math.sin(i*2.1),.082,{x:.008,ho:.012})}
+  for(let i=0;i<10;i++){const p=1.35+i/9*(TAU-2.7);lg(p,.27,.52+.018*Math.sin(i*2.7),.1,{x:.03,ho:.014})}
+  for(const [p,t1,w] of[[-1.42,.545,.07],[1.42,.545,.07],[-1.12,.47,.085],[1.12,.475,.085],[-.82,.425,.085],[.84,.43,.085],[-.5,.4,.088],[.52,.41,.09],[-.16,.385,.09],[.2,.4,.092]])lg(p,.12,t1,w,{x:.022,ho:.016,dr:.22});
+  for(let i=0;i<9;i++)lg(i/9*TAU+.2,.03,.3+.03*Math.sin(i*1.9),.1,{x:.04,ho:.006,dr:.2});
   add(locken(id+H,Lo,(l,u,x,o)=>skull(lerp(l.t0,l.t1,u)*PI,l.p+l.dr*u*u,hat?Math.min(x,.03):x,o)),0,0,0,lockM(c));break}
  case 'seite':cap('',{len:(p,a)=>hem(.37+.05*Math.sin(p+.5),.53,.7)(p,a),sweep:.55,cling:1,n:14,vol:.05,lift:(p,t)=>.055*Math.exp(-Math.pow((p+.35)/.8,2)-Math.pow((t-.2)/.13,2))});break;
- case 'stoppel':fuzz('',hem(.31,.47,.7));break;
- case 'wuschel':cap('',{len:hem(.41,.56,.74),sweep:.12,cling:1,n:12,vol:.07,jag:.2,noise:.05});if(!hat)spike('w',Array.from({length:13},(_,i)=>{const p=i*2.4,t=.05+.021*i;return[S1(t,p,.05),S1(t+.05,p+.2,.13),S1(t+.13,p+.5,.15)]}),.07);break;
+ case 'stoppel':fuzz('',rund(.3,.69));break;
+ case 'wuschel':cap('',{len:hem(.41,.56,.74),sweep:.12,cling:1,n:12,vol:.07,jag:.05,noise:.015});break;
  case 'scheitel':cap('',{len:part(.13,.45,.56,.72),cling:1,n:14,vol:.05,jag:.1,lift:(p,t)=>-.03*Math.exp(-Math.pow(p/.16,2))*(Math.abs(p)<1.5?1:0)});break;
  case 'bob':cap('',{len:(p,a)=>hem(.405,.85,.9,.75,1.05)(p,a),n:22,vol:.045,flare:.28,curl:.9,jag:.05,even:1});break;
  case 'mittel':cap('',{len:hem(.4,1.02,1.08,.72,1.05),sweep:.3,n:18,vol:.045,flare:.12,curl:.6,jag:.09,even:1});break;
  case 'lang':cap('',{len:part(.16,.47,1.42,1.5),n:20,vol:.045,flare:.06,jag:.07,even:1});break;
- case 'wellen':cap('',{len:part(.16,.47,1.5,1.62),n:16,vol:.055,flare:.16,wave:.11,jag:.1,even:1});break;
- case 'surfer':cap('',{len:hem(.42,.98,1.0,.7,1.05),sweep:.5,n:15,vol:.06,flare:.2,wave:.13,jag:.18});break;
+ case 'wellen':cap('',{len:part(.16,.47,1.5,1.62),n:16,vol:.055,flare:.16,wave:.05,jag:.03,even:1},{wel:.05});break;
+ case 'surfer':cap('',{len:hem(.42,.98,1.0,.7,1.05),sweep:.5,n:15,vol:.06,flare:.12,wave:.05,jag:.04,even:1},{wel:.045});break;
  case 'zopf':{// Ponytail: glatt nach hinten gekämmt, fest am Hinterkopf gebunden (unter Hüten tiefer), der Schweif fächert in mehreren Strähnen auf
   const tief=!!hat,th=!hat?.29:hat==='beanie'?.56:hat==='crown'?.43:.52,A=S1(th,PI,.022),D=S1(th,PI,.1).sub(A).normalize();
-  cap('',Object.assign({},pulled,{len:hem(.34,.47,.62),sweep:.5,cling:1,n:22,rid:.7,vol:.026,lift:(p,t)=>{const b=(PI-Math.abs(p))*Math.sin(Math.min(t,.5)*PI)/.3,h=(t-th)/.085;return .034*Math.exp(-b*b-h*h)}}));
+  flaum();kamm('',rund(.3,.64),[[0,Math.cos(th*PI),-Math.sin(th*PI)]]);
   const gb=T('#e8604c','weave',{roughness:.85}),t=add(geo('scrunch',()=>surf(60,12,(u,v,p,q,w)=>{const a=u*TAU,b=v*TAU,f=Math.cos(a*11),R=.062,s=.029+.005*f;p.set(Math.cos(a)*(R+Math.cos(b)*s),Math.sin(a)*(R+Math.cos(b)*s),Math.sin(b)*s*1.05);const d=.86+.16*f;q.setRGB(d,d,d);w[0]=u*3;w[1]=v*.6})),0,A.y+D.y*.034,A.z+D.z*.034,gb);t.rotation.x=Math.atan2(D.y,-D.z);
   if(tief)g.userData.schweif=[t];const W=tief?[[-.05,-.115],[-.19,-.165],[-.37,-.15],[-.56,-.09]]:[[.02,-.2],[-.15,-.27],[-.38,-.25],[-.62,-.17]];// Verlauf ab dem Gummi: Höhe, Tiefe
   [[0,0,1,.105],[-.05,.01,.93,.068],[.05,.015,.95,.068],[-.03,-.03,.86,.064],[.035,-.028,.9,.064],[0,.035,.88,.066]].forEach(([x,q,l,w],i)=>{const P=[V3(0,A.y-D.y*.05,A.z-D.z*.05),V3(x*.35,A.y+D.y*.07,A.z+D.z*.07)];W.forEach(([a,b],n)=>P.push(V3(x*[.9,1.35,1.3,.6][n]+n*.006,A.y+a*(n>1?l:1)+(n<1?q*.5:0),A.z+b-q*[.7,1,.7,.2][n])));
    const e=st('t'+(tief?'h'+th:'')+i,P,u=>w*(.45+.55*smooth3(.08,.36,u))*Math.pow(1-smooth3(.55,1.02,u),.75)+.003,{n:24,seg:i?10:16,rid:i?3:5,tw:i?1.5:1});if(tief)g.userData.schweif.push(e)})}break;
- case 'zoepfe':cap('',Object.assign({},pulled,{len:part(.12,.44,.55,.66),cling:1,n:18,rid:.7,vol:.03}));for(const s of[-1,1])braid('z'+s,s*.33,-.13,-.09,6,s*.1,-.42,.06,.085);break;
+ case 'zoepfe':flaum();kamm('',rund(.3,.66),[[-.33,-.1,-.1],[.33,-.1,-.1]]);for(const s of[-1,1])braid('z'+s,s*.33,-.13,-.09,6,s*.1,-.42,.06,.085);break;
  case 'flecht':cap('',{len:part(.13,.46,.56,.68),cling:1,n:16,vol:.045,jag:.08});braid('f',0,-.05,-.37,8,.0,-.6,.03,.1);break;
- case 'dutt':cap('',Object.assign({},pulled,{len:hem(.37,.52,.66),sweep:.3,cling:1,n:18,rid:.7,vol:.03}));if(!hat){knot('d',0,.4,-.17,.16);tie(0,.31,-.14,.105,PI/2-.4)}break;
- case 'buns':cap('',Object.assign({},pulled,{len:part(.12,.44,.54,.66),cling:1,n:18,rid:.7,vol:.03}));if(!hat)for(const s of[-1,1]){knot('b',s*.25,.31,-.08,.125);const t=tie(s*.205,.25,-.065,.08,PI/2,0);t.rotation.set(PI/2,s*.7,0)}break;
- case 'manbun':fuzz('u',hem(.4,.5,.7),1);cap('',{len:hem(.3,.36,.42),vol:.02,jag:.03,n:24,rid:.6,cling:1});if(!hat){knot('m',0,.31,-.27,.115);tie(0,.255,-.225,.075,PI/2-.85,0,'#4a3226')}break;
- case 'undercut':fuzz('u',hem(.35,.5,.7),1);cap('',{len:(p,a)=>.33+.08*Math.sin(p+.3),sweep:.8,vol:.055,n:12,jag:.12,cling:1,lift:(p,t)=>.06*Math.exp(-Math.pow((p-.2)/.9,2)-Math.pow((t-.18)/.14,2))});break;
- case 'quiff':fuzz('u',hem(.33,.5,.7),1);cap('',{len:(p,a)=>lerp(.29,.36,smooth3(.5,1.4,a)),vol:.05,n:13,jag:.06,cling:1,lift:(p,t)=>.15*Math.exp(-Math.pow(p/.75,2)-Math.pow((t-.2)/.09,2))});break;
- case 'tolle':cap('',{len:(p,a)=>hem(.3,.53,.7)(p,a),vol:.045,n:15,jag:.05,cling:1,lift:(p,t)=>.2*Math.exp(-Math.pow(p/.6,2)-Math.pow((t-.21)/.08,2))});break;
+ case 'dutt':flaum();kamm('',rund(.3,.66),[[0,.4,-.17]]);if(!hat){knot('d',0,.4,-.17,.16);tie(0,.31,-.14,.105,PI/2-.4)}break;
+ case 'buns':flaum();kamm('',rund(.3,.66),[[-.25,.31,-.08],[.25,.31,-.08]]);if(!hat)for(const s of[-1,1]){knot('b',s*.25,.31,-.08,.125);const t=tie(s*.205,.25,-.065,.08,PI/2,0);t.rotation.set(PI/2,s*.7,0)}break;
+ case 'manbun':fuzz('u',rund(.31,.7),1);kamm('',hem(.3,.36,.42),[[0,.31,-.27]]);if(!hat){knot('m',0,.31,-.27,.115);tie(0,.255,-.225,.075,PI/2-.85,0,'#4a3226')}break;
+ case 'undercut':fuzz('u',rund(.32,.7),1);cap('',{len:(p,a)=>.33+.08*Math.sin(p+.3),sweep:.8,vol:.055,n:12,jag:.12,cling:1,lift:(p,t)=>.06*Math.exp(-Math.pow((p-.2)/.9,2)-Math.pow((t-.18)/.14,2))});break;
+ case 'quiff':fuzz('u',rund(.3,.7),1);cap('',{len:(p,a)=>lerp(.28,.36,smooth3(.5,1.4,a)),vol:.045,n:13,jag:.06,cling:1},{frei:.8});rolle('',.15,(p,a)=>lerp(.29,.36,smooth3(.5,1.4,a)));break;
+ case 'tolle':cap('',{len:(p,a)=>rund(.29,.68)(p,a),vol:.045,n:15,jag:.05,cling:1},{frei:.95});rolle('',.21,(p,a)=>rund(.29,.68)(p,a)*(a>.8?.94:1),{sx:.12});break;
  case 'welle':{// nach hinten geworfene Wellen mit Volumen, Seiten kürzer, eine lose Strähne in der Stirn
-  add(mantle('welleF',{vol:.002,len:hem(.275,.55,.7,.62,1.4),jag:0,rid:0,cling:1,n:30,shine:.3,seg:120}),0,0,0,T(c,'fur',{roughness:.95,side:THREE.DoubleSide}));cap('',{seg:180,len:(p,a)=>hem(.275,.455,.675,.6,1.42)(p,a),sweep:.6,wave:.05,cling:1,n:46,vol:.03,rid:.32,jag:0,shine:.6,lift:hat?null:(p,t,s)=>.03*Math.exp(-Math.pow((t-.05)/.2,2))+.045*Math.exp(-Math.pow(p/1.2,4)-Math.pow((t-.15)/.09,2))+.007*Math.sin(p*4+t*15)*smooth3(.05,.2,t)*(1-smooth3(.7,1,s))-.04*smooth3(.45,1,s)*smooth3(.55,1.1,Math.abs(p))});
-  if(!hat){const z=mulberry(77),lk=(k,P,w,n=18)=>st(k,P,u=>w*Math.pow(Math.sin(PI*(.1+u*.88)),.7)+.002,{n,seg:10,rid:4,flat:.5});
-   // Stirnlocken: am Ansatz angewachsen, unterschiedlich hoch, fallen zur Seite nach hinten
-   for(let i=0;i<14;i++){const p=-1.1+i*.165+z()*.08,h=.028*z()+.05*Math.exp(-Math.pow((p+.15)/.65,2)),d=.16+z()*.22;lk('t'+i,[S1(.282,p,-.006),S1(.25,p+.03,.03+h*.5),S1(.2,p+d*.5,.062+h),S1(.13,p+d*1.4,.075+h),S1(.075,p+.8+d,.066+h*.3),S1(.1,p+1.7+d,.04),S1(.17,p+2+d,.012)],.05+.014*z(),24)}
-   // Seiten: schmale Strähnen, glatt nach hinten gekämmt
-   for(const s of[-1,1])for(let i=0;i<5;i++){const p=s*(.86+i*.06),t=.2+i*.043;lk('w'+s+i,[S1(t+.045,p,.006),S1(t+.052,p+s*.22,.02),S1(t+.08,p+s*.6,.021),S1(t+.125,p+s*1,.014),S1(t+.175,p+s*1.35,.0)],.024,18)}
-   st('l',[S1(.24,.4,.05),S1(.28,.55,.085),S1(.35,.67,.055),S1(.42,.69,.026),S1(.475,.74,.018)],u=>.0095*Math.pow(1-u,.5)+.002,{n:16,seg:8,rid:2})}}break;
- case 'straehne':{const B=C(c),Wh=C('#f1f1f4'),o={seg:150,len:(p,a)=>hem(.29,.45,.64,.72,1.2)(p,a),vol:.035,n:22,rid:.75,jag:.03,cling:1,shine:.7,lift:(p,t,s)=>-.04*smooth3(.55,1,s)*smooth3(.75,1.15,Math.abs(p))+.125*Math.exp(-Math.pow(Math.abs(p-.06)/1.02,3.2)-Math.pow((t-.18)/.12,2))+.045*Math.exp(-Math.pow((t-.02)/.16,2))+.02*Math.exp(-Math.pow((t-.25)/.05,2)-p*p),farbe:(p,t,q,k)=>{const x=p-.36+1.1*Math.max(0,.29-t),f=smooth3(.33,.26,Math.abs(x)+.03*Math.sin(t*40))*smooth3(.03,.1,t)*(Math.sin(p*47+t*6)>.93?.45:1);k.copy(B).lerp(Wh,f).multiplyScalar(f>.5?Math.min(1.05,q*1.02):q*1.35)}};fuzz('s',hem(.25,.53,.72,.82,1.12));add(mantle('straehne'+H,hat?Object.assign(o,{vol:.02,lift:null}):o),0,0,0,hairM('#ffffff'))}break;
- case 'igel':cap('',{len:hem(.33,.5,.68),vol:.03,cling:1,n:14,jag:.15});if(!hat)spike('i',Array.from({length:30},(_,i)=>{const t=.03+.36*Math.sqrt(i/30),p=i*2.4;return[S1(t,p,.01),S1(t-.005,p,.11),S1(Math.max(.005,t-.02),p,.2-.12*t)]}),.066,{n:5});break;
- case 'iro':fuzz('u',hem(.31,.48,.7),1);if(!hat)spike('i',Array.from({length:11},(_,i)=>{const t=-.27+i*.085,a=t<0?0:PI,q=Math.abs(t);return[S1(q,a,0),S1(q,a,.14),S1(Math.max(.002,Math.abs(t+.02)),t+.02<0?0:PI,.27-Math.abs(i-4)*.018)]}),.085,{flat:.62,n:7});break;
- case 'afro':{const N=hat?.35:1;add(geo('afro'+H,()=>surf(44,80,(u,v,p,k,w)=>{const ph=(v-.5)*TAU,a=Math.abs(ph),L=hem(.35,.6,.78,.6,1.15)(ph,a),last=u>.96,t=Math.min(1,u/.95)*L*PI,b=Math.sin(ph*13+Math.sin(t*9))*Math.sin(t*17+Math.sin(ph*5)),e=(.17*N*Math.pow(1-Math.pow(Math.min(1,u/.95),5),.5)+.035)*1+.016*b;skull(t,ph,last?0:e,p);const d=.74+.22*b+.12*Math.cos(t);k.setRGB(d,d,d);w[0]=ph*1.2;w[1]=t})),0,0,0,T(c,'fur',{roughness:.92,side:THREE.DoubleSide}))}break;
+  add(mantle('welleF',{vol:.002,len:hem(.275,.55,.7,.62,1.4),jag:0,rid:0,cling:1,n:30,shine:.3}),0,0,0,T(c,'fur',{roughness:.95,side:THREE.DoubleSide}));cap('',{len:(p,a)=>hem(.275,.455,.675,.6,1.42)(p,a),sweep:.6,wave:.05,cling:1,n:46,vol:.03,rid:.32,jag:0,shine:.6,lift:hat?null:(p,t,s)=>.03*Math.exp(-Math.pow((t-.05)/.2,2))+.045*Math.exp(-Math.pow(p/1.2,4)-Math.pow((t-.15)/.09,2))+.007*Math.sin(p*4+t*15)*smooth3(.05,.2,t)*(1-smooth3(.7,1,s))-.04*smooth3(.45,1,s)*smooth3(.55,1.1,Math.abs(p))});
+  if(!hat){st('l',[S1(.24,.4,.05),S1(.28,.55,.085),S1(.35,.67,.055),S1(.42,.69,.026),S1(.475,.74,.018)],u=>.0095*Math.pow(1-u,.5)+.002,{n:16,seg:8,rid:2})}}break;
+ case 'straehne':{// schwarze Tolle, seitlich kurz, vorn eine breite weiße Strähne
+  const B=C(haarTon(c)),W=C('#f1f1f4');fuzz('s',hem(.25,.53,.72,.82,1.12));cap('',{len:(p,a)=>hem(.29,.45,.64,.72,1.2)(p,a),vol:.035,n:22,cling:1,lift:(p,t,s)=>-.04*smooth3(.55,1,s)*smooth3(.75,1.15,Math.abs(p))+(hat?0:.125*Math.exp(-Math.pow(Math.abs(p-.06)/1.02,3.2)-Math.pow((t-.18)/.12,2))+.045*Math.exp(-Math.pow((t-.02)/.16,2)))},{saat:12,d:.92,f3:()=>[B.r*1.25,B.g*1.25,B.b*1.25]});
+  // die Strähne: vier lange Locken vom Haaransatz in einem Schwung nach hinten
+  const O={len:(p,a)=>hem(.29,.45,.64,.72,1.2)(p,a),vol:.035,cling:1,rid:.15,jag:.03,lift:(p,t,s)=>hat?0:.125*Math.exp(-Math.pow(Math.abs(p-.06)/1.02,3.2)-Math.pow((t-.18)/.12,2))+.045*Math.exp(-Math.pow((t-.02)/.16,2))};
+  add(locken('weiss'+H,[[.1,1.0,.062],[.46,1.02,.062],[.28,1.05,.07]].map(([p,e,w],i)=>({p,e,w,d:.5,h:1,x:.034+i*.004,ho:.006,f3:[1,1,1]})),(l,u,x,o)=>mantP(O,l.p*(.55+.45*u),lerp(hat?.75:.02,l.e,u),hat?.012:x,o),{stuf:18}),0,0,0,lockM('#f1f1f4'))}break;
+ case 'igel':cap('',{len:hem(.33,.5,.68),vol:.03,cling:1,n:14,jag:.15});if(!hat)spike('i',Array.from({length:30},(_,i)=>{const t=.03+.36*Math.sqrt(i/30),p=i*2.4;return[S1(t,p,.0),S1(t+.004,p,.07),S1(t+.02,p,.135-.1*t)]}),.062,{n:7,flat:.75});break;
+ case 'iro':fuzz('u',rund(.29,.7),1);if(!hat)spike('i',Array.from({length:11},(_,i)=>{const t=-.27+i*.085,a=t<0?0:PI,q=Math.abs(t);const e=t+.06,h=.25-Math.abs(i-4)*.017;return[S1(q,a,-.01),S1(Math.abs(t+.012),t+.012<0?0:PI,h*.55),S1(Math.abs(e),e<0?0:PI,h)]}),.088,{flat:.66,n:9});break;
+ case 'afro':{const N=hat?.35:1;add(geo('afro'+H,()=>surf(64,124,(u,v,p,k,w)=>{const ph=(v-.5)*TAU,a=Math.abs(ph),L=(a<1.6?lerp(.315,.6,smooth3(.1,1.5,a)):lerp(.6,.78,smooth3(1.6,2.2,a))),last=u>.96,t=Math.min(1,u/.95)*L*PI,b=wolke(t,ph)*2-1.2,e=(.19*N*Math.pow(1-Math.pow(Math.min(1,u/.95),5),.5)+.035)*1+.034*b;skull(t,ph,last?0:e,p);const d=.82+.2*b+.12*Math.cos(t);k.setRGB(d*1.02,d,d*.98);w[0]=ph*1.2;w[1]=t})),0,0,0,lm)}break;
  case 'locken':{cap('',{len:hem(.36,.6,.76),vol:.03,cling:1,n:12,jag:.05});const r=mulberry(11),cu=geo('curl',()=>surf(20,9,(u,v,p,k,w)=>{const a=u*TAU*1.6,R=.05*(1-u*.35),q=v*TAU,s=.024*Math.sin(PI*(.1+u*.86));p.set(Math.cos(a)*(R+Math.cos(q)*s),.04-u*.08+Math.sin(q)*s,Math.sin(a)*(R+Math.cos(q)*s));const d=.75+.3*Math.sin(q);k.setRGB(d,d,d);w[0]=v;w[1]=u*2}));for(let t=hat?.42:.05;t<.72;t+=.082){const n=Math.round(15*Math.sin(PI*t)+2);for(let i=0;i<n;i++){const p=i/n*TAU-PI+t*7,a=Math.abs(Math.atan2(Math.sin(p),Math.cos(p)));if(t*1.03>hem(.41,.62,.78)(p,a))continue;const q=S1(t,p,.055+r()*.03),o=add(cu,q.x,q.y,q.z);o.rotation.set(r()*3,r()*6,r()*3);o.scale.setScalar(1+r()*.35)}}}break;
  case 'locs':{cap('',{len:part(.12,.4,.52,.62),cling:1,n:20,vol:.035,jag:.02});for(let i=0;i<22;i++){const p=.98+i/21*(TAU-1.96),a=S1(.3,p,.045),b=S1(.5,p,.06),l=.3+.05*Math.sin(i*2.3);st('l'+i,[a,b,V3(b.x*1.08,-.02-l*.6,b.z*1.05),V3(b.x*1.04,-.05-l*1.2,b.z*1.02)],u=>.032*(1-u*.25)*(1+.12*Math.sin(u*40)),{n:16,seg:7,rid:2,tw:14});if(i%4===1){const e=add(cyl(.036,.036,.04,10),b.x*1.05,-.05-l*1.05,b.z*1.03,M('#e0a640',{roughness:.4}))}}}break;
  }
@@ -1019,7 +1042,7 @@ function buildChar(L,O){
  const head=new THREE.Group();head.position.y=HEADY;b.add(head);const hat=hutArt(G0.hat||(O.hat&&O.hat!=='none'?O.hat:''));buildFace(head,L);const vor=head.children.length;addHair(head,L.hair,L.hairC,hat,L.skin);const haar=head.children[vor];head.userData.frisur=L.hair;hatFor(head,O,G0);
  physique({bd,arms,legs,head},L.body);if(G0.s)b.scale.setScalar(G0.s);
  const rock=dress||bot.skirt?rigRock(dress?bd:{children:bd.children.filter(m=>m.material!==tm)},PHYS[L.body]||{leg:1,hip:1}):null;legs.forEach(l=>rigLimb(l,-.235,-.17,-.3,-.425));arms.forEach(a=>rigLimb(a,-.185,-.13,-.24,-9));
- g.userData={b,bd,legs,arms,head,rock,az:arms.map(a=>a.rotation.z),sx:bd.scale.x,hair:rigHair(haar,L.hair),blink:1+rnd()*4,step:dress||bot.skirt||G0.coat||G0.apron?.55:1};return g}
+ g.userData={b,bd,legs,arms,head,rock,az:arms.map(a=>a.rotation.z),sx:bd.scale.x,hair:rigHair(haar,L.hair,hat&&hat!=='flower'),blink:1+rnd()*4,step:dress||bot.skirt||G0.coat||G0.apron?.55:1};return g}
 // ================= Natürliche Bewegung =================
 // Knie, Ellenbogen und Fußgelenk beugen die fertige Form weich, Haare schwingen als gedämpfte Feder mit.
 function rigParts(g,pick){const L=[];for(const m of g.children){if(!m.isMesh)continue;const p=m.geometry.attributes.position,n=m.geometry.attributes.normal,ix=[],w=[];for(let i=0;i<p.count;i++){const q=pick(p.getX(i),p.getY(i),p.getZ(i));if(q>0){ix.push(i);w.push(q)}}if(!ix.length)continue;p.setUsage(THREE.DynamicDrawUsage);n.setUsage(THREE.DynamicDrawUsage);if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();m.geometry.boundingSphere.radius+=.3;L.push({p,n,ix,w,bp:p.array.slice(),bn:n.array.slice()})}return L}
@@ -1041,16 +1064,24 @@ function rigRock(bd,Q){const u={uRo:{value:new THREE.Vector3(0,(.088*Q.hip+.07*Q
 function bend(g,k,f=0){const R=g.rig;if(!R)return;R.k=k;R.f=f;R.u.set(k,f)}
 // Welche Haare frei hängen: ab dieser Höhe y (Kopf = 0), sonst nur der Zopf
 const HANG={bob:{y:-.06},mittel:{y:-.05},lang:{y:-.04},wellen:{y:-.04},surfer:{y:-.05},locs:{y:.06},zoepfe:{y:-.19,f:(x,z)=>Math.abs(x)>.22},flecht:{y:-.19,f:(x,z)=>z<-.27},zopf:{y:.14,f:(x,z)=>z<-.39}};
-function rigHair(g,id){const h=HANG[id];if(!h||!g)return null;let lo=0;for(const m of g.children){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(!h.f||h.f(p.getX(i),p.getZ(i)))lo=Math.min(lo,p.getY(i))}
+// Kurzes Haar: je weiter eine Locke absteht, desto mehr wippt sie; der Bart nur ganz leicht
+function rigKurz(g,hut){const u={uKa:{value:new THREE.Vector4(0,0,0,0)}},o=V3(0,0,0);
+ for(const m of g.children){if(!m.isMesh)continue;const G=m.geometry,p=G.attributes.position;if(!G.attributes.lage)G.setAttribute('lage',new THREE.BufferAttribute(new Uint8Array(p.count*4),4));const A=G.attributes.lage;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),l=Math.hypot(x,y,z)||1e-6;skull(Math.acos(clamp(y/l,-1,1)),Math.atan2(x,z),0,o);const e=l-o.length(),bart=y<-.1&&z>.1,w=hut&&y>-.03?0:clamp((e-.035)/.13,0,1)*(bart?.3:1);A.array[i*4+2]=Math.round(w*255);A.array[i*4+3]=0}}
+ rigNetze(g,'kurzhaar',u,'uniform vec4 uKa;\n',`{float q=lage.z/255.;if(q>0.){float a=position.x*9.+position.z*6.+position.y*4.,e=1.+.35*sin(a);bP+=vec3(uKa.x*e+uKa.w*sin(a*1.7),uKa.z*(.8+.2*e),uKa.y*e+uKa.w*.6*cos(a*1.3))*q;}}`);
+ return{kurz:u.uKa.value,len:.3,x:0,z:0,vx:0,vz:0,sx:0,sz:0,ux:0,uz:0,y:0,vy:0}}
+function rigHair(g,id,hut){const h=HANG[id];if(!g)return null;if(!h)return rigKurz(g,hut);let lo=0;for(const m of g.children){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(!h.f||h.f(p.getX(i),p.getZ(i)))lo=Math.min(lo,p.getY(i))}
  const len=h.y-lo,u={uHa:{value:new THREE.Vector4(0,0,0,len)},uHb:{value:new THREE.Vector3()},uHc:{value:new THREE.Vector3()}};
  for(const m of g.children){if(!m.isMesh)continue;const G=m.geometry,p=G.attributes.position;if(!G.attributes.lage)G.setAttribute('lage',new THREE.BufferAttribute(new Uint8Array(p.count*4),4));const A=G.attributes.lage;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),w=y<h.y&&(!h.f||h.f(x,z)||y<h.y-.12)?clamp(Math.pow((h.y-y)/len,1.35),0,1):0,v=Math.round(w*65535);A.array[i*4+2]=v>>8;A.array[i*4+3]=v&255}}// Beweglichkeit in zwei Bytes
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),w=y<h.y&&!(z>.18&&Math.abs(x)<.3)&&(!h.f||h.f(x,z)||y<h.y-.12)?clamp(Math.pow((h.y-y)/len,1.35),0,1):0,v=Math.round(w*65535);A.array[i*4+2]=v>>8;A.array[i*4+3]=v&255}}// Beweglichkeit in zwei Bytes
  const S=Math.sin(LIEG.kipp),C=Math.cos(LIEG.kipp),n=v=>v.toFixed(6);
  rigNetze(g,'haar',u,'uniform vec4 uHa;uniform vec3 uHb;uniform vec3 uHc;\n',`{float q=(lage.z*256.+lage.w)/65535.;if(q>0.){if(uHb.z>.5){float g=(${n((.6-LIEG.y)/LIEG.s)}-(position.y+${n(HEADY)})*${n(S)})/${n(C)}-${n(LIEG.kopf)},k=s3(.01,.3,q),a=abs(position.x),z=position.z;
 if(z>g+.12&&a<.27)bP.x=mix(position.x,(position.x<0.?-1.:1.)*(.25+a*.15),k);bP.z=mix(max(z,g+(z-g)*.05),g+.03+(z-g)*.14,k);}
 else{float a=position.y*6.5,wl=uHa.z*q*(sin(uHb.x+a+position.x*7.)+.5*sin(uHb.y+a*1.7+position.z*9.)),eig=1.+.13*sin(position.x*8.+position.z*5.),k=smoothstep(0.,1.,q),ox=mix(uHa.x,uHc.x*eig,k)*q+wl*.7,oz=mix(uHa.y,uHc.y*eig,k)*q+wl*.6*(position.z<0.?1.:.3);bP+=vec3(ox,(q>.02?min(uHa.w*.42,(ox*ox+oz*oz)/(1.7*uHa.w)):0.)+uHc.z*q,oz);}}}`);
  return{a:u.uHa.value,b:u.uHb.value,c:u.uHc.value,len,x:0,z:0,vx:0,vz:0,sx:0,sz:0,ux:0,uz:0,y:0,vy:0}}
-function swayHair(H,dt,ax,az,wx,wz,hy,t){const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n,lang=H.len>.6,K=lang?95:130,D=lang?11:14,K2=lang?34:58,D2=lang?4.3:6;
+function swayHair(H,dt,ax,az,wx,wz,hy,t){if(H.kurz){const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n;for(let i=0;i<n;i++){H.vx+=((ax*.55+wx*.5-H.x)*210-H.vx*10)*h;H.vz+=((az*.55+wz*.5-H.z)*210-H.vz*10)*h;H.vy+=((hy*1.6-H.y)*260-H.vy*10)*h;H.x+=H.vx*h;H.z+=H.vz*h;H.y+=H.vy*h}
+  const m=.045,X=a=>m*Math.tanh(a/m);H.kurz.set(X(H.x),X(H.z),X(H.y),Math.min(.006,.0015+Math.hypot(wx,wz)*.05)*Math.sin(t*2.3));return}
+ const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n,lang=H.len>.6,K=lang?95:130,D=lang?11:14,K2=lang?34:58,D2=lang?4.3:6;
  // Ansatz (x, z) folgt zügig, die Spitze (sx, sz) hängt an ihm und schwingt länger nach; y ist das Wippen
  for(let i=0;i<n;i++){H.vx+=((ax*.7+wx*.6-H.x)*K-H.vx*D)*h;H.vz+=((az*.7+wz*.6-H.z)*K-H.vz*D)*h;H.x+=H.vx*h;H.z+=H.vz*h;
   H.ux+=((H.x+ax*.5+wx*.7-H.sx)*K2-H.ux*D2)*h;H.uz+=((H.z+az*.5+wz*.7-H.sz)*K2-H.uz*D2)*h;H.sx+=H.ux*h;H.sz+=H.uz*h;H.vy+=((hy-H.y)*150-H.vy*9)*h;H.y+=H.vy*h}
@@ -1074,7 +1105,7 @@ function hmPasst(c,q,b){const u=c.userData,v=new THREE.Vector3(),cs=Math.cos(q.r
  return[tief(u.bd),...u.legs.map(g=>tief(g,g.rig))]}
 const schaum=(g,y,r)=>{for(let i=0;i<34;i++){const a=r()*TAU,q=.55+r()*.5,s=.04+r()*.05,o=mesh(sph(1,10,7),M('#fffdf8',{roughness:.6}),-.2+Math.cos(a)*q*.24,y+r()*.025,Math.sin(a)*q*.27,false);o.scale.set(s,s*.8,s);g.add(o)}};// dichter Schaum dort, wo man liegt
 function lehnPos(c,q,b){const l=q.hl,r=c.rotation.y=q.rot,L=.5*c.userData.b.scale.y*.92,o=l.x+L*Math.sin(l.a);c.scale.setScalar(.92);c.rotation.x=-l.a;c.position.set(q.x+Math.sin(r)*o,b+l.y-L*Math.cos(l.a),q.z+Math.cos(r)*o)}
-function legHair(H){H.flach=true;H.b.z=1}
+function legHair(H){H.flach=true;if(H.kurz){H.kurz.set(0,0,0,0);return}H.b.z=1}
 // Windböen: ruhige Grundbrise mit gelegentlichem Auffrischen (Weltrichtung)
 function windAt(t,x,z,o){const g=.35+.65*Math.pow(.5+.5*Math.sin(t*.37+x*.05+Math.sin(t*.13)*2),2);o[0]=(.75+.35*Math.sin(t*.9+z*.2))*g;o[1]=(.35+.3*Math.sin(t*.71+1+x*.2))*g;return o}
 const WND=[0,0];
