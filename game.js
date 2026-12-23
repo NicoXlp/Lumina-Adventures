@@ -167,7 +167,7 @@ function schlank(P,N,C,I,G,E,rand,LM,KW,U){const UT=.35,NT=1;const nv=P.length/3
   const ng=G?G.length:1,B=[];for(let g=0;g<ng;g++)B.push([]);for(let i=0;i<TG.length;i++)B[TG[i]].push(T[i*3],T[i*3+1],T[i*3+2]);out.push({I:(nv>65535?Uint32Array:Uint16Array).from([].concat(...B)),G:B.map(b=>b.length)})}
  return out}
 const g0=(b,p)=>Math.log2(Math.hypot(Math.max(b.min.x-p[12],p[12]-b.max.x,0),Math.max(b.min.y-p[13],p[13]-b.max.y,0),Math.max(b.min.z-p[14],p[14]-b.max.z,0))+1)*3|0;// Entfernungsstufe eines Kastens
-const LOD={E:[.003,.008,.02],vor:[],px:.54,// erlaubte Abweichung in Bildpunkten; unter Last mehr (applyQ)
+const LOD={E:[.003,.008,.02,.045],vor:[],px:.54,// erlaubte Abweichung in Bildpunkten; unter Last mehr (applyQ)
 
  // Fernfassungen nach und nach zur Grafikkarte bringen, wenige je Bild. Sonst käme alles auf einmal, sobald man zoomt oder losläuft
  hoch(s,c){for(let i=0;i<4&&this.vor.length;i++){const [g,o]=this.vor.shift();if(!o.parent||!g.basis||!g.basis.oben)continue;/* nur, wenn die Eckpunkte schon oben sind */g.setDrawRange(0,0);try{for(const m of[].concat(o.material))R.renderBufferDirect(c,s,g,m,o,null)}finally{g.setDrawRange(0,Infinity)}}},Q:new WeakMap(),reihe:[],w:null,busy:null,k:0,aus:false,zw:-1,
@@ -538,7 +538,7 @@ function strandMix(s){s.uniforms.uSand={value:sandTex};s.vertexShader='attribute
  BODEN={g,col:col.slice(),N,SZ};
  const m=new THREE.Mesh(g,[groundTex,sandTex,cliffTex].map(q=>new THREE.MeshStandardMaterial({vertexColors:true,map:q,roughness:1})));m.material[0].onBeforeCompile=strandMix;
  // Boden in Kacheln: Was neben oder hinter der Kamera liegt, wird nicht gezeichnet
- {const Z=4,K=new Map(),J=g.index.array;for(const q of g.groups)for(let i=q.start;i<q.start+q.count;i+=3){const f=v=>clamp(Math.floor((v/SZ+.5)*Z),0,Z-1),k=f(p.getX(J[i]))+Z*f(p.getZ(J[i]));let e=K.get(k);if(!e)K.set(k,e=[[],[],[]]);e[q.materialIndex].push(J[i],J[i+1],J[i+2])}
+ {const Z=6,K=new Map(),J=g.index.array;for(const q of g.groups)for(let i=q.start;i<q.start+q.count;i+=3){const f=v=>clamp(Math.floor((v/SZ+.5)*Z),0,Z-1),k=f(p.getX(J[i]))+Z*f(p.getZ(J[i]));let e=K.get(k);if(!e)K.set(k,e=[[],[],[]]);e[q.materialIndex].push(J[i],J[i+1],J[i+2])}
   for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color','sa'])t.setAttribute(n,g.attributes[n]);let o=0;const b=new THREE.Box3(),v=new THREE.Vector3(),I=[].concat(...e);e.forEach((q,i)=>{if(q.length)t.addGroup(o,q.length,i);o+=q.length});t.setIndex(I);for(const i of I)b.expandByPoint(v.fromBufferAttribute(p,i));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const c=new THREE.Mesh(t,m.material);c.renderOrder=500;scene.add(c)}}
  const sf=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:C('#2a8a86')}));sf.position.y=-3;sf.renderOrder=800;scene.add(sf)}
 // Standflächen aller Gebäude samt Beeten und Stufen [x, z, halbe Breite, halbe Tiefe, Drehung; ohne Tiefe: Kreis]. Hier wächst nichts Wildes hinein.
@@ -3673,15 +3673,19 @@ function safeMark(n){try{n?localStorage.setItem(SAFE.k,n):localStorage.removeIte
 function safeOk(){if(GM.lost)return;safeMark(0);if(SAFE.n&&S){S.q=qNow();SAFE.n=0;save()}}
 function qNow(){const L=['ultra','hoch','akku'];return L[Math.min(2,Math.max(L.indexOf(S?S.q:'ultra'),0)+SAFE.n)]}
 // Hält Hoch und Ultra flüssig: Schafft das Gerät die Bilder nicht mehr (warm, viel los), sinkt nur die Auflösung in kleinen Schritten und steigt später wieder.
-// Bringt weniger Auflösung nichts (Stromsparmodus begrenzt auf 30 Bilder), bleibt das Bild scharf.
+// Reicht auch das nicht, laufen gleichmäßige 30 Bilder statt wechselnder 40 bis 50; im Stromsparmodus (das iPhone begrenzt selbst auf 30) wird das Bild danach wieder scharf.
 const fps=()=>S&&S.fps===30||TAKT.halb?30:60;// Bildrate aus den Optionen; schafft ein Gerät auch mit kleinster Schärfe keine 60, laufen gleichmäßige 30
-const TAKT={K:PC?[1,.85,.72,.6,.5,.42]:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:90,fest:false,soll:-1,halb:false,lang:0,sum:0,m:0,zeit:0,eng:0,unten:0,seit:1e9,K0:'mobileCrossing.takt'};
+const TAKT={K:PC?[1,.85,.72,.6,.5,.42]:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:90,fest:false,soll:-1,halb:false,lang:0,sum:0,m:0,zeit:0,eng:0,unten:0,seit:1e9,K0:'mobileCrossing.takt',uhr:0,flott:0,ab:0,pause:6e4,mL:0,probe:false};
 // Grafikkarte am PC: 0 stark oder unbekannt, 1 eingebaut im Prozessor, 2 gar keine (der Browser rechnet alles selbst)
 const GRAFIK={n:'',art:0},OHNEKARTE='<b>Dein Browser nutzt die Grafikkarte nicht.</b> Darum ruckelt das Spiel. Schalte in den Browser-Einstellungen unter „System“ die <b>Grafik- bzw. Hardwarebeschleunigung</b> ein und starte den Browser neu.';if(PC)try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');GRAFIK.n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'');GRAFIK.art=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GRAFIK.n)?2:/intel(?!.*\barc\b)|radeon(\(tm\))? (vega|r\d|graphics)|mali|adreno|powervr/i.test(GRAFIK.n)?1:0}catch(e){}
-try{const [q,i]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.i0=clamp(+i||0,0,TAKT.K.length-1)}catch(e){}// zuletzt passende Schärfe: spart das Umschalten nach jedem Start
-function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:90,eng:0,unten:0,seit:1e9,fest:false,soll:-1,halb:false,lang:0,sum:0});TAKT.b.length=0;taktMerk()}
-function taktMerk(){try{localStorage.setItem(TAKT.K0,qNow()+':'+TAKT.i)}catch(e){}}
+try{const [q,i,h]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.h0=h&&Math.abs(Date.now()-h)<12e5;TAKT.i0=clamp(+i||0,0,TAKT.K.length-1)}catch(e){} // zuletzt passende Schärfe: spart das Umschalten nach jedem Start
+function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:90,eng:0,unten:0,seit:1e9,fest:false,soll:-1,halb:false,probe:false,pause:6e4,lang:0,sum:0});TAKT.b.length=0;taktMerk()}
+function taktMerk(){try{localStorage.setItem(TAKT.K0,qNow()+':'+TAKT.i+(TAKT.halb?':'+Date.now():''))}catch(e){}}
 const zoomt=()=>ptrs.size>1||camEilt;// Umschalten kostet kurz Zeit, deshalb nie mitten im Zoomen
+// Zählt jeden Takt des Bildschirms mit. Kommt lange keiner schneller als 30 je Sekunde, drosselt das Gerät selbst (Stromsparmodus)
+function taktRoh(d){const T=TAKT;d=Math.min(d,200);T.uhr+=d;if(d<25)T.flott=T.uhr}
+const gedrosselt=()=>TAKT.uhr-TAKT.flott>4000;
+function taktHalb(){const T=TAKT;T.halb=true;T.probe=false;T.ab=T.uhr;T.ref=T.eng=T.gut=T.unten=0;T.warte=4;T.weg=12;taktMerk()}
 function taktSetz(i){TAKT.soll=i;TAKT.weg=12;TAKT.gut=0}
 function taktJetzt(){const T=TAKT;if(T.soll<0||zoomt()&&!(T.m>28))return;const n=T.soll!==T.i;T.i=T.soll;T.soll=-1;T.weg=12;if(n){applyQ();taktMerk()}}
 function takt(ms){const T=TAKT;if(T.fest)return;
@@ -3689,14 +3693,18 @@ function takt(ms){const T=TAKT;if(T.fest)return;
  if(ms>150){if(++T.lang<4){T.b.length=T.sum=0;T.weg=Math.min(T.weg,12);return}T.weg=0}else T.lang=0;
  if(T.weg>0||T.soll>=0){T.weg--;return}T.b.push(ms);T.sum+=ms;if(T.b.length<60&&(T.sum<1500||T.b.length<4))return;
  const n=T.b.length,k=Math.max(1,Math.round(n*.9)),a=T.b.sort((x,y)=>x-y).slice(0,k),m=T.m=a.reduce((x,y)=>x+y,0)/k,Z=1000/fps(),L=T.K.length-1;T.b=[];T.sum=0;T.seit++;
- if(m>Z*1.17){T.gut=0;
+ if(m>Z*1.17){T.gut=0;if(T.probe){T.pause=Math.min(T.pause*2,9e5);taktHalb();return}
   // Eine kurze enge Stelle ist noch kein Grund umzuschalten. Und was schon einmal zu viel war, wird nicht wieder probiert: kein Hin und Her
   if(++T.eng<2&&m<Z*1.6)return;T.eng=0;if(T.seit<240)T.unten=Math.max(T.unten,Math.min(T.i+1,L));T.seit=1e9;if(!T.ref)T.ref=m;
   if(T.i<L){const z=T.K[T.i]*Math.sqrt(Z/m)*1.04;let i=T.i+1;while(i<L&&T.K[i]>z)i++;taktSetz(i)}
-  else if(m>T.ref*.88&&T.ref<37&&T.ref>28){T.fest=true;taktSetz(0)}
-  else if(!T.halb&&m>20){T.halb=true;T.ref=0;T.weg=12}}
- else{T.ref=0;T.eng=0;if(T.i>T.unten&&++T.gut>=T.warte&&m<Z*1.08&&P.mv<.3){T.warte=Math.min(T.warte*2,600);T.seit=0;taktSetz(T.i-1)}}}
-function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();LOD.px=q==='akku'?1.2:[.54,.75,1,1.3][Math.min(3,TAKT.i)];
+  else if(!T.halb&&m>20){T.mL=m;taktHalb()}}
+ else{T.ref=0;T.eng=0;T.probe=false;
+  if(T.halb&&S.fps!==30){
+   // Gleichmäßige 30: nur so scharf werden, wie es sicher reicht. Ab und zu im Stehen prüfen, ob wieder 60 gehen (abgekühlt, weniger los)
+   if(!gedrosselt()&&T.uhr-T.ab>T.pause&&P.mv<.3){T.halb=false;T.probe=true;T.weg=4;return}
+   if(!gedrosselt()&&T.i&&T.mL*(T.K[T.i-1]/T.K[L])**2>29)return}
+  if(T.i>T.unten&&++T.gut>=T.warte&&m<Z*1.08&&P.mv<.3){if(!T.halb)T.warte=Math.min(T.warte*2,600);T.seit=0;taktSetz(T.i-1)}}}
+function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();LOD.px=q==='akku'?1.2:[.54,.8,1.25,1.8][Math.min(3,TAKT.i)];
  // Große Bildschirme: feste Obergrenze an Bildpunkten, sonst wären es in 4K fünfmal so viele wie am Handy
  if(PC){const [w,h]=viewSize();R.setPixelRatio(Math.min(dpr,2,Math.sqrt((q==='ultra'?5.2e6:q==='hoch'?2.4e6:1e6)/(w*h||1)))*TAKT.K[TAKT.i]);onResize();return}
  // iPhone: Mit Kantenglättung sind 2,5 Bildpunkte je Punkt nicht von 3 zu unterscheiden, sparen aber ein Drittel der Arbeit
@@ -3820,15 +3828,15 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
  update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
  LOD.alles(scene);if(PC){const iv=setInterval(()=>{if(KEYH.lauf>6){$('#keys').classList.add('weg');clearInterval(iv)}},500)}
- let last=performance.now(),faellig=0;if(TAKT.q0===qNow()&&TAKT.i0)TAKT.i=TAKT.i0;else if(GRAFIK.art&&TAKT.q0!==qNow())TAKT.i=GRAFIK.art===2?TAKT.K.length-1:2;if(TAKT.i)applyQ();
+ let last=performance.now(),faellig=0,roh=last;if(TAKT.q0===qNow()&&TAKT.i0)TAKT.i=TAKT.i0;else if(GRAFIK.art&&TAKT.q0!==qNow())TAKT.i=GRAFIK.art===2?TAKT.K.length-1:2;if(TAKT.h0&&TAKT.q0===qNow()&&S&&S.fps!==30){TAKT.halb=true;TAKT.warte=4;TAKT.mL=24}if(TAKT.i)applyQ();
  // Bilder im festen Takt von 30 oder 60 je Sekunde. Kleine Schwankungen der Zeitmessung werden geglättet, damit Bewegungen gleichmäßig laufen
- const loop=now=>{requestAnimationFrame(loop);const Z=1000/fps();if(now<faellig-4&&faellig-now<Z*1.5)return;faellig=now<faellig||now-faellig>Z*.5?now+Z:faellig+Z;
+ const loop=now=>{requestAnimationFrame(loop);if(!PAUSED)taktRoh(now-roh);roh=now;const Z=1000/fps();if(now<faellig-4&&faellig-now<Z*1.5)return;faellig=now<faellig||now-faellig>Z*.5?now+Z:faellig+Z;
   let ms=now-last;last=now;if(PAUSED){TAKT.weg=40;return}TAKT.ms=TAKT.ms?TAKT.ms*.95+ms*.05:ms;takt(ms);taktJetzt();if(Math.abs(ms-Z)<Z*.2)ms=Z;
   // Bei wenigen Bildern in kleinen Schritten rechnen, sonst liefe alles in Zeitlupe
   ms=Math.min(ms,PC?200:100);for(let n=Math.ceil(ms/50-.01),i=0;i<n;i++)update(ms/n/1000);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={LEHN,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={LEHN,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
