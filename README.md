@@ -297,7 +297,7 @@ Dein Handy auf der Insel:
 | App | Funktion |
 |---|---|
 | Rucksack | Werkzeuge, Rohstoffe, Fänge und Möbel ansehen |
-| Aufträge | Hauptauftrag, Schwarzes Brett, Wünsche der Nachbarn, erledigte Kapitel |
+| Aufträge | Hauptauftrag, Schwarzes Brett, Wünsche der Nachbarn, erledigte Kapitel. Mit der Nadel pinnst du bis zu drei Aufträge oben links an |
 | Freunde | Freundschaft, Liebe, Bedürfnisse und Vorlieben aller Bewohner |
 | Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |

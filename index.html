@@ -137,8 +137,10 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 #quest{position:absolute;left:calc(12px + var(--sal));top:calc(62px + var(--sat));max-width:min(290px,60cqw);background:rgba(255,246,228,.93);border:3px solid #b8683a;border-radius:18px 22px 17px 21px;padding:7px 13px 8px;box-shadow:0 3px 0 #8a4f29,0 8px 18px rgba(80,35,10,.2)}
 #quest small{display:block;font-size:11.5px;color:var(--teal);font-weight:900;letter-spacing:.02em}
 #quest b{display:block;overflow-wrap:break-word;font:800 16px/1.15 'Baloo 2',sans-serif;margin-top:1px}
-#qp{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.16}
-#qp .ok{color:var(--mint)}
+#quest .qe+.qe{border-top:2px dashed #e3bd8a;margin-top:6px;padding-top:5px}#quest b i{font-style:normal;color:var(--ink2);white-space:nowrap}#quest b i.ok{color:var(--mint)}
+.pinb{float:right;flex:none;width:44px;height:44px;margin:-4px -6px 2px 8px;border-radius:50%;background:var(--cream2);display:grid;place-items:center}.row>.pinb{margin:0 10px 0 0}.pinb svg{width:23px;height:23px;fill:none;stroke:var(--ink2);transform:rotate(28deg)}.pinb.on{background:#e8433f;box-shadow:0 3px 0 #a82a28}.pinb.on svg{fill:#fff;stroke:#fff;transform:none}
+.qp{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.16}
+.qp .ok{color:var(--mint)}
 #joy{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));width:140px;height:140px;border-radius:50%;background:rgba(255,240,212,.3);border:6px solid #b8683a;box-shadow:inset 0 0 0 3px rgba(255,220,170,.55),0 6px 18px rgba(80,35,10,.25);touch-action:none;transition:background .15s}
 #joy.on{background:rgba(255,251,240,.45)}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff8e8,#ffe3b8);box-shadow:0 4px 0 #cf9a62,0 6px 14px rgba(80,35,10,.3);pointer-events:none}
@@ -161,7 +163,7 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 <div id="hud" class="hide">
   <div id="tl"><div class="pill" id="clock"><b id="ctime">12:00</b><span id="cdate"></span></div><div class="pill" id="money"><i class="coin"></i><b id="mval">0</b></div></div>
   <button id="phoneBtn" aria-label="Muschelfon öffnen"><svg viewBox="0 0 24 24" fill="#ffd9b8" stroke="#fff3d8" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.5c5 2.2 7.5 6 7.5 10.5 0 4.4-3.3 8.3-7.5 8.5-4.2-.2-7.5-4.1-7.5-8.5C4.5 8.5 7 4.7 12 2.5z"/><path d="M12 6v14M12 11l-3-2.5M12 15l3.2-2.8" fill="none" stroke="#c9683f" stroke-width="1.8" stroke-linecap="round"/></svg><i class="dot hide" id="pdot"></i></button>
-  <div id="quest"><small>Hauptauftrag</small><b id="qt"></b><div id="qp"></div></div>
+  <div id="quest"></div>
   <div id="joy"><div id="knob"></div></div>
   <div id="keys"><span><kbd>W A S D</kbd>Laufen</span><span><kbd>Umschalt</kbd>Rennen</span><span><kbd>Leertaste</kbd>Aktion</span><span><kbd>Maus ziehen</kbd>Umsehen</span><span><kbd>Mausrad</kbd>Zoomen</span><span><kbd>Tab</kbd>Muschelfon</span><span><kbd>F1</kbd>Alle Tasten</span></div>
   <div id="actWrap"><div id="actLbl"></div><button id="btnA" aria-label="Aktion">A</button></div>
@@ -321,9 +323,9 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  #quest{top:calc(50px + var(--sat));max-width:min(240px,30cqw);padding:6px 12px 7px;cursor:pointer}
  #quest small{display:none}
  #quest b{font-size:15px}
- #quest:not(.open) #qp{display:none}
- #quest:not(.open) b::after{content:' ▾';font-size:12px;color:var(--ink2)}
- #qp{font-size:12.5px}
+ #quest:not(.open) .qp{display:none}
+ #quest:not(.open) .qe:last-child b::after{content:' ▾';font-size:12px;color:var(--ink2)}
+ .qp{font-size:12.5px}
  #dlg{width:min(600px,calc(100% - 360px - var(--sal) - var(--sar)));min-height:104px;padding:24px 24px 20px;bottom:calc(14px + var(--sab))}
  #dtext{font-size:16.5px}
  @container stage (max-width:700px){#dlg{width:calc(100% - 252px - var(--sal) - var(--sar))}}
