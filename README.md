@@ -214,6 +214,8 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 
 **Ferienhaus:** Wohnt dein Schatz bei dir, wird das leer stehende Haus zum Ferienhaus, bei Holm das Zelt zum Ferienzelt. Du kannst es betreten und mit Möbeln, Tapeten und Böden einrichten. Familie und Haustier kommen mit, und auf der Inselkarte ist es eingezeichnet. Bei einer Trennung zieht die Person dorthin zurück, und deine Möbel wandern in den Rucksack.
 
+Beim Umarmen und Küssen treten beide Figuren aufeinander zu. Große Hüte nehmen sie vorher ab, legen sie neben sich und setzen sie danach wieder auf. Wohnt ihr zusammen, könnt ihr gemeinsam im Doppelbett liegen.
+
 Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
 
 Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir.
