@@ -212,6 +212,8 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 | Liebesstufe 4 | zusammenziehen (dein Haus muss gebaut sein) |
 | Liebesstufe 5 | heiraten (1.000 Taler für die Ringe) und die gemeinsame Nacht im eigenen Haus |
 
+**Ferienhaus:** Wohnt dein Schatz bei dir, wird das leer stehende Haus (bei Holm das Zelt) zum Ferienhaus. Du kannst es betreten und mit Möbeln, Tapeten und Böden einrichten. Bei einer Trennung zieht die Person dorthin zurück, und deine Möbel wandern in den Rucksack.
+
 Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
 
 Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir.
