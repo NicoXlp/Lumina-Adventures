@@ -188,9 +188,10 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 #deco .cur img{width:42px;height:42px}
 #deco button{background:var(--cream2);border-radius:16px;padding:10px 13px;font-size:14px;min-height:44px}
 #deco button.pri{background:var(--acc);color:#fff}
+#deco .kl{display:none}#dMove{display:flex;gap:4px}#dMove.hide{display:none}#deco #dMove button{padding:0;width:44px;font-size:15px;touch-action:none;-webkit-user-select:none;user-select:none}
 </style>
 <div id="dlg" class="hide"><div id="dname"></div><div id="dtext"></div><div id="dnext"></div><div id="dch"></div></div>
-<div id="deco" class="hide"><div class="cur" id="dCur"></div><button id="dPick">Auswählen</button><button id="dRot">Drehen</button><button id="dWall" class="hide">Tapete</button><button id="dFloor" class="hide">Boden</button><button id="dDone" class="pri">Fertig</button></div>
+<div id="deco" class="hide"><div class="cur" id="dCur"></div><button id="dPick">Auswählen</button><span id="dMove" class="hide"><button data-v="-1,0" aria-label="Nach links">◀</button><button data-v="0,-1" aria-label="Nach hinten">▲</button><button data-v="0,1" aria-label="Nach vorn">▼</button><button data-v="1,0" aria-label="Nach rechts">▶</button></span><button id="dRot" aria-label="Drehen"><span class="gr">Drehen</span><span class="kl">⟳</span></button><button id="dWeg" class="hide" aria-label="In den Rucksack"><span class="gr">Weglegen</span><span class="kl">🎒</span></button><button id="dWall" class="hide">Tapete</button><button id="dFloor" class="hide">Boden</button><button id="dDone" class="pri">Fertig</button></div>
 
 <style>
 #sheet{position:fixed;inset:0;background:rgba(40,30,15,.32);z-index:55;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
@@ -326,7 +327,9 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  #dlg{width:min(600px,calc(100% - 360px - var(--sal) - var(--sar)));min-height:104px;padding:24px 24px 20px;bottom:calc(14px + var(--sab))}
  #dtext{font-size:16.5px}
  @container stage (max-width:700px){#dlg{width:calc(100% - 252px - var(--sal) - var(--sar))}}
- #deco{max-width:calc(100% - 380px - var(--sal) - var(--sar))}
+ #deco{max-width:calc(100% - 290px - var(--sal) - var(--sar));padding:5px;gap:5px;border-width:3px;border-radius:20px;bottom:calc(8px + var(--sab))}
+ #deco .gr{display:none}#deco .kl{display:inline;font-size:20px;line-height:1}#deco .cur{padding:0}#deco .cur img{width:36px;height:36px}#deco.mit #dPick{display:none}
+ #deco button{padding:6px 11px;min-height:42px}#deco #dMove{gap:3px}#deco #dMove button{width:36px}
  .sh-in{max-height:calc(100% - 12px - var(--sat));width:min(820px,calc(100% - 24px - var(--sal) - var(--sar)))}
  .sh-in header{padding:8px 12px 10px 22px}
  .ward{grid-template-columns:minmax(0,170px) minmax(0,1fr)}

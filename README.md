@@ -224,7 +224,7 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
 - **78 Möbel und Deko-Objekte** für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
-- **Deko-Modus:** Objekt auswählen, drehen und vor dir abstellen. Die Vorschau zeigt, ob der Platz frei ist. Mit A hebst du Dinge wieder auf.
+- **Deko-Modus:** Objekt auswählen und mit dem Finger oder der Maus frei platzieren. Es rastet alle 25 cm und bündig an der Wand ein, die Pfeile schieben es in Schritten von 10 cm. Eine helle Linie zeigt, wenn es genau mittig steht. Aufgestelltes lässt sich antippen und verschieben oder einpacken. Möbel dürfen auf Teppichen stehen.
 - **24 Tapeten und 20 Böden** zur Auswahl mit Vorschau, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, in der Wanne baden, duschen, in der Hängematte entspannen, Klavier spielen, an Radio und Jukebox die Musik an- und ausschalten, sich an der Kommode umziehen
 
@@ -280,7 +280,7 @@ Dein Handy auf der Insel:
 | Freunde | Freundschaft, Liebe, Bedürfnisse und Vorlieben aller Bewohner |
 | Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |
-| Deko | Möbel aufstellen und wieder aufheben |
+| Deko | Möbel aufstellen, verschieben und einpacken |
 | Sammlung | alle entdeckten Fische, Meerestiere und Insekten |
 | Karte | Inselkarte mit allen Orten und deiner Position |
 | Optionen | Grafik, Ton und Spielstand |
