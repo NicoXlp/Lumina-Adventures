@@ -794,7 +794,7 @@ function addHair(head,id,c,hat,skin){if(!HAIR[id]&&id!=='straehne'&&id!=='welle'
  const rund=(f,b)=>(p,a)=>a<1.7?lerp(f,.485,Math.pow(smooth3(.05,1.45,a),1.15)):lerp(.485,b,smooth3(1.7,2.5,a));
  const flaum=()=>add(locken('fl'+id,[[-1.2,.4,.6,.03,.16],[1.2,.4,.6,.03,-.16],[-1.02,.36,.52,.02,-.12],[1.02,.36,.52,.02,.12]].map(([p,t0,t1,w,dr])=>({p,t0,t1,w,dr,d:.45,h:1.02,x:.012,ho:.012,kick:.03})),(l,u,x,o)=>skull(lerp(l.t0,l.t1,u)*PI,l.p+l.dr*Math.sin(u*PI*.8),x,o),{stuf:9}),0,0,0,lm);
  // Strähnen, die vom Haaransatz zum Haargummi laufen; Z = Richtungen der Gummis
- const kamm=(k,len,Z,q={})=>{add(mantle(id+k+'u'+H,{vol:.01,len,jag:0,rid:0,cling:1,n:20,glatt:1,tief:-.004}),0,0,0,lu);const L=[],z=mulberry(17),D=Z.map(a=>V3(...a).normalize()),n=q.n||28,v=V3(0,0,0);
+ const kamm=(k,len,Z,q={})=>{add(mantle(id+k+'u'+H,{vol:.01,len:q.unter?(p,a)=>len(p,a)*q.unter:len,jag:0,rid:0,cling:1,n:20,glatt:1,tief:-.004}),0,0,0,lu);const L=[],z=mulberry(17),D=Z.map(a=>V3(...a).normalize()),n=q.n||28,v=V3(0,0,0);
   for(const [f,m,w,x] of[[1.01,n,.066,0],[.66,n*.7|0,.07,.012]])for(let i=0;i<m;i++){const p=((i+.5+(z()-.5)*.35)/m)*TAU-PI,t=len(p,Math.abs(p))*f*PI,a=V3(Math.sin(t)*Math.sin(p),Math.cos(t),Math.sin(t)*Math.cos(p));let b=D[0];if(D[1]&&p>0)b=D[1];if(a.angleTo(b)<.32)continue;L.push({a,b,w:w*(.85+z()*.3),d:.36,x,ho:.004,h:.92+z()*.16,vo:Math.max(0,Math.cos(p))*(Z[1]?0:.3)})}
   return add(stirnFrei(locken('km'+id+k+H,L,(l,u,x,o)=>{const f=u*.96;v.copy(l.a).lerp(l.b,f);v.y+=l.vo*Math.sin(f*PI);v.normalize();return skull(Math.acos(clamp(v.y,-1,1)),Math.atan2(v.x,v.z),hat?Math.min(.02,x+.012):x+.014+.016*Math.sin(f*PI)+.02*f*f*f,o)},{stuf:14}),len),0,0,0,lm)};
  // Mittelscheitel: Strähnen fallen vom Scheitel in einem Bogen zu beiden Seiten
@@ -841,7 +841,7 @@ function addHair(head,id,c,hat,skin){if(!HAIR[id]&&id!=='straehne'&&id!=='welle'
  case 'flecht':cap('',{len:part(.13,.46,.56,.68),cling:1,n:16,vol:.045,jag:.03},{frei:1.5});vorhang(.125,a=>lerp(.46,.56,smooth3(1,1.7,a)),part(.13,.46,.56,.68));braid('f',0,-.05,-.37,8,.0,-.6,.03,.1);break;
  case 'dutt':flaum();kamm('',rund(.3,.66),[[0,.4,-.17]]);if(!hat){knot('d',0,.4,-.17,.16);tie(0,.31,-.14,.105,PI/2-.4)}break;
  case 'buns':flaum();kamm('',rund(.3,.66),[[-.25,.31,-.08],[.25,.31,-.08]]);if(!hat)for(const s of[-1,1]){knot('b',s*.25,.31,-.08,.125);const t=tie(s*.205,.25,-.065,.08,PI/2,0);t.rotation.set(PI/2,s*.7,0)}break;
- case 'manbun':fuzz('u',rund(.31,.7),1);kamm('',hem(.3,.36,.42),[[0,.31,-.27]]);if(!hat){knot('m',0,.31,-.27,.115);tie(0,.255,-.225,.075,PI/2-.85,0,'#4a3226')}break;
+ case 'manbun':fuzz('u',rund(.31,.7),1);/* Die dunkle Unterlage endet unter den Strähnen, sonst zeichnet ihre Kante einen Strich in die Stirn */kamm('',hem(.3,.36,.42),[[0,.31,-.27]],{unter:.74});if(!hat){knot('m',0,.31,-.27,.115);tie(0,.255,-.225,.075,PI/2-.85,0,'#4a3226')}break;
  case 'undercut':fuzz('u',rund(.32,.7),1);cap('',{len:(p,a)=>.33+.08*Math.sin(p+.3),sweep:.8,vol:.055,n:12,jag:.12,cling:1,lift:(p,t)=>.06*Math.exp(-Math.pow((p-.2)/.9,2)-Math.pow((t-.18)/.14,2))});break;
  case 'quiff':{// kurze Seiten; das Deckhaar ist eine geschlossene Form mit eingeprägten Strähnen: Vom Wirbel am Hinterkopf laufen sie nach außen, vorn steigen sie zur Welle auf
   const len=(p,a)=>lerp(.29,.4,smooth3(.35,1.35,a))+.02*smooth3(1.7,2.6,a);fuzz('u',rund(.278,.7),1);if(hat)break;
@@ -850,7 +850,9 @@ function addHair(head,id,c,hat,skin){if(!HAIR[id]&&id!=='straehne'&&id!=='welle'
   const rand=a=>{const k=a.toFixed(4);if(K[k]===undefined){let l=.3,h=2.4;for(let i=0;i<22;i++){const m=(l+h)/2;dir(m,a);const p=ph();th()<len(p,Math.abs(p))||v.z<-.2&&m<.45?l=m:h=m}dir(l,a);K[k]=[l,ph()]}return K[k]};
   add(geo('quiffN',()=>surf(46,N*9,(u,w0,p,k,w)=>{const n=w0*N,i=Math.floor(n)%N,q=(n-Math.floor(n))*2-1,a1=(w0-.5)*TAU,a0=a1-.36*Math.sin(a1),[R,e]=rand(a0),vo=Math.exp(-Math.pow(Math.abs(e-.1)/.85,2.6)),hi=smooth3(1.3,2.2,Math.abs(e)),r=R*u*(1-.1*q*q*hi),a=a0+.22*vo*Math.sin(u*PI)*smooth3(.1,.5,u);
    const m=.74,berg=u<m?smooth3(.02,m,u):Math.sqrt(Math.max(0,1-Math.pow((u-m)/(1-m),2.6))),run=Math.sqrt(Math.max(0,1-Math.pow(u,9))),br=Math.sin(Math.min(r,1.5))*PI/N*(1-.36*Math.cos(a1))*(1-.3*hi),ru=Math.sqrt(Math.max(0,1-q*q*.94));
-   const y=-.012+run*(.03+(.36*br*(ru-.5)+.012*(Q[i][0]-.5)*ru)*smooth3(.06,.4,u))+.15*vo*berg*(.93+.14*Q[i][1]*ru);dir(r,a);skull(th()*PI,ph(),y,p);
+   let y=-.012+run*(.03+(.36*br*(ru-.5)+.012*(Q[i][0]-.5)*ru)*smooth3(.06,.4,u))+.15*vo*berg*(.93+.14*Q[i][1]*ru);
+   // Der Grund der Rillen bleibt über den kurz rasierten Haaren, sonst blitzen sie zwischen den Strähnen hell durch. Erst an den Spitzen taucht das Deckhaar ein
+   const gr=lerp(.024,-.03,smooth3(.8,1,u)),gd=y-gr;y=gr+.5*(gd+Math.sqrt(gd*gd+.00006));dir(r,a);skull(th()*PI,ph(),y,p);
    const d=(.8+.12*Q[i][0]+.12*smooth3(.2,.8,u))*(1-.34*Math.pow(Math.abs(q),4)*smooth3(.05,.3,u))*(1-.1*glk(Math.abs(q),.45,.12))*(1+.14*glk(u,.62,.14)*(1-q*q))*(1-.12*smooth3(.86,1,u)*vo);k.setRGB(d*1.03,d,d*.97);w[0]=w[1]=0})),0,0,0,lm);break}
  case 'tolle':cap('',{len:(p,a)=>rund(.29,.68)(p,a),vol:.045,n:15,jag:.05,cling:1},{frei:.95});rolle('',.21,(p,a)=>rund(.29,.68)(p,a)*(a>.8?.94:1),{sx:.12});break;
  case 'welle':{// nach hinten geworfene Wellen mit Volumen, Seiten kürzer, eine lose Strähne in der Stirn
