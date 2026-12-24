@@ -93,7 +93,8 @@ THREE.ShaderChunk.lights_fragment_end+=`
 #ifdef STANDARD
 if(uLo[0].w>0.){vec3 lp=cameraPosition+geometry.position*mat3(viewMatrix),ln=geometry.normal*mat3(viewMatrix);vec2 lc=vec2(viewMatrix[0][2],viewMatrix[2][2]);float ll=length(lc),lz=ll>1e-3?max(-dot(lp.xz-cameraPosition.xz,lc/ll)-${CURVE_OFF.toFixed(1)},0.):0.;
 vec4 lk=texture2D(uLk[0],(lp.xz-uLo[0].xy)*uLo[0].z);float lh=(lp.y+${CURVE_K.toFixed(5)}*lz*lz-1.)*.21,ls=max(1.-lh*lh,0.);
-reflectedLight.directDiffuse+=material.diffuseColor*vec3(1.,.62,.3)*(ls*uLo[0].w*(.3*lk.r+.7*max(dot(ln,lk.gba),0.)));}
+// Helle Flächen wie Schnee nehmen weniger auf, damit sie warm leuchten statt weiß zu überstrahlen
+float le=ls*uLo[0].w*(.3*lk.r+.7*max(dot(ln,lk.gba),0.)),lb=dot(material.diffuseColor,vec3(.3,.5,.2));vec3 lt=mix(vec3(1.),vec3(1.,.72,.36),(1.-exp(-le*1.1))*(.35+.6*lb));reflectedLight.directDiffuse*=lt;reflectedLight.indirectDiffuse*=lt;reflectedLight.directDiffuse+=material.diffuseColor*vec3(1.,.6,.26)*(le*1.25/(1.+le*(.12+lb*.95)));}
 if(uEv[0].w>0.){float nu=dot(geometry.normal,viewMatrix[1].xyz);reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.21,.18,.12)*(.22+.78*max(-nu,0.))*uEv[0].w;float fl=1.-saturate(dot(geometry.normal,geometry.viewDir));reflectedLight.indirectDiffuse+=material.diffuseColor*(fl*fl*fl*.34*(1.-saturate(nu*1.25))*uEv[0].w);
 #if NUM_DIR_LIGHTS>0
 float gr=saturate((diffuseColor.g-max(diffuseColor.r*.96,diffuseColor.b*1.7))*9.);if(gr>0.){float bl=dot(geometry.normal,directionalLights[0].direction);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.15,1.05,.5)*directionalLights[0].color*gr*(.1*(1.-abs(bl))+.13*max(-bl,0.));}
@@ -201,7 +202,9 @@ const LOD={E:[.003,.008,.02,.045],vor:[],px:.54,// erlaubte Abweichung in Bildpu
   else{m[0]=p.x;m[1]=p.y;m[2]=p.z;m[3]=q._x;m[4]=q._y;m[5]=q._z;m[6]=q._w;m[7]=s.x;m[8]=s.y;m[9]=s.z}U0.call(this)};
  O.add=function(o){if(arguments.length===1&&o&&o.isObject3D)o.matrixWorldNeedsUpdate=true;return add.apply(this,arguments)};
  O.remove=function(o){if(arguments.length===1&&o&&o.isObject3D)o.matrixWorldNeedsUpdate=true;return rem.apply(this,arguments)}}
-for(const [k,a,b] of[['points','#include <project_vertex>',THREE.ShaderChunk.project_vertex],['sprite','vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );',`vec4 mvPosition;{vec4 w=modelMatrix*vec4(0.,0.,0.,1.);${CURVE_GLSL.replace('-cameraPosition.xz','+(viewMatrix[3].xyz*mat3(viewMatrix)).xz')}mvPosition=viewMatrix*w;}`]]){const L=THREE.ShaderLib[k];L.uniforms.uVM={value:BLICK};L.vertexShader='uniform mat4 uVM[1];\n'+L.vertexShader.replace(a,b.replace(/viewMatrix/g,'uVM[0]'))}
+for(const [k,a,b] of[['points','#include <project_vertex>',THREE.ShaderChunk.project_vertex],['sprite','vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );',`vec4 mvPosition;{vec4 w=modelMatrix*vec4(0.,0.,0.,1.);${CURVE_GLSL.replace('-cameraPosition.xz','+(viewMatrix[3].xyz*mat3(viewMatrix)).xz')}mvPosition=viewMatrix*w;}`]]){const L=THREE.ShaderLib[k];L.uniforms.uVM={value:BLICK};L.vertexShader='uniform mat4 uVM[1];\n'+L.vertexShader.replace(a,b.replace(/viewMatrix/g,'uVM[0]'));
+ // Der Schein sitzt eine Handbreit vor seiner Lampe: So schneiden ihn weder Boden noch Wand oder die Lampe selbst an, und er sieht aus jeder Richtung gleich aus
+ const zug=k==='sprite'?'min(scale.x*.4,.6)':'.3';L.vertexShader=L.vertexShader.replace(/}\s*$/,'{vec4 zq=projectionMatrix*vec4(0.,0.,min(mvPosition.z+'+zug+',-.2),1.);gl_Position.z=zq.z/zq.w*gl_Position.w;}\n}')}
 
 // ================= Daten =================
 const ITEMS={
@@ -1351,8 +1354,8 @@ function weihBaum(){const o=baked('weihnacht',g=>{const r=mulberry(24);let nr=0;
  [[1.42,1.15,1.95,11],[1.2,1.05,2.45,10],[.98,.95,2.93,9],[.76,.85,3.37,8],[.54,.74,3.78,7],[.31,.6,4.16,5]].forEach(([R,h,y,n],i)=>{
   // Punkt auf der Tannenetage (gleiche Rechnung wie tierGeo)
   const P=(an,t,d=0)=>{const L=Math.pow(Math.abs(Math.cos(an*n/2)),.6),q=R*(.05+.95*Math.pow(t,1.3))*(1+.2*(L-.55)*t)+d*.75,a=an-i*.7;return V3(Math.cos(a)*q,y-h*t-h*.26*t*t*(L-.4)+d*.65,Math.sin(a)*q)};
-  // Kugeln hängen mit einem goldenen Häkchen an jeder zweiten Zweigspitze. Wo der Ast darunter im Weg ist, lehnen sie sich etwas nach außen (Neigung N).
-  if(i<5)[[0,0,0,0,0],[0,0,0,.3,0],[0,0,0,.21],[.06,.21,.21,.06],[.21,.36,.27]][i].forEach((N,m)=>{const k=i%2+m*2,q=.15-.0135*i,h=new THREE.Group();h.position.copy(P(k/n*TAU,1));h.rotation.order='YXZ';h.rotation.set(0,i*.7-k/n*TAU,N);g.add(h);
+  // Kugeln hängen mit einem goldenen Häkchen an jeder zweiten Zweigspitze. Wo der Ast darunter im Weg ist, lehnen sie sich etwas nach außen (Neigung N). Die unterste Etage bleibt ohne Kugeln.
+  if(i&&i<5)[[],[0,0,0,.3,0],[0,0,0,.21],[.06,.21,.21,.06],[.21,.36,.27]][i].forEach((N,m)=>{const k=i%2+m*2,q=.15-.0135*i,h=new THREE.Group();h.position.copy(P(k/n*TAU,1));h.rotation.order='YXZ';h.rotation.set(0,i*.7-k/n*TAU,N);g.add(h);
    weihTeil(h,new THREE.TorusGeometry(.036,.0085,5,14),'#f0c860',-.025,.008,0,.2,0);weihTeil(h,cyl(.007,.007,.05,5).clone(),'#f0c860',0,-.032,0,.2,0);weihTeil(h,cyl(q*.22,q*.27,q*.3,8).clone(),'#f0c860',0,-.05-q*.13,0,.2,0);weihTeil(h,sph(q,14,10).clone(),WFARB[nr++%5],0,-.05-q*1.22,0,.1,0)});
   if(i<5){const L=[];for(let k=0;k<=36;k++)L.push(P(k/36*TAU,.52+.05*Math.sin(k/36*TAU*n),.05));weihTeil(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),n*5,.036-.003*i,4),'#f2b632',0,0,0,.12,0)}
   // Lichterkette: kleine warme Lämpchen an einem dunkelgrünen Kabel
@@ -1851,7 +1854,8 @@ function mkTool(k){const o=new THREE.Group();o.add(baked('tool'+k,g=>{const wd=M
 const CREAM='#fff0d4',TERRA='#d5592f',IRON='#5a4334',BLUSH='#f3a08c',LEAF='#86a336';
 function legs4(g,w,d,h,m,r=.03){for(const x of[-1,1])for(const z of[-1,1])g.add(mesh(cyl(r*1.25,r*.85,h,10),m,x*w,h/2,z*d))}
 const live=o=>{o.userData.live=1;return o};
-function glowAt(g,y,s=2,c='#ffc266',x=0,z=0){const p=glow(c,s);p.position.set(x,y,z);g.add(p);nightGlows.push(p);return p}
+// Nur ein kleiner Schein direkt um die Lampe. Das Licht auf Boden und Wänden kommt fest aus der Lichtkarte
+function glowAt(g,y,s=2,c='#ffc266',x=0,z=0){const p=glow(c,s<4?s*.55:s);p.position.set(x,y,z);g.add(p);nightGlows.push(p);return p}
 // kleine Laterne wie am Steg im Logo
 function lampAt(g,x,y,z,s=1,gl=true){const f=new THREE.Group();f.position.set(x,y,z);f.scale.setScalar(s);const m=M(IRON);f.add(mesh(cyl(.13,.15,.05,12),m,0,.025,0));f.add(mesh(cyl(.095,.095,.24,12),lampMat,0,.17,0,false));for(let i=0;i<4;i++){const a=i/4*TAU+.78;f.add(mesh(cyl(.013,.013,.25,5),m,Math.cos(a)*.11,.17,Math.sin(a)*.11))}f.add(mesh(cyl(.05,.16,.1,12),m,0,.34,0));f.add(mesh(sph(.03,8,6),m,0,.4,0));for(const [y,r] of[[.055,.128],[.285,.122],[.17,.112]]){const t=mesh(tor(r,.008,TAU,5,16),m,0,y,0,false);t.rotation.x=PI/2;f.add(t)}f.add(mesh(cyl(.028,.04,.07,8),M('#fff0d4'),0,.08,0,false));
  // Henkel: Drahtbügel, der seitlich am Dach in zwei Ösen hängt, oben mit Holzgriff. Der Scheitel bleibt auf .475, daran hängen die Laternen an Haken
@@ -1933,7 +1937,7 @@ const FB={
   put(loft('zwmu',[[.632,.12,.12],[.63,.152,.148],[.66,.153,.149],[.72,.134,.13,-.004],[.8,.103,.1,-.01],[.86,.083,.08,-.016],[.92,.066,.063,-.03],[.97,.05,.047,-.052],[1.01,.034,.031,-.082],[1.035,.016,.015,-.106],[1.04,.002,.002,-.114]],{seg:32,sub:4,fold:(y,a)=>.0055*Math.sin(y*46+Math.cos(a)*2.2)*smooth3(.68,.8,y)*smooth3(1.02,.9,y),shade:(y,a)=>.92+.1*Math.sin(y*46+Math.cos(a)*2.2)*smooth3(.68,.8,y)}),mu);put(tor(.146,.023,TAU,12,40),fabric('#b03a22','weave'),0,.64,.0).rotation.x=PI/2;const bo=put(sph(.027,14,10),M('#fff6e6'),0,1.035,-.118);bo.scale.y=.95;
   {const f=flowerHead('#fff6e6',.42);f.position.set(.115,.665,.1);f.rotation.set(1.25,.0,-.75);g.add(f)}},
  mailbox(g){g.add(mesh(cyl(.05,.065,.95,12),M(DWOOD),0,.47,0));g.add(mesh(rbox(.34,.24,.5,.05),M(TERRA),0,1.0,0));const t=mesh(geo('mbt',()=>new THREE.CylinderGeometry(.17,.17,.5,18,1,false,-PI/2,PI)),M(TERRA),0,1.11,0);t.rotation.set(PI/2,0,PI/2);t.rotation.set(-PI/2,PI/2,0,'YXZ');t.rotation.set(-PI/2,0,0);g.add(t);const f=mesh(cyl(.13,.13,.02,20),M(CREAM),0,1.07,.25);f.rotation.x=PI/2;g.add(f);g.add(mesh(sph(.022,8,6),M('#f0b34a'),0,1.12,.27));g.add(mesh(rbox(.03,.24,.05,.012),M(DWOOD),.19,1.16,.05));g.add(mesh(rbox(.03,.09,.13,.012),M('#f0b34a'),.19,1.26,.09));blooms(g,0,.07,.1,.24,3)},
- starlamp(g){const d=M(DWOOD);g.add(mesh(cyl(.06,.09,1.5,12),d,0,.75,0));g.add(mesh(cyl(.16,.2,.1,14),d,0,.05,0));const st=live(mesh(geo('star',()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.14:.31,a=-PI/2+i*PI/5;i?s.lineTo(Math.cos(a)*r,-Math.sin(a)*r):s.moveTo(Math.cos(a)*r,-Math.sin(a)*r)}const e=new THREE.ExtrudeGeometry(s,{depth:.07,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:3});e.translate(0,0,-.035);return e}),MC.starM||(MC.starM=new THREE.MeshStandardMaterial({color:C('#ffd97a'),emissive:C('#ffb63a'),emissiveIntensity:.7,roughness:.4})),0,1.8,0));g.add(st);glowAt(g,1.8,2.4,'#ffd97a');blooms(g,0,.14,.18,.2,3);g.userData.spin=st}
+ starlamp(g){const d=M(DWOOD);g.add(mesh(cyl(.06,.09,1.5,12),d,0,.75,0));g.add(mesh(cyl(.16,.2,.1,14),d,0,.05,0));const st=live(mesh(geo('star',()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.14:.31,a=-PI/2+i*PI/5;i?s.lineTo(Math.cos(a)*r,-Math.sin(a)*r):s.moveTo(Math.cos(a)*r,-Math.sin(a)*r)}const e=new THREE.ExtrudeGeometry(s,{depth:.07,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:3});e.translate(0,0,-.035);return e}),MC.starM||(MC.starM=new THREE.MeshStandardMaterial({color:C('#ffd074'),emissive:C('#ff9a1f'),emissiveIntensity:.5,roughness:.45})),0,1.8,0));g.add(st);glowAt(g,1.8,2.5,'#ffb347').userData.licht=[5,2.6];blooms(g,0,.14,.18,.2,3);g.userData.spin=st}
 };
 // ---------- Einzelheiten: Nägel, Nähte, Leisten, Beschläge ----------
 // Alles sitzt auf den fertigen Grundformen und verschmilzt beim Backen mit ihnen, kostet also keine zusätzlichen Zeichenaufrufe.
@@ -3887,7 +3891,7 @@ function dayCycle(){const d=new Date();let h=d.getHours()+d.getMinutes()/60+d.ge
  skyMat.uniforms.top.value.copy(top);skyMat.uniforms.hor.value.copy(hor);scene.fog.color.copy(hor);waterMat.uniforms.uSky.value.copy(hor);waterMat.uniforms.uDay.value=.35+dayV*.65;
  sun.color.copy(sc);sun.intensity=si;const su=skyMat.uniforms;su.warm.value.copy(mix(a[6],b[6])).multiplyScalar(1-gw);su.cL.value.copy(gz(mix(a[7],b[7]),.8,.9));su.cS.value.copy(gz(mix(a[8],b[8]),.6,.98));su.uBw.value=gw;const nn=1-sstep(.2,.7,dayV);hemi.intensity=.62+dayV*(.02+.16*gw);hemi.color.copy(C('#fff0dc')).lerp(C('#a9a2d8'),nn*.75).lerp(hor,.12);hemi.groundColor.copy(C('#b5895f')).lerp(C('#5a5468'),nn);R.toneMappingExposure=.74+nn*.1;tint.material.color.setRGB(1,1,1).lerp(TINT,nn*(P.in?.25:.8));tint.visible=nn>.01;
  const night=1-sstep(.25,.6,dayV);const dunkel=1-sstep(.18,.42,dayV);starMat.opacity=dunkel*.95;discMat.opacity=dunkel;moon.visible=dunkel>.01;su.uNi.value=dunkel;winMat.emissiveIntensity=.55+night*.75;lampMat.emissiveIntensity=.55+night*.9;WNACHT.value=night;bulbM.opacity=.12+night*.88;
- for(const g of nightGlows){g.material.opacity=.06+night*.94}
+ if(MC.starM)MC.starM.emissiveIntensity=.35+night*.75;for(const g of nightGlows){g.material.opacity=.05+night*.65}
  LICHT.n=night;const E=LICHT.e,W2=waterMat.uniforms;E[0].set(hor.r,hor.g,hor.b,.25+dayV*.75);E[1].set(top.r,top.g,top.b,1);W2.uTop.value.copy(top);
  const ang=(h-5.7)/14.5*PI,sv=su.sunD.value.set(Math.cos(ang)*.8,Math.sin(ang)*1.05-.03,.55).normalize();const sd=dayV>.3?new THREE.Vector3(Math.cos(ang)*.8,Math.max(.35,Math.sin(ang)),.55):new THREE.Vector3(-.4,1,.5);sd.normalize();GM.sunDir=sd;su.sunC.value.copy(sc);su.uSun.value=sstep(-.12,.02,sv.y)*(1-gw);if(dunkel>.5){W2.uL.value.set(.3,.3,-.95).normalize();W2.uLc.value.setRGB(.62,.68,.85).multiplyScalar((dunkel-.5)*2)}else{W2.uL.value.set(sv.x,Math.max(sv.y,.06),sv.z).normalize();W2.uLc.value.copy(sc).multiplyScalar(su.uSun.value*(1-dunkel*2)*1.5)}
  roomLight.intensity=.45+night*.7;lhLight.intensity=S&&S.built.lh?night*3:0;return night}
@@ -3932,14 +3936,14 @@ function regenTon(){const c=AU.ctx;if(!c||!AU.noise)return;const soll=S&&S.sfx&&
  WT.ton.g.gain.setTargetAtTime(soll*2,c.currentTime,.6);WT.ton.f.frequency.setTargetAtTime(P.in?700:4200,c.currentTime,.3);if(!soll&&WT.ton.g.gain.value<.0005){WT.ton.s.stop();WT.ton=null}}
 
 // Schaut zweimal je Sekunde nach, ob Lampen dazugekommen, weggefallen oder verschoben sind, und malt dann die Lichtkarte neu
-const PLATZL={x:0,y:LAND+2.3,z:-1.5,r:10,s:1.5,g:LAND},_lv=new THREE.Vector3(),LKF=new Float32Array(LKN*LKN*4);let KETTEN=null,lampT=0;
+const PLATZL={x:0,y:LAND+2.3,z:-1.5,r:10,s:1.5,g:LAND},_lv=new THREE.Vector3(),LKF=new Float32Array(LKN*LKN*4);LSTD=[4.6,2.7];let KETTEN=null,lampT=0;
 function lichtKarte(){const L=LICHT,o=L.o[0],W=P.in?12:72,x0=P.in?RX-6:-36,z0=P.in?RZ-6:-36,D=L.k.image.data,q=W/LKN;o.x=x0;o.y=z0;o.z=1/W;LKF.fill(0);
  for(const l of L.l){const h=Math.max(.12,l.y-l.g),a=v=>clamp(Math.floor(v),1,LKN-2),i0=a((l.x-l.r-x0)/q),i1=a((l.x+l.r-x0)/q),j0=a((l.z-l.r-z0)/q),j1=a((l.z+l.r-z0)/q);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=l.x-x0-(i+.5)*q,dz=l.z-z0-(j+.5)*q,d=dx*dx+dz*dz+h*h,k=1-d/(l.r*l.r);if(k<=0)continue;const w=k*k*l.s,e=w/Math.sqrt(d+.04),n=(j*LKN+i)*4;LKF[n]+=w;LKF[n+1]+=dx*e;LKF[n+2]+=h*e;LKF[n+3]+=dz*e}}
  for(let i=0;i<LKF.length;i++)D[i]=LKF[i]?THREE.DataUtils.toHalfFloat(LKF[i]):0;L.k.needsUpdate=true}
 function updLicht(dt){const L=LICHT;cam.updateMatrixWorld();
  if((lampT-=dt)<0||L.in!==P.in){lampT=.5;L.in=P.in;if(!KETTEN){KETTEN=[];for(const [x,y,z] of BULBS)if(Math.hypot(x,z+1.5)>PR+1.4&&!KETTEN.some(k=>Math.hypot(k.x-x,k.z-z)<3))KETTEN.push({x,y,z,r:5,s:1.5,g:hAt(x,z)})}
-  L.l=P.in?[]:[PLATZL,...KETTEN];for(const g of nightGlows){if(g.scale.x>5)continue;g.getWorldPosition(_lv);if(P.in!==_lv.x>RX/2)continue;L.l.push({x:_lv.x,y:_lv.y+.12,z:_lv.z,r:4.6,s:2.7,g:P.in?0:Math.min(_lv.y,hAt(_lv.x,_lv.z))})}
+  L.l=P.in?[]:[PLATZL,...KETTEN];for(const g of nightGlows){if(g.scale.x>5)continue;g.getWorldPosition(_lv);if(P.in!==_lv.x>RX/2)continue;L.l.push({x:_lv.x,y:_lv.y+.12,z:_lv.z,r:(g.userData.licht||LSTD)[0],s:(g.userData.licht||LSTD)[1],g:P.in?0:Math.min(_lv.y,hAt(_lv.x,_lv.z))})}
   const z=P.in+L.l.map(l=>[l.x,l.y,l.z].map(v=>v.toFixed(2))).join();if(z!==L.z){L.z=z;lichtKarte()}}
  L.o[0].w=L.n}
 
