@@ -4170,7 +4170,7 @@ function bodenArt(x,z){if(P.in)return W.placed.some(p=>p.where==='in'&&FURN[p.o.
  const e=edgeI(x,z);if(e<1.9&&riverE(x,z)>e&&cliffK(Math.atan2(z,x))<.6)return'sand';return wegD(x,z)<.8?(W.tritte&&W.tritte.some(q=>Math.hypot(q.x-x,q.z-z)<.6)?'stein':'erde'):'gras'}
 // Ein Schritt besteht aus Ferse und Ballen. Dazu kommen je nach Boden Eigenklang (Holz, Stein) und viele kleine Körnchen (Sand, Erde, Gras).
 // druck: dumpfer Aufprall [Hz, Abklingzeit, Stärke] · klang: Eigentöne · reib: Rauschen [von Hz, bis Hz, Anstieg, Abklingen, Stärke] · korn: Knirschen [Anzahl, Dauer, Hz, Stärke] · roll: Stärke des Ballens
-const TRITT={holz:{druck:[135,.026,.6],klang:[[228,.034,.5],[367,.026,.42],[593,.017,.28],[958,.01,.15]],reib:[450,3000,.001,.012,.9],roll:.5,laut:.3},
+const TRITT={holz:{druck:[135,.026,.6],klang:[[228,.034,.5],[367,.026,.42],[593,.017,.28],[958,.01,.15]],reib:[450,3000,.001,.012,.9],roll:.5,laut:.35},
  stein:{druck:[165,.016,.42],klang:[[430,.011,.22],[1180,.006,.12]],reib:[700,4200,.001,.013,.6],korn:[14,.05,3000,.16],roll:.55,laut:.32},
  erde:{druck:[125,.024,.42],klang:[],reib:[300,2000,.003,.03,1.15],korn:[34,.09,1700,.34],roll:.55,laut:.27},
  gras:{druck:[115,.022,.17],klang:[],reib:[500,2700,.01,.045,.8],korn:[46,.12,2100,.26],roll:.7,laut:.22},
@@ -4188,8 +4188,8 @@ function schrittKlang(art,run){const b=TRITT[art],sr=AU.ctx.sampleRate,n=Math.fl
  let e=0,sp=0;for(let i=0;i<n;i++){e+=o[i]*o[i]}e=Math.sqrt(e/(sr*.1));for(let i=0;i<n;i++){o[i]*=.16/e*Math.min(1,(n-i)/(sr*.05));sp=Math.max(sp,Math.abs(o[i]))}if(sp>.95)for(let i=0;i<n;i++)o[i]*=.95/sp;
  const B=AU.ctx.createBuffer(1,n,sr);B.getChannelData(0).set(o);return B}
 const TRITTB={};
-// Auf Stein und Wiese klingen echte, aufgenommene Schritte: je sechs gleich lange Stücke in einer Datei. Bis sie geladen sind (oder falls das nicht klappt), springt der berechnete Klang ein
-function schritteLaden(){const c=AU.ctx;for(const a of['stein','gras'])fetch('sounds/'+a+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(B=>{const q=B.getChannelData(0),n=Math.floor(q.length/6),b=[];for(let i=0;i<6;i++){const t=c.createBuffer(1,n,B.sampleRate);t.getChannelData(0).set(q.subarray(i*n,i*n+n));b.push(t)}TRITTB[a+0]={b,z:-1};TRITTB[a+1]={b,z:-1};AU[a]=1}).catch(()=>{})}
+// Auf Stein, Wiese und Holz klingen echte, aufgenommene Schritte: je sechs gleich lange Stücke in einer Datei. Bis sie geladen sind (oder falls das nicht klappt), springt der berechnete Klang ein
+function schritteLaden(){const c=AU.ctx;for(const a of['stein','gras','holz'])fetch('sounds/'+a+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(B=>{const q=B.getChannelData(0),n=Math.floor(q.length/6),b=[];for(let i=0;i<6;i++){const t=c.createBuffer(1,n,B.sampleRate);t.getChannelData(0).set(q.subarray(i*n,i*n+n));b.push(t)}TRITTB[a+0]={b,z:-1};TRITTB[a+1]={b,z:-1};AU[a]=1}).catch(()=>{})}
 // Klänge nach und nach vorbereiten, damit beim Laufen nichts stockt
 function trittVor(){for(const run of[false,true])for(const a in TRITT){const k=a+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});for(let i=0;i<6;i++)if(!L.b[i]){L.b[i]=schrittKlang(a,run);setTimeout(trittVor,90);return}}}
 function fussTritt(art,run,seite){const c=AU.ctx;if(!c||!S||!S.sfx||c.state!=='running')return;const k=art+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});let i=Math.floor(Math.random()*6);if(i===L.z)i=(i+1)%6;L.z=i;const buf=L.b[i]||(L.b[i]=schrittKlang(art,run));
