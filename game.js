@@ -81,18 +81,19 @@ THREE.ShaderChunk.lights_pars_begin+=`
 #endif
 #endif
 `;
-// Lampenlicht: warme Lichtkreise der nächsten Laternen (uLp = Ort im Kameraraum + Stärke, uLq.x = 1/Reichweite²), glatte Dinge spiegeln den Himmel (uEv)
-const LN=8,LICHT={p:[],q:[],w:[],e:[new THREE.Vector4(),new THREE.Vector4()],l:[],n:0};for(let i=0;i<LN;i++){LICHT.p.push(new THREE.Vector4());LICHT.q.push(new THREE.Vector4(.05,0,0,0));LICHT.w.push(new THREE.Vector4())}
-Object.assign(THREE.ShaderLib.physical.uniforms,{uLp:{value:LICHT.p},uLq:{value:LICHT.q},uEv:{value:LICHT.e}});
+// Lampenlicht: Der Schein aller Laternen liegt fest in einer Lichtkarte der Insel (R = Helligkeit, GBA = Richtung zum Licht). uLo = Rand x, z, 1/Breite, Stärke. Glatte Dinge spiegeln den Himmel (uEv)
+const LKN=256,LICHT={k:new THREE.DataTexture(new Uint16Array(LKN*LKN*4),LKN,LKN,THREE.RGBAFormat,THREE.HalfFloatType),o:[new THREE.Vector4(-36,-36,1/72,0)],e:[new THREE.Vector4(),new THREE.Vector4()],l:[],n:0,z:''};LICHT.k.minFilter=LICHT.k.magFilter=THREE.LinearFilter;LICHT.k.generateMipmaps=false;LICHT.k.needsUpdate=true;
+Object.assign(THREE.ShaderLib.physical.uniforms,{uLk:{value:[LICHT.k]},uLo:{value:LICHT.o},uEv:{value:LICHT.e}});
 THREE.ShaderChunk.lights_pars_begin+=`
 #ifdef STANDARD
-uniform vec4 uLp[${LN}];uniform vec4 uLq[${LN}];uniform vec4 uEv[2];
+uniform sampler2D uLk[1];uniform vec4 uLo[1];uniform vec4 uEv[2];
 #endif
 `;
 THREE.ShaderChunk.lights_fragment_end+=`
 #ifdef STANDARD
-if(uLp[0].w>0.){float ls=0.;for(int i=0;i<${LN};i++){vec3 q=uLp[i].xyz-geometry.position;float d=dot(q,q),k=max(1.-d*uLq[i].x,0.);ls+=k*k*uLp[i].w*(.3+.7*max(dot(geometry.normal,q)*inversesqrt(d+.04),0.));}
-reflectedLight.directDiffuse+=material.diffuseColor*vec3(1.,.62,.3)*ls;}
+if(uLo[0].w>0.){vec3 lp=cameraPosition+geometry.position*mat3(viewMatrix),ln=geometry.normal*mat3(viewMatrix);vec2 lc=vec2(viewMatrix[0][2],viewMatrix[2][2]);float ll=length(lc),lz=ll>1e-3?max(-dot(lp.xz-cameraPosition.xz,lc/ll)-${CURVE_OFF.toFixed(1)},0.):0.;
+vec4 lk=texture2D(uLk[0],(lp.xz-uLo[0].xy)*uLo[0].z);float lh=(lp.y+${CURVE_K.toFixed(5)}*lz*lz-1.)*.21,ls=max(1.-lh*lh,0.);
+reflectedLight.directDiffuse+=material.diffuseColor*vec3(1.,.62,.3)*(ls*uLo[0].w*(.3*lk.r+.7*max(dot(ln,lk.gba),0.)));}
 if(uEv[0].w>0.){float nu=dot(geometry.normal,viewMatrix[1].xyz);reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.21,.18,.12)*(.22+.78*max(-nu,0.))*uEv[0].w;float fl=1.-saturate(dot(geometry.normal,geometry.viewDir));reflectedLight.indirectDiffuse+=material.diffuseColor*(fl*fl*fl*.34*(1.-saturate(nu*1.25))*uEv[0].w);
 #if NUM_DIR_LIGHTS>0
 float gr=saturate((diffuseColor.g-max(diffuseColor.r*.96,diffuseColor.b*1.7))*9.);if(gr>0.){float bl=dot(geometry.normal,directionalLights[0].direction);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.15,1.05,.5)*directionalLights[0].color*gr*(.1*(1.-abs(bl))+.13*max(-bl,0.));}
@@ -461,9 +462,9 @@ const discMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,fog
 const moon=new THREE.Mesh(new THREE.CircleGeometry(19,48),discMat);moon.position.copy(MOOND).multiplyScalar(400);moon.lookAt(0,0,0);moon.renderOrder=-1;skyG.add(moon);
 
 // Wasser
-const waterMat=new THREE.ShaderMaterial({transparent:true,fog:false,uniforms:{uT:U.t,uShallow:{value:C('#8fe3cf')},uDeep:{value:C('#2f9f98')},uSky:{value:new THREE.Color()},uTop:{value:new THREE.Color()},uL:{value:new THREE.Vector3(0,1,0)},uLc:{value:new THREE.Color()},uLw:{value:LICHT.w},uDay:{value:1},uRiv:{value:RIV.map(p=>new THREE.Vector2(p[0],p[1]))}},
+const waterMat=new THREE.ShaderMaterial({transparent:true,fog:false,uniforms:{uT:U.t,uShallow:{value:C('#8fe3cf')},uDeep:{value:C('#2f9f98')},uSky:{value:new THREE.Color()},uTop:{value:new THREE.Color()},uL:{value:new THREE.Vector3(0,1,0)},uLc:{value:new THREE.Color()},uLk:{value:[LICHT.k]},uLo:{value:LICHT.o},uDay:{value:1},uRiv:{value:RIV.map(p=>new THREE.Vector2(p[0],p[1]))}},
 vertexShader:`uniform float uT;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=sin(w.x*.6+uT*1.3)*.03+cos(w.z*.5+uT*1.1)*.03;vW=w.xyz;${CURVE_GLSL}gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`uniform float uT,uDay;uniform vec3 uShallow,uDeep,uSky,uTop,uL,uLc;uniform vec2 uRiv[8];uniform vec4 uLw[${LN}];varying vec3 vW;
+fragmentShader:`uniform float uT,uDay;uniform vec3 uShallow,uDeep,uSky,uTop,uL,uLc;uniform vec2 uRiv[8];uniform sampler2D uLk[1];uniform vec4 uLo[1];varying vec3 vW;
 float R(float a){return 25.+2.6*sin(3.*a+.5)+1.8*cos(5.*a+1.3)+1.1*sin(7.*a);}
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
@@ -494,7 +495,7 @@ vec3 V=cameraPosition-vW;float vl=length(V);V/=vl;vec2 gp=vW.xz*1.5+fl;float g0=
 vec3 N=normalize(vec3(g.x,1.,g.y)),r=reflect(-V,N);float fr=1.-max(dot(V,N),0.);fr*=fr;fr=.05+.55*fr*fr;float nf=1.-foam*.8;
 col=mix(col,mix(uSky,uTop,clamp(r.y*1.3,0.,1.)),fr*nf);
 float s=max(dot(r,uL),0.);vec3 li=uLc*(pow(s,260.)*1.3+pow(s,28.)*.16);
-if(uLw[0].w>0.)for(int i=0;i<${LN};i++){vec3 q=uLw[i].xyz-vW;float d=dot(q,q);li+=vec3(1.,.44,.1)*uLw[i].w*.55*pow(max(dot(r,q)*inversesqrt(d),0.),11.)/(1.+d*.035);}
+if(uLo[0].w>0.)li+=vec3(1.,.5,.16)*uLo[0].w*texture2D(uLk[0],(vW.xz-uLo[0].xy)*uLo[0].z).r*(.16+.3*smoothstep(.45,.8,n));
 col+=li*nf;
 gl_FragColor=vec4(col,clamp(a+dot(li,vec3(.3))*min(a*3.,1.),0.,1.));
 #include <tonemapping_fragment>
@@ -1384,8 +1385,29 @@ function bodenAO(){const {g,col,N,SZ}=BODEN,A=g.attributes.color,a=A.array,f=new
  for(const [k,q] of[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12],['dawson',DAWA],['cole',COLA],['stefanie',STEFA]])if(k==='house'?S.built.house:k==='salon'?S.built.shop:S.villagers.includes(k))haus(...POS[k],1.65,1.6,q,.45);else if(k==='house')fleck(...POS.house,1.65,.8,.4);if(S.built.shop)haus(...POS.shop,1.4,1,0,.42);fleck(...POS.holmTent,2.2,.8,.4);if(S.villagers.includes('mira'))haus(...POS.flor,1.3,.95,0,.42);fleck(LH[0],LH[1],1.7,1,.42);for(let a=0;a<TAU;a+=.1){const R=platR(a)+.3;fleck(PLAT.x+Math.cos(a)*R,PLAT.z+Math.sin(a)*R,.2,.6,.36)}for(let q=0;q<3.8;q+=.3)for(const l of[-1.5,1.5])fleck(...aufP(q,l),.1,.5,.34);
  for(let i=0;i<f.length;i++){const e=f[i];a[i*3]=col[i*3]*e;a[i*3+1]=col[i*3+1]*(e+(1-e)*.12);a[i*3+2]=col[i*3+2]*(e+(1-e)*.1)}A.needsUpdate=true}
 // Runder, weicher Schatten unter Figuren und Tieren
-const FUSSM=new THREE.MeshStandardMaterial({map:canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=8;i++)g.addColorStop(i/8,`rgba(255,255,255,${Math.pow(1-i*i/64,2).toFixed(3)})`);x.fillStyle=g;x.fillRect(0,0,64,64)}),color:0x0a0603,roughness:1,transparent:true,opacity:.46,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-function fuss(o,r,l=r){const m=new THREE.Mesh(geo('fuss',()=>new THREE.PlaneGeometry(2,2).rotateX(-PI/2)),FUSSM);m.receiveShadow=true;m.scale.set(r,1,l);m.position.y=.03;m.renderOrder=1;m.userData.live=1;o.add(m);return o}
+// Schatten der Figuren: weicher Kontakt unter jedem Fuß, der mit den Schritten mitgeht, dazu Körper und Kopf in Richtung der Sonne. Er dunkelt den Boden in dessen eigener Farbe ab und legt sich an schräge Strände an
+const FUSSM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.MultiplyBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,
+ uniforms:{uM:{value:new THREE.Vector4()},uF:{value:[new THREE.Vector4(),new THREE.Vector4()]},uD:{value:new THREE.Vector4()},uR:{value:new THREE.Vector4()}},
+ vertexShader:`uniform vec4 uM;varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz-uM.xy;${CURVE_GLSL}gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec4 uM,uD,uR;uniform vec4 uF[2];varying vec2 vP;
+float kap(vec2 p,vec2 a,vec2 b,float r,float w){vec2 q=b-a;float h=clamp(dot(p-a,q)/max(dot(q,q),1e-5),0.,1.);return 1.-smoothstep(r-w,r+w,length(p-a-q*h));}
+void main(){float s=uM.z;vec2 v=uR.xy,o=uD.xy*s;float hell=1.;
+if(uM.w<.5){for(int i=0;i<2;i++){vec2 d=vP-uF[i].xy;d=vec2(d.x*v.y-d.y*v.x,dot(d,v))/(vec2(.1,.155)*s*(1.+uF[i].z));hell*=1.-.62*(1.-.75*uF[i].z)*exp(-dot(d,d)*1.1);}
+hell*=1.-.3*exp(-dot(vP,vP)/(.1*s*s));
+float k=max(kap(vP,o*.06,o*.55,.15*s,.1*s),kap(vP,o*.82,o*.9,.25*s,.13*s));hell*=1.-uD.z*k;}
+else{vec2 a=v*uR.z;hell*=1.-.42*kap(vP,-a,a,uR.w*.5,uR.w*.5);hell*=1.-uD.z*kap(vP,o*.3-a,o*.3+a*1.25,uR.w*.62,uR.w*.34);}
+float r=length(vP)/(1.45*s);hell=mix(1.,hell,(1.-smoothstep(.75,1.,r))*uD.w);
+gl_FragColor=vec4(mix(vec3(.33,.26,.3),vec3(1.),hell),1.);}`});
+const _fm=new THREE.Matrix4(),_fv=new THREE.Vector3(),_fx=new THREE.Vector3(),_fy=new THREE.Vector3(),_fz=new THREE.Vector3();
+function schattenVor(){const c=this.parent,e=c.matrixWorld.elements,U=FUSSM.uniforms,x=e[12],y=e[13],z=e[14],q=this.sch,s=q.r/.52*(q.tier?1.5:1),da=c.parent===dyn,aussen=da&&x<RX/2;
+ // Boden unter der Figur: Höhe und Neigung, nur neu gerechnet, wenn sie sich bewegt
+ if(aussen){if(Math.abs(q.x-x)+Math.abs(q.z-z)+Math.abs(q.y-y)>.004){q.x=x;q.z=z;q.y=y;const g=gY(x,z);q.g=Math.abs(g-y)<.4&&!teppY(x,z)?g:y;const w=.42,a=gY(x+w,z)-gY(x-w,z),b=gY(x,z+w)-gY(x,z-w),ok=q.g===g&&!aufWand(x,z)&&Math.abs(a)<.62&&Math.abs(b)<.62&&Math.abs(gY(x+w,z)+gY(x-w,z)-2*g)<.16&&Math.abs(gY(x,z+w)+gY(x,z-w)-2*g)<.16;q.a=ok?a/(2*w):0;q.b=ok?b/(2*w):0}}else{q.g=y;q.a=q.b=0;q.x=1e9}
+ const w=1.5*s;this.matrixWorld.set(w,0,0,x, q.a*w,1,q.b*w,q.g+.03, 0,0,w,z, 0,0,0,1);
+ U.uM.value.set(x,z,s,q.tier?1:0);const l=Math.hypot(e[8],e[10])||1;U.uR.value.set(e[8]/l,e[10]/l,Math.max(0,q.l-q.r*.55),q.r*.8);
+ const so=GM.sunDir,h=aussen&&so?1.25/Math.max(.35,so.y):0,L=so?Math.hypot(so.x,so.z)*h:0,k=L>.8?.8/L:1;U.uD.value.set(so?-so.x*h*k:0,so?-so.z*h*k:0,aussen?(.12+.3*dayV)*(1-.7*(WETT.g||0)):.12,aussen?.6+.4*dayV:.8);
+ const B=c.userData.legs;if(!q.tier)for(let i=0;i<2;i++){const f=U.uF.value[i],b=B&&B[i];if(b){_fv.set(0,-.46,.03).applyMatrix4(b.matrixWorld);f.set(_fv.x-x,_fv.z-z,clamp((_fv.y-y-.03)*3,0,1),0)}else f.set(0,0,0,0)}
+ FUSSM.uniformsNeedUpdate=true}
+function fuss(o,r,l=r){const m=new THREE.Mesh(geo('fuss',()=>new THREE.PlaneGeometry(2,2).rotateX(-PI/2)),FUSSM);m.scale.set(r*2.6,1,r*2.6);m.position.y=.03;m.renderOrder=1;m.userData.live=1;m.sch={r,l,tier:l!==r,x:1e9,y:0,z:0,g:0,a:0,b:0};m.onBeforeRender=schattenVor;o.add(m);return o}
 // ---------- Hauptplatz: einzeln geformte Natursteine und Brunnen ----------
 // Ein Stein: Vieleck pts [x,z] mit gerundeten Ecken, runder Kante und leicht unebener Oberseite
 function steinIn(D,pts,y0,y1,f,r,bev=.035){if(pts.reduce((s,a,i)=>{const b=pts[(i+1)%pts.length];return s+a[0]*b[1]-b[0]*a[1]},0)<0)pts=pts.slice().reverse();for(let n=0;n<2;n++){const q=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.min(.3,.07/(l||1));q.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],[b[0]-(b[0]-a[0])*k,b[1]-(b[1]-a[1])*k])});pts=q}
@@ -2268,7 +2290,7 @@ function mkHouse(wall,roof,sign,o={}){const g=new THREE.Group(),W=3.1,H=o.og?3.2
  if(!sign){const r=mesh(tor(.17,.05,TAU,8,22),M('#d8b58c'),0,H+.77,D/2+.05);g.add(r);const w=mesh(cyl(.16,.16,.04,20),winMat,0,H+.77,D/2+.03,false);w.rotation.x=PI/2;g.add(w)}
  if(!(o.wand&&o.wand.art)&&!o.og)[[-1.3,.55,.38],[1.05,1.97,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
  lampAt(g,-.8,bo(-.8,D/2+.48)-.008,D/2+.48,1.05);[[.0,2.0,.36],[.12,2.58,.31],[-.08,3.1,.33]].forEach(([x,z,r],i)=>{const m=mesh(trittGeo(i%4,'#e9d3ac'),ROCKH,x,.03+bo(x,z),z);m.scale.set(r/.35,1,r/.35*.8);m.rotation.y=i*.35;g.add(m)});
- [[-1.72,2.24,'#f58fa8',0],[2.02,2.16,'#f58fa8',1],...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),[-2.3,.52,'#fff6e6',1],...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),[1.2,-2.25,'#fff6e6',2]].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
+ [...(o.linksFrei?[]:[[-1.72,2.24,'#f58fa8',0],[-2.3,.52,'#fff6e6',1]]),[2.02,2.16,'#f58fa8',1],...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),[1.2,-2.25,'#fff6e6',2]].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
  return bake(g)}
 // Fahne aus Stoff: am Mast fest, Wellen wandern zum freien Ende, bei Flaute sinkt sie herab. Alle Fahnen teilen sich ein Netz.
 const FAHNE={ph:0,w:.6,a:0,nu:18,nv:6};
@@ -2379,7 +2401,7 @@ function shoot(o,size,dir){TS.add(o);o.updateMatrixWorld(true);const b=new THREE
  const d=r/Math.sin(THREE.MathUtils.degToRad(13))*.98;TC.position.copy(c).add(dir.clone().normalize().multiplyScalar(d));TC.lookAt(c);TC.near=Math.max(.01,d-r*1.05);TC.far=d+r*1.05;TC.updateProjectionMatrix();// enge Tiefe: sonst flimmern dünne Schichten
  const t=TT[size]||(TT[size]=Object.assign(new THREE.WebGLMultisampleRenderTarget(size,size,{format:THREE.RGBAFormat}),{samples:4}));t.texture.encoding=THREE.sRGBEncoding;
  const k=[R.toneMappingExposure,R.getClearAlpha()];R.getClearColor(TCC);R.toneMappingExposure=.66;R.setClearColor(0,0);
- const px=new Uint8Array(size*size*4),lw=LICHT.p.map(v=>v.w),ew=LICHT.e[0].w;LICHT.p.forEach(v=>v.w=0);LICHT.e[0].w=0;try{R.setRenderTarget(t);R.render(TS,TC);R.readRenderTargetPixels(t,0,0,size,size,px)}finally{LICHT.p.forEach((v,i)=>v.w=lw[i]);LICHT.e[0].w=ew;R.setRenderTarget(null);R.setClearColor(TCC,k[1]);R.toneMappingExposure=k[0];TS.remove(o);freeBaked(o)}
+ const px=new Uint8Array(size*size*4),lw=LICHT.o[0].w,ew=LICHT.e[0].w;LICHT.o[0].w=0;LICHT.e[0].w=0;try{R.setRenderTarget(t);R.render(TS,TC);R.readRenderTargetPixels(t,0,0,size,size,px)}finally{LICHT.o[0].w=lw;LICHT.e[0].w=ew;R.setRenderTarget(null);R.setClearColor(TCC,k[1]);R.toneMappingExposure=k[0];TS.remove(o);freeBaked(o)}
  nightGlowsClean();TCV.width=TCV.height=size;const x=TCV.getContext('2d'),im=x.createImageData(size,size),D=im.data;
  for(let y=0;y<size;y++)for(let i=0;i<size;i++){const a=((size-1-y)*size+i)*4,e=(y*size+i)*4,al=px[a+3],f=al?255/al:0;D[e]=px[a]*f;D[e+1]=px[a+1]*f;D[e+2]=px[a+2]*f;D[e+3]=al}
  x.putImageData(im,0,0);return TCV.toDataURL('image/png')}
@@ -2453,7 +2475,7 @@ function buildCoast(){{const x=-4.5,L=4.7;let z0=8;while(edgeI(x,z0)>.8)z0+=.05;
  for(let i=0;i<RIV.length-1;i++){const [ax,az]=RIV[i],[bx,bz]=RIV[i+1],L=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/L,nz=(bx-ax)/L;for(let t=0;t<L;t+=.42)for(const s of[-1,1]){const q=(e,f)=>{const o=(RW+e)*s;return[ax+(bx-ax)*t/L+nx*o,az+(bz-az)*t/L+nz*o]};const [x,z]=q(-.12);if(edgeI(x,z)<.3||Math.abs(riverE(x,z)+.12)>.1)continue;rock(x,.22,z,.66+r()*.22);if(r()<.6){const [u,w]=q(-.38);rock(u,-.3,w,.6+r()*.3)}for(let j=0;j<2;j++){const [u,w]=q(.1+r()*.16);if(edgeI(u,w)>.5&&!BRIDGES.some(b=>Math.abs(u-b.x)<1&&Math.abs(w-b.z)<3))grass(u,LAND-.04,w)}}}
  // Rund um den Steg: Felsen bleiben unter den Bohlen und lassen die Pfähle frei, Grasbüschel weichen
  for(const q of rk){const dx=Math.abs(q.x-PIER.x),dz=q.z-PIER.z0;if(dx>2.3||dz<-2||dz>6)continue;const R=Math.max(q.sx,q.sz)*.78;if(dx-R<1.2){const m=Math.min(1,.62/R);q.sx*=m;q.sy*=m;q.sz*=m;q.rx=0;q.y=Math.min(q.y,LAND-.42-q.sy*.78);const e=dz+R*m-(2.2-.2);if(e>0)q.z-=e}for(const s of[-1,1]){const ax=PIER.x+s*1.04,az=PIER.z0-.12,vx=q.x-ax,vz=q.z-az,d=Math.hypot(vx,vz)||.01,w=Math.max(q.sx,q.sz)*.78+.1;if(d<w&&q.y+q.sy*.78>LAND-.2){q.x+=vx/d*(w-d);q.z+=vz/d*(w-d)}}}
- for(let i=lip.length;i--;){const q=lip[i];if(Math.abs(q.x-PIER.x)<1.18+q.sx&&q.z>PIER.z0-1.1&&q.z<PIER.z1)lip.splice(i,1)}
+ for(let i=lip.length;i--;){const q=lip[i];if(q.y===.38&&q.x<-13&&q.z>-6||Math.abs(q.x-PIER.x)<1.18+q.sx&&q.z>PIER.z0-1.1&&q.z<PIER.z1)lip.splice(i,1)}
  // Plateaurand: Felsen in drei Lagen, oben Grasbüschel; an der Treppe bleibt Platz
  {const r=mulberry(616);let n=0;for(let a=0;a<TAU;a+=.44/platR(a),n++){const R=platR(a),c=Math.cos(a),q=Math.sin(a),p=e=>[PLAT.x+c*(R-e),PLAT.z+q*(R-e)],frei=(x,z,m)=>{const [s,l]=aufS(x,z);return(Math.abs(l)>1.5+m||s<-1.2-m)&&!W.trees.some(t=>t.id!=='t32'&&Math.hypot(t.x-x,t.z-z)<.42+m)};
   [[.24,.78,-.06],[.78,.7,.02],[1.26,.58,.1]].forEach(([y,s,e],k)=>{if((n+k)%2&&k===1&&r()<.25)return;const S=s*(.88+r()*.26),[x,z]=p(e+(r()-.5)*.1);if(!frei(x,z,S*.34))return;rk.push({x,y:LAND+y+(r()-.5)*.1,z,sx:S*1.1,sy:S*.86,sz:S,ry:r()*TAU,rx:(r()-.5)*.4,c:pick(RC,r)})});
@@ -2534,7 +2556,7 @@ function refreshBuildings(){
  putHome();
  if(S.built.shop){put('shop',mkStall(),POS.shop[0],POS.shop[1]);put('salon',mkSalon(),POS.salon[0],POS.salon[1],.14)}
  const VH={mira:['#ffe6d2','#d9665a',.16],bruno:['#f6e0b8','#b5602c',-.16],pip:['#fff0d6','#c9702f',-.12],dawson:['#f4e6d6','#4d6a86',DAWA],cole:['#f8eadf','#7c668f',COLA],stefanie:['#ffe4ec','#e0789f',STEFA]};
- for(const v of S.villagers)put('h_'+v,mkHouse(VH[v][0],VH[v][1],0,{wo:[...POS[v],VH[v][2]],ohneGelb:v==='dawson',treppe:v==='pip'}),POS[v][0],POS[v][1],VH[v][2]);
+ for(const v of S.villagers)put('h_'+v,mkHouse(VH[v][0],VH[v][1],0,{wo:[...POS[v],VH[v][2]],ohneGelb:v==='dawson',treppe:v==='pip',linksFrei:v==='bruno'}),POS[v][0],POS[v][1],VH[v][2]);
  if(S.villagers.includes('mira'))put('flor',mkFlor(),...POS.flor);
  put('lh',mkLighthouse(S.built.lh),LH[0],LH[1],0);
  staticCol();refreshNPCs();bodenAO();
@@ -3286,7 +3308,7 @@ function stefReden(n){const c=stefJetzt(),id=n.id;if(!c)return false;
  return false}
 // Vor dem Strand im Westen: Felsen, auf dem Stefanie festsitzt, ihr gekentertes Boot und später das Floß
 const RIFF={x:-27.3,z:12.4,ux:-22.5,uz:12.2,fx:-24.3,fz:12.3};
-function mkRiff(){return baked('riff',g=>{for(const [x,y,z,a,b,c,q] of[[0,-.35,0,1.75,1.15,1.5,.4],[-1.15,-.5,.55,.9,.85,.9,2],[1.05,-.55,-.6,.85,.75,.8,1],[.2,-.5,1.1,.7,.6,.6,3.3],[-.75,-.35,-.95,.95,1.25,.85,4.4]]){const m=mesh(rockGeo(),ROCKM,x,y,z);m.scale.set(a,b,c);m.rotation.y=q;g.add(m)}moss(g,-.7,.52,-.95,.28);moss(g,1.1,-.02,-.55,.25);
+function mkRiff(){return baked('riff',g=>{for(const [x,y,z,a,b,c,q] of[[0,-.35,0,1.75,1.15,1.5,.4],[-1.15,-.5,.55,.9,.85,.9,2],[1.05,-.55,-.6,.85,.75,.8,1],[.2,-.5,1.1,.7,.6,.6,3.3],[-.75,-.35,-.95,.95,1.25,.85,4.4]]){const m=mesh(rockGeo(),ROCKM,x,y,z);m.scale.set(a,b,c);m.rotation.y=q;g.add(m)}
   // gerettete Kuchenschachtel mit Schleife
   const k=new THREE.Group();k.position.set(-.12,.52,-.62);k.rotation.y=.4;g.add(k);k.add(mesh(rbox(.36,.2,.36,.02),M('#fff4f6'),0,.08,0));k.add(mesh(rbox(.375,.05,.375,.015),M('#f58fb6'),0,.185,0));for(const q of[0,PI/2]){const b=mesh(rbox(.05,.215,.385,.01),M('#e0588f'),0,.09,0);b.rotation.y=q;k.add(b)}for(const q of[-1,1]){const b=mesh(sph(.05,12,8),M('#e0588f'),q*.045,.235,0);b.scale.set(1.1,.6,.6);b.rotation.z=q*.5;k.add(b)}})}
 function mkFloss(){return baked('floss',g=>{const H=woodM('#c98f55'),D=woodM('#a56a3a'),R=M('#8fae52');for(let i=0;i<6;i++){const z=(i-2.5)*.235,l=1.95+.12*Math.sin(i*2.3),c=mesh(cyl(.118,.122,l,14),i%2?D:H,.03*Math.sin(i*4),0,z);c.rotation.z=PI/2;g.add(c)}
@@ -3323,7 +3345,10 @@ function ensureBoard(){while(S.board.length<3)S.board.push(genQuest())}
 // ================= Lichterfest =================
 const FEST={on:false,t:0,lock:0};
 function startFest(){FEST.on=true;FEST.t=0;FEST.lock=0;toastText('Das Lichterfest beginnt!',1);sfx('fanfare');
- const pts=[[LH[0]+3,LH[1]+6],[LH[0]-3,LH[1]+6],[LH[0],LH[1]+8],[LH[0]+5,LH[1]+8],[LH[0]-2.6,LH[1]+8.2],[LH[0]+2.4,LH[1]+7.8],[LH[0]-4.6,LH[1]+9]];['holm',...S.villagers].forEach((k,i)=>{const n=W.npcs[k];if(n){n.fest=pts[i%pts.length];n.da=0;n.weg=null;n.heim=0}})}
+ // Plätze rund um den Leuchtturm: frei begehbar, mit Abstand zueinander und nie am Ende einer Brücke oder auf dem Weg dorthin
+ const N=netz(0),K=['holm',...S.villagers].map(k=>W.npcs[k]).filter(Boolean),pts=[];for(const ab of[1.5,1.15,.95])for(const r of[5.2,6.4,7.6,8.8])for(let i=0;i<=16&&pts.length<K.length;i++){const a=(i%2?1:-1)*Math.ceil(i/2)*.17,x=LH[0]+Math.sin(a)*r,z=LH[1]+Math.cos(a)*r;if(BRIDGES.some(b=>Math.hypot(x-b.x,z-b.z+3.4)<2.3)||z>-16.9||!begeh(N,...zelle(N,x,z))||pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<ab))continue;pts.push([x,z])}
+ // Wer zuerst da ist, geht nach hinten durch
+ pts.sort((a,b)=>Math.hypot(b[0],b[1]+15.8)-Math.hypot(a[0],a[1]+15.8));K.sort((a,b)=>Math.hypot(a.x,a.z+12.8)-Math.hypot(b.x,b.z+12.8)).forEach((n,i)=>{n.fest=pts[i%pts.length]||[LH[0],LH[1]+6];n.da=0;n.weg=null;n.heim=0;n.staut=0})}
 function updFest(dt){if(!FEST.on)return;FEST.t+=dt;if(Math.random()<dt*2.4&&FEST.t<24){const x=LH[0]+(rnd()-.5)*16,z=LH[1]+1+rnd()*7,y=6.5+rnd()*4;firework(x,y,z);spark(x,1,z,'#ffe27a',{vy:y*1.1,g:-1,life:.8,s:.5})}
  if(FEST.t>26){FEST.on=false;for(const n of Object.values(W.npcs))if(n.fest){n.fest=null;n.weg=null;n.heim=1}S.villagers.includes('pip')||S.villagers.push('pip');refreshBuildings();
   dialog([Lw('holm','Was für ein wundervolles Fest! Lumina strahlt wieder – und das verdanken wir dir, {name}.'),Lw('holm','Als Dank bekommst du die Festkrone, das Festgewand, eine Sternlaterne, die Flechtzopf-Frisur und 3.000 Taler!'),Lw('pip','Juhuu! Ich bin Pip! Ich hab das Feuerwerk vom Boot aus gesehen und musste einfach herziehen!'),Lw('holm','Die Insel gehört jetzt euch allen. Genieß dein Inselleben!')],()=>{S.clothes.push('hat:crown','top:festive');S.hairs.includes('flecht')||S.hairs.push('flecht');give('starlamp',1,true);addMoney(3000);S.story++;save();updQuest();sfx('fanfare');toast('hat:crown','Festkrone & Festgewand erhalten!',1)})}}
@@ -3906,17 +3931,17 @@ function regenTon(){const c=AU.ctx;if(!c||!AU.noise)return;const soll=S&&S.sfx&&
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=B;s.loop=true;s.loopEnd=(n-2000)/c.sampleRate;f.type='lowpass';g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sg);s.start();WT.ton={s,f,g}}
  WT.ton.g.gain.setTargetAtTime(soll*2,c.currentTime,.6);WT.ton.f.frequency.setTargetAtTime(P.in?700:4200,c.currentTime,.3);if(!soll&&WT.ton.g.gain.value<.0005){WT.ton.s.stop();WT.ton=null}}
 
-// Sucht zweimal je Sekunde die nächsten Lampen und rechnet sie jedes Bild in den Kameraraum um
-const PLATZL={x:0,y:LAND+2.3,z:-1.5,r:10,s:1.5},_lv=new THREE.Vector3();let KETTEN=null,lampT=0;
+// Schaut zweimal je Sekunde nach, ob Lampen dazugekommen, weggefallen oder verschoben sind, und malt dann die Lichtkarte neu
+const PLATZL={x:0,y:LAND+2.3,z:-1.5,r:10,s:1.5,g:LAND},_lv=new THREE.Vector3(),LKF=new Float32Array(LKN*LKN*4);let KETTEN=null,lampT=0;
+function lichtKarte(){const L=LICHT,o=L.o[0],W=P.in?12:72,x0=P.in?RX-6:-36,z0=P.in?RZ-6:-36,D=L.k.image.data,q=W/LKN;o.x=x0;o.y=z0;o.z=1/W;LKF.fill(0);
+ for(const l of L.l){const h=Math.max(.12,l.y-l.g),a=v=>clamp(Math.floor(v),1,LKN-2),i0=a((l.x-l.r-x0)/q),i1=a((l.x+l.r-x0)/q),j0=a((l.z-l.r-z0)/q),j1=a((l.z+l.r-z0)/q);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=l.x-x0-(i+.5)*q,dz=l.z-z0-(j+.5)*q,d=dx*dx+dz*dz+h*h,k=1-d/(l.r*l.r);if(k<=0)continue;const w=k*k*l.s,e=w/Math.sqrt(d+.04),n=(j*LKN+i)*4;LKF[n]+=w;LKF[n+1]+=dx*e;LKF[n+2]+=h*e;LKF[n+3]+=dz*e}}
+ for(let i=0;i<LKF.length;i++)D[i]=LKF[i]?THREE.DataUtils.toHalfFloat(LKF[i]):0;L.k.needsUpdate=true}
 function updLicht(dt){const L=LICHT;cam.updateMatrixWorld();
- if((lampT-=dt)<0){lampT=.5;if(!KETTEN){KETTEN=[];for(const [x,y,z] of BULBS)if(Math.hypot(x,z+1.5)>PR+1.4&&!KETTEN.some(k=>Math.hypot(k.x-x,k.z-z)<3))KETTEN.push({x,y,z,r:5,s:1.5})}
-  L.l=P.in?[]:[PLATZL,...KETTEN];for(const g of nightGlows){if(g.scale.x>5)continue;g.getWorldPosition(_lv);if(P.in!==_lv.x>RX/2)continue;L.l.push({x:_lv.x,y:_lv.y+.12,z:_lv.z,r:4.6,s:2.7})}}
- for(const l of L.l)l.d=Math.max(0,Math.hypot(l.x-camT.x,l.z-camT.z)-(l===PLATZL?6:0));L.l.sort((a,b)=>a.d-b.d);
- const rand=L.l.length>LN?L.l[LN].d:1e3,m=cam.matrixWorldInverse,e=m.elements,cx=e[2],cz=e[10],cl=Math.hypot(cx,cz)||1;
- for(let i=0;i<LN;i++){const l=L.l[i],p=L.p[i],w=L.w[i];if(!l){p.set(0,0,-999,0);w.set(0,-99,0,0);continue}
-  const st=LICHT.n*l.s*Math.max(i?0:.001,Math.min(1,(rand-l.d)/1.5)),c=Math.max(-((l.x-cam.position.x)*cx+(l.z-cam.position.z)*cz)/cl-CURVE_OFF,0);
-  _lv.set(l.x,l.y-CURVE_K*c*c,l.z).applyMatrix4(m);p.set(_lv.x,_lv.y,_lv.z,st);w.set(l.x,l.y,l.z,l===PLATZL?0:st);L.q[i].x=1/(l.r*l.r)}
- if(L.w[0].w===0)L.w[0].w=LICHT.n*1e-4}
+ if((lampT-=dt)<0||L.in!==P.in){lampT=.5;L.in=P.in;if(!KETTEN){KETTEN=[];for(const [x,y,z] of BULBS)if(Math.hypot(x,z+1.5)>PR+1.4&&!KETTEN.some(k=>Math.hypot(k.x-x,k.z-z)<3))KETTEN.push({x,y,z,r:5,s:1.5,g:hAt(x,z)})}
+  L.l=P.in?[]:[PLATZL,...KETTEN];for(const g of nightGlows){if(g.scale.x>5)continue;g.getWorldPosition(_lv);if(P.in!==_lv.x>RX/2)continue;L.l.push({x:_lv.x,y:_lv.y+.12,z:_lv.z,r:4.6,s:2.7,g:P.in?0:Math.min(_lv.y,hAt(_lv.x,_lv.z))})}
+  const z=P.in+L.l.map(l=>[l.x,l.y,l.z].map(v=>v.toFixed(2))).join();if(z!==L.z){L.z=z;lichtKarte()}}
+ L.o[0].w=L.n}
 
 // ================= Fireflies =================
 const ffGeo=new THREE.BufferGeometry(),ffN=40,ffPos=new Float32Array(ffN*3),ffBase=[];
@@ -3983,10 +4008,10 @@ const stufOk=(N,a,b)=>Math.abs(N.y[a]-N.y[b])<.34;
 const imWeg=(L,x,z,r)=>{if(L)for(const [a,b,m] of L)if(Math.hypot(x-a,z-b)<m+r)return true;return false};
 function sicht(N,x0,z0,x1,z1,L){const d=Math.hypot(x1-x0,z1-z0),m=Math.max(1,Math.ceil(d/.08));let v=-1;for(let i=0;i<=m;i++){const [a,b]=zelle(N,x0+(x1-x0)*i/m,z0+(z1-z0)*i/m);if(!begeh(N,a,b)||L&&imWeg(L,x0+(x1-x0)*i/m,z0+(z1-z0)*i/m,.01))return false;const k=b*N.n+a;if(v>=0&&v!==k&&!stufOk(N,v,k))return false;v=k}return true}
 // A*: kürzester begehbarer Weg als Liste von Punkten oder null. L: Leute, um die er einen Bogen macht
-function wegSuche(N,x0,z0,x1,z1,L0){const s=freiBei(N,x0,z0),e=freiBei(N,x1,z1);if(!s||!e)return null;const n=N.n,frei=(i,j)=>begeh(N,i,j)&&!(L0&&imWeg(L0,...mitte(N,i,j),.05)),S0=s[1]*n+s[0],E=e[1]*n+e[0],ex=e[0],ez=e[1],ver=++N.v,H=[],h=k=>{const a=Math.abs(k%n-ex),b=Math.abs((k/n|0)-ez);return Math.max(a,b)+.414*Math.min(a,b)};
+function wegSuche(N,x0,z0,x1,z1,L0,M0=1600){const s=freiBei(N,x0,z0),e=freiBei(N,x1,z1);if(!s||!e)return null;const n=N.n,frei=(i,j)=>begeh(N,i,j)&&!(L0&&imWeg(L0,...mitte(N,i,j),.05)),S0=s[1]*n+s[0],E=e[1]*n+e[0],ex=e[0],ez=e[1],ver=++N.v,H=[],h=k=>{const a=Math.abs(k%n-ex),b=Math.abs((k/n|0)-ez);return Math.max(a,b)+.414*Math.min(a,b)};
  const rein=(f,k)=>{let i=H.length;H.push([f,k]);while(i){const p=(i-1)>>1;if(H[p][0]<=f)break;H[i]=H[p];i=p}H[i]=[f,k]},raus=()=>{const t=H[0],l=H.pop();if(H.length){let i=0;for(;;){let c=2*i+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1][0]<H[c][0])c++;if(H[c][0]>=l[0])break;H[i]=H[c];i=c}H[i]=l}return t};
  N.st[S0]=ver;N.g[S0]=0;N.von[S0]=-1;rein(h(S0),S0);let ok=false;
- let mal=0;while(H.length){if(L0&&++mal>1600)return null;const [f,k]=raus();if(k===E){ok=true;break}if(f>N.g[k]+h(k)+1e-3)continue;const i=k%n,j=k/n|0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b||!frei(i+a,j+b))continue;if(a&&b&&(!frei(i+a,j)||!frei(i,j+b)))continue;const q=(j+b)*n+i+a;if(!stufOk(N,k,q))continue;const g=N.g[k]+(a&&b?1.414:1);if(N.st[q]!==ver||g<N.g[q]-1e-4){N.st[q]=ver;N.g[q]=g;N.von[q]=k;rein(g+h(q),q)}}}
+ let mal=0;while(H.length){if(L0&&++mal>M0)return null;const [f,k]=raus();if(k===E){ok=true;break}if(f>N.g[k]+h(k)+1e-3)continue;const i=k%n,j=k/n|0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b||!frei(i+a,j+b))continue;if(a&&b&&(!frei(i+a,j)||!frei(i,j+b)))continue;const q=(j+b)*n+i+a;if(!stufOk(N,k,q))continue;const g=N.g[k]+(a&&b?1.414:1);if(N.st[q]!==ver||g<N.g[q]-1e-4){N.st[q]=ver;N.g[q]=g;N.von[q]=k;rein(g+h(q),q)}}}
  if(!ok)return null;const L=[];for(let k=E;k>=0;k=N.von[k])L.push(mitte(N,k%n,k/n|0));L.reverse();const W=[L[0]];let i=0;while(i<L.length-1){let j=Math.min(L.length-1,i+60);while(j>i+1&&!sicht(N,L[i][0],L[i][1],L[j][0],L[j][1],L0))j--;W.push(L[j]);i=j}return W}
 // Alle anderen, denen o nicht zu nahe kommen soll: [x,z,Mindestabstand]
 function leute(o){const L=[];if(P.ch&&o!==P&&!!o.drin===P.in)L.push([P.x,P.z,abstand(o.ch,P.ch)]);for(const m of Object.values(W.npcs))if(m!==o&&!!m.drin===P.in&&!m.schau)L.push([m.x,m.z,abstand(o.ch,m.ch)]);return L}
@@ -3997,8 +4022,12 @@ function umgehen(N,n,tx,tz){n.um=.25;const L=leute(n).map(([a,b,m])=>[a,b,Math.m
  for(let i=n.wi;i<n.weg.length&&rest>0&&!zu;i++){const [u,v]=n.weg[i],dx=u-x,dz=v-z,d=Math.hypot(dx,dz)||1e-6,q=Math.min(d,rest);for(const [a,b,m] of L){const k=clamp(((a-x)*dx+(b-z)*dz)/d,0,q);if(Math.hypot(x+dx/d*k-a,z+dz/d*k-b)<m-.005){zu=true;break}}rest-=d;x=u;z=v}
  if(!zu)return;let j=n.wi;while(j<n.weg.length-1&&(imWeg(L,n.weg[j][0],n.weg[j][1],.1)||Math.hypot(n.weg[j][0]-n.x,n.weg[j][1]-n.z)<1.2))j++;
  const w=wegSuche(N,n.x,n.z,n.weg[j][0],n.weg[j][1],L);if(w){n.weg=w.concat(n.weg.slice(j+1));wegAb(N,n,L)}else n.um=.7}
+// Kommt jemand gar nicht weiter, zum Beispiel weil die Brücke versperrt ist: einen ganz anderen Weg suchen, etwa über die zweite Brücke
+// Bleibt deine Figur auf einer Brücke stehen, planen die Bewohner beim Lichterfest gleich über die andere
+let versperrt=null,verT=0;function brueckeZu(dt){const b=!P.in&&BRIDGES.find(b=>Math.abs(P.x-b.x)<1&&Math.abs(P.z-b.z)<3.2),still=b&&Math.hypot(P.x-(brueckeZu.x||0),P.z-(brueckeZu.z||0))<.02;brueckeZu.x=P.x;brueckeZu.z=P.z;verT=still?verT+dt:0;const v=verT>.6;if(v!==!!versperrt){versperrt=v?[P.x,P.z]:null;for(const n of Object.values(W.npcs))if(n.fest&&!n.da||n.heim)n.weg=null}}
+let umwegT=0;function umweg(n,dt,tx,tz){if(n.ax===undefined||Math.hypot(n.x-n.ax,n.z-n.az)>1){n.ax=n.x;n.az=n.z;n.at=0}if((n.at+=dt)<2.6||U.t.value<umwegT)return;umwegT=U.t.value+.25;n.at=1.6;const N=netz(0),L=leute(n).map(([a,b,m])=>[a,b,Math.min(m,Math.hypot(n.x-a,n.z-b)-.02)]),w=wegSuche(N,n.x,n.z,tx,tz,L,6e4);if(w){n.weg=w;n.wz=[tx,tz];n.klemm=n.at=n.staut=0;n.gl=n.glT=0;wegAb(N,n,L);n.um=1.5}}
 // Geht einen Schritt auf (tx,tz) zu. Ergebnis: 1 unterwegs, 0 angekommen, -1 kein Weg
-function geh(n,dt,tx,tz,sp){const N=netz(0);if(!n.weg||n.wz[0]!==tx||n.wz[1]!==tz){n.weg=wegSuche(N,n.x,n.z,tx,tz);n.wz=[tx,tz];n.wi=0;n.klemm=0;n.um=0;if(!n.weg)return -1;wegAb(N,n)}
+function geh(n,dt,tx,tz,sp){const N=netz(0);if(!n.weg||n.wz[0]!==tx||n.wz[1]!==tz){const V=versperrt&&(n.fest||n.heim)?[[versperrt[0],versperrt[1],Math.min(.9,Math.hypot(n.x-versperrt[0],n.z-versperrt[1])-.1)]]:0;n.weg=V&&wegSuche(N,n.x,n.z,tx,tz,V,6e4)||wegSuche(N,n.x,n.z,tx,tz);n.wz=[tx,tz];n.wi=0;n.klemm=0;n.um=0;if(!n.weg)return -1;wegAb(N,n,V||undefined)}
  if((n.um=(n.um||0)-dt)<=0)umgehen(N,n,tx,tz);
  while(n.wi<n.weg.length&&Math.hypot(n.weg[n.wi][0]-n.x,n.weg[n.wi][1]-n.z)<.12)n.wi++;if(n.wi>=n.weg.length)return 0;
  n.v=lerp(n.v||.25,sp*(n.wi===n.weg.length-1?clamp(Math.hypot(tx-n.x,tz-n.z)/.45,.35,1):1),1-Math.exp(-dt*4));sp=n.v;
@@ -4024,7 +4053,7 @@ function collide(nx,nz){if(!P.in)for(const c of col){const pr=.32,dx=nx-c.x,dz=n
  if(P.ch)for(const [a,b,m] of leute(P)){const d=Math.hypot(nx-a,nz-b);if(d<m-.03&&d<Math.hypot(P.x-a,P.z-b)-1e-3)return null}
  if(P.in){nx=clamp(nx,RX-3.45,RX+3.45);nz=clamp(nz,RZ-3.45,RZ+3.45)}else if(walkE(nx,nz)<0&&!onBridge(nx,nz)){return null}else if(Math.abs(gY(nx,nz)-gY(P.x,P.z))>.3&&!aufWand(P.x,P.z)){return null}else{const b=onBridge(P.x,P.z);if(b&&b!==PIER&&Math.abs(nx-b.x)>.78&&riverE(nx,nz)<.24)return null}return[nx,nz]}
 let accT=0;
-function update(dt){U.t.value+=dt;const t=U.t.value;
+function update(dt){U.t.value+=dt;const t=U.t.value;if(W.npcs)brueckeZu(dt);
  updWetter(dt);const night=dayCycle();ffMat.opacity=night;if(night>.05){for(let i=0;i<ffN;i++){const b=ffBase[i];ffPos[i*3]=b[0]+Math.sin(t*.4+b[2])*1.5;ffPos[i*3+1]=hAt(b[0],b[1])+.7+Math.sin(t*1.3+b[2]*2)*.4;ffPos[i*3+2]=b[1]+Math.cos(t*.35+b[2])*1.5}ffGeo.attributes.position.needsUpdate=true}
  // Spieler
  if(GM.mode==='play'&&P.ch){let ix=IN.x,iy=IN.y,im=IN.m;if(keys.KeyA||keys.ArrowLeft)ix=-1;if(keys.KeyD||keys.ArrowRight)ix=1;if(keys.KeyW||keys.ArrowUp)iy=-1;if(keys.KeyS||keys.ArrowDown)iy=1;if(movingKeys()){im=keys.ShiftLeft||keys.ShiftRight?1:.7;KEYH.lauf+=dt;const l=Math.hypot(ix,iy)||1;ix/=l;iy/=l}
@@ -4064,9 +4093,9 @@ function update(dt){U.t.value+=dt;const t=U.t.value;
   else if(n.schau){drehZu(n,Math.atan2(n.schau[0]-n.x,n.schau[1]-n.z),1-Math.exp(-dt*3))}
   else if(P.in||NPCDEF[n.id].fixed&&!n.fest&&!n.heim){if(d.fixed){n.x=d.fixed[0];n.z=d.fixed[1]}if(dp<5&&!P.in)drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),Math.min(1,dt*5))}
   else if(n.fest){// zum Lichterfest: den richtigen Weg über die Brücke nehmen
-   const dd=Math.hypot(n.fest[0]-n.x,n.fest[1]-n.z);run=dd>5;const g=n.da?0:geh(n,dt,n.fest[0],n.fest[1],run?3.6:2);mv=g===1;if(g<=0||dd<1&&n.staut>1.5)n.da=1;if(n.da)drehZu(n,Math.atan2(LH[0]-n.x,LH[1]-n.z),1-Math.exp(-dt*3))}
+   const dd=Math.hypot(n.fest[0]-n.x,n.fest[1]-n.z);run=dd>5;const g=n.da?0:geh(n,dt,n.fest[0],n.fest[1],run?3.6:2);mv=g===1;if(g)umweg(n,dt,n.fest[0],n.fest[1]);if(g<=0||dd<1&&n.staut>1.5)n.da=1;if(n.da)drehZu(n,Math.atan2(LH[0]-n.x,LH[1]-n.z),1-Math.exp(-dt*3))}
   else if(n.heim){// nach dem Fest wieder nach Hause
-   const dd=Math.hypot(n.home[0]-n.x,n.home[1]-n.z);if(n.talk>0)drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),Math.min(1,dt*5));else{const g=geh(n,dt,n.home[0],n.home[1],2.1);mv=g===1;if(g<=0||dd<(d.fixed?.12:1.2)){n.heim=0;n.wait=1;n.weg=null}}}
+   const dd=Math.hypot(n.home[0]-n.x,n.home[1]-n.z);if(n.talk>0)drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),Math.min(1,dt*5));else{const g=geh(n,dt,n.home[0],n.home[1],2.1);mv=g===1;if(g)umweg(n,dt,n.home[0],n.home[1]);if(g<=0||dd<(d.fixed?.12:1.2)){n.heim=0;n.wait=1;n.weg=null}}}
   else if(n.talk>0||dp<2.4&&GM.mode==='play'){n.weg=null;n.wait=Math.max(n.wait,.6);drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),Math.min(1,dt*5))}
   else{n.wait-=dt;if(n.wait<=0){const g=geh(n,dt,n.tx,n.tz,n.id==='holm'?.9:1.3);mv=g===1;
     if(g<=0||n.staut>1.5){n.staut=0;n.weg=null;n.wait=2+rnd()*5;n.blick=blickFrei(n);const N=netz(0),R=d.range||2;n.tx=n.home[0];n.tz=n.home[1];for(let i=0;i<8;i++){const a=rnd()*TAU,r=rnd()*R,x=n.home[0]+Math.cos(a)*r,z=n.home[1]+Math.sin(a)*r;if(begeh(N,...zelle(N,x,z))&&Math.hypot(x-n.x,z-n.z)>.5&&!leute(n).some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+.2)){n.tx=x;n.tz=z;break}}}}
@@ -4333,7 +4362,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
   ms=Math.min(ms,PC?200:100);for(let n=Math.ceil(ms/50-.01),i=0;i<n;i++)update(ms/n/1000);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={dlgTap,openMap,riffTun,talkNPC,stefReden,stefJetzt,riffNeu,RIFF,pinAlle,openFoto,mkRahmen,FOTO,updQuest,openQuests,openBoard,ensureBoard,WETT,WT,wetterSoll,kindWaechst,openFreunde,bettMit,useFurn,NAH,nahSein,boden,decoSel,enterHouse,exitHouse,masse,GITTER,LEHN,findTarget,flushSave,ferien,leerSteht,vorHaus,trennen,HAUS:()=>FHAUS,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={startFest,FEST,dlgTap,openMap,riffTun,talkNPC,stefReden,stefJetzt,riffNeu,RIFF,pinAlle,openFoto,mkRahmen,FOTO,updQuest,openQuests,openBoard,ensureBoard,WETT,WT,wetterSoll,kindWaechst,openFreunde,bettMit,useFurn,NAH,nahSein,boden,decoSel,enterHouse,exitHouse,masse,GITTER,LEHN,findTarget,flushSave,ferien,leerSteht,vorHaus,trennen,HAUS:()=>FHAUS,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
