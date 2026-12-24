@@ -190,6 +190,7 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 | **Holm** | kümmert sich um die Insel und gibt dir die Hauptaufträge | Eule Kauz, fliegt neben Holm her |
 | **Dawson** | 25, charmant, liebt Musik und Limettenlimonade, zwinkert gern; wohnt im Haus mit dem blauen Dach neben dem Hauptplatz | Katze Limette |
 | **Cole** | 27, Schmuckmacher mit Nietenjacke, liebt alles, was funkelt; wohnt nach seiner Geschichte im Haus mit dem lila Dach | Hund Disco |
+| **Stefanie** | 30, Konditorin mit rosa Haaren, Perlenkrone und Tüllkleid, liebt Blumen, Muscheln und Tanzen; wohnt nach ihrer Geschichte im Haus mit dem rosa Dach im Westen der Insel | Katze Praline |
 | **Kiki** | führt den Laden | Katze Mango |
 | **Alma** | führt den Friseursalon | Hund Locke |
 | **Mira** | Malerin, liebt Blumen und leitet den Pflanzenladen | Hase Wolke |
@@ -199,6 +200,8 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte ein.
 
 **Coles Geschichte:** Sobald Mira ihren Pflanzenladen hat, erzählt sie dir von einem Funkeln am Strand im Osten. Dort liegt Cole bewusstlos neben den Resten seines Bootes. Du bringst Mira 3 Blumen, 2 Holz und 1 Muschel für einen Kräutertee, weckst Cole damit auf und hilfst ihm mit 12 Holz und 6 Stein beim Hausbau.
+
+**Stefanies Geschichte:** Sobald der Leuchtturm wieder leuchtet, erzählt dir Holm von einem rosa Funkeln auf dem Meer. Vor dem Strand im Westen sitzt Stefanie nach einem Bootsunfall auf einem Felsen fest. Du bringst Bruno 10 Holz und 4 Unkraut für ein Floß, ziehst sie damit an Land und hilfst ihr mit 12 Holz, 6 Stein und 5 Blumen beim Hausbau. Dafür bekommst du 500 Taler. Ihr Kleid, ihre Krone und ihre Schuhe gibt es in Kikis Laden unter „Festlich“.
 
 ## Freundschaft, Liebe und Familie
 
@@ -276,9 +279,9 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 - 5 Hauttöne, 5 Augenformen, 6 Augenfarben, 4 Bärte und 3 Brillen
 - **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
 - **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
-- **Kleidung:** 13 Hüte, 29 Oberteile, 16 Unterteile und 13 Paar Schuhe, frei kombinierbar
+- **Kleidung:** 14 Hüte, 39 Oberteile, 22 Unterteile und 18 Paar Schuhe, frei kombinierbar
 
-Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
+Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
 
 Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Haare schwingen beim Laufen mit und wehen im Wind. Die Kleidung beugt sich bei jeder Körperform mit.
 

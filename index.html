@@ -24,7 +24,7 @@
 @font-face{font-family:'M PLUS Rounded 1c';font-weight:800;font-display:swap;src:url(fonts/mplus-rounded-800.woff2) format('woff2')}
 :root{color-scheme:light;--ink:#5a3018;--ink2:#94694a;--cream:#fff6e4;--cream2:#f8e2bd;--line:#e6c493;--acc:#d5592f;--gold:#f0b34a;--mint:#7f9f38;--teal:#2f8f86;--wood:repeating-linear-gradient(176deg,rgba(90,40,12,.13) 0 2px,transparent 2px 11px,rgba(255,215,160,.1) 11px 13px,transparent 13px 23px),linear-gradient(180deg,#cf8650,#b4683a 55%,#a45a30);--fl:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2092%2080%22%3E%3Cg%20fill%3D%22%237f9f38%22%20stroke%3D%22%235f7d28%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M34%2052C12%2060%204%2048%203%2034c16-3%2028%204%2031%2018z%22%2F%3E%3Cpath%20d%3D%22M40%2040C26%2028%2030%2012%2040%203c12%209%2014%2024%200%2037z%22%2F%3E%3Cpath%20d%3D%22M52%2046c4-18%2018-24%2033-22-1%2016-12%2027-33%2022z%22%2F%3E%3C%2Fg%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%280%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%2872%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%28144%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%28216%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2237%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f58fa8%22%20transform%3D%22rotate%28288%2038%2048%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%280%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%2872%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%28144%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%28216%2062%2058%29%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2247%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23fff6e6%22%20transform%3D%22rotate%28288%2062%2058%29%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2248%22%20r%3D%227%22%20fill%3D%22%23ffc23a%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2258%22%20r%3D%227%22%20fill%3D%22%23ffc23a%22%2F%3E%3C%2Fsvg%3E");--woodS:inset 0 2px 0 rgba(255,208,155,.5),inset 0 -4px 0 rgba(85,38,12,.4),0 8px 18px rgba(80,35,10,.28);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#f9b294;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;overflow:clip;background:var(--rand,#f9b294);overscroll-behavior:none}
 body{font:700 16px/1.15 'M PLUS Rounded 1c',Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -35,14 +35,15 @@ h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,sans-serif;margin:0;line-height:1.05}
 </head>
 <body>
 <style>
-#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform:translate(0,0);container:stage/size}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;overflow:clip;transform:translate(0,0);container:stage/size}
 /* Hochkant-Seite: das Spiel startet erst im Querformat */
 #turn{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,18px);text-align:center;padding:calc(20px + var(--sat)) 24px calc(20px + var(--sab));overflow:hidden;background:radial-gradient(circle at 50% 34%,#fff3dc 0,#ffdcb0 34%,#f9ae8c 72%,#f08f7c 100%);color:#5a3018}
-html{background:var(--strip,#f9b294)}
+/* Was das Spiel nicht bedeckt, hat die Farben des unteren Bildrands: --strip als Verlauf, --rand als Farbe, denn iOS nimmt außerhalb der Seite nur eine Farbe */
+html{background:var(--rand,#f9b294) var(--strip,none)}
 html.tall #turn{display:flex}
 html.tall,html.tall body{background:#f08f7c}
 /* Sobald das Layout quer ist, verschwindet der Hinweis im selben Bild, ohne auf JavaScript zu warten */
-@media (orientation:landscape){html.tall #turn{display:none}html.tall{background:var(--strip,#f9b294)}html.tall body{background:#f9b294}}
+@media (orientation:landscape){html.tall #turn{display:none}html.tall{background:var(--rand,#f9b294) var(--strip,none)}html.tall body{background:var(--rand,#f9b294)}}
 #probe{position:fixed;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:-1}
 #turn .tl{width:min(78vw,46vh,440px);height:auto;filter:drop-shadow(0 16px 22px rgba(120,55,20,.28));animation:bobL 5s ease-in-out infinite;will-change:transform}
 #turn .ph{position:relative;width:min(52vw,26vh,230px);aspect-ratio:188/160}
@@ -108,6 +109,15 @@ function measureStage(){const pb=document.getElementById('probe'),vv=window.visu
  // iOS-Web-App mit zu kurzem Fenster: etwas größere sichtbare Höhe übernehmen, aber nie veraltete Maße
  else if(vv&&Math.abs(vv.width-w)<2&&vv.height>h&&vv.height-h<120){h=Math.round(vv.height);fix=true}
  return {w,h,fix}}
+// Verschiebt iOS die Seite (zum Beispiel nach der Tastatur) und stellt sie nicht zurück, kommt sie hier wieder an ihren Platz
+function geradeRuecken(){const a=document.activeElement,st=document.getElementById('stage');if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+ for(const e of[document.documentElement,document.body,st])if(e.scrollTop||e.scrollLeft){e.scrollTop=0;e.scrollLeft=0}
+ const v=window.visualViewport;let y=0;if(TOUCH&&v&&Math.abs(v.scale-1)<.01&&v.offsetTop>.5&&v.offsetTop<120){scrollTo(0,0);y=Math.round(v.offsetTop)}
+ const t=y?y+'px':'';if(st.style.top!==t)st.style.top=t}
+// iPad-App mit zu kurzem Fenster: Eine kleine Änderung an den Seitenangaben bringt iPadOS dazu, die Größe neu zu berechnen
+const NEUM={n:0,t:0};
+function fensterNeu(){const [L,K]=scrDim(),d=K-document.documentElement.clientHeight;if(!TOUCH||K<700||ORI.set||NEUM.n>2||Date.now()-NEUM.t<2500||!mqWide()||d<=12||d>120||Math.abs(document.documentElement.clientWidth-L)>2||!(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches))return;
+ NEUM.n++;NEUM.t=Date.now();VP.content=VP0.replace('viewport-fit=cover','viewport-fit=auto');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!ORI.set)VP.content=VP0}))}
 function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':'';
  // Am PC wachsen Anzeigen und Fenster mit dem Bildschirm mit
  if(PC)st.style.setProperty('--ui',Math.max(.8,Math.min(2.2,VIEW.h/860,VIEW.w/1050)).toFixed(3))}
@@ -335,7 +345,7 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
  .sh-in{max-height:calc(100% - 12px - var(--sat));width:min(820px,calc(100% - 24px - var(--sal) - var(--sar)))}
  .sh-in header{padding:8px 12px 10px 22px}
  .ward{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
- #mapc{max-width:min(520px,72cqh)}
+ #mapc{max-width:min(520px,82cqh)}
  #joy{width:112px;height:112px;left:calc(14px + var(--sal));bottom:calc(12px + var(--sab))}
  #knob{width:54px;height:54px;margin:-27px 0 0 -27px}
  #btnA{width:74px;height:74px;font-size:32px}
