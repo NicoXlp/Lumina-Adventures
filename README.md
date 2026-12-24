@@ -1,6 +1,6 @@
-<p align="center"><img src="icons/logo.webp" width="420" alt="Mobile Crossing"></p>
+<p align="center"><img src="icons/logo.webp" width="420" alt="Lumina Adventures"></p>
 
-# Mobile Crossing
+# Lumina Adventures
 
 **Ein gemütliches 3D-Insel-Lebensspiel für iPhone, iPad und PC.** Du ziehst auf die kleine, etwas verwilderte Insel Lumina, beginnst in einem Zelt und machst daraus Stück für Stück dein Zuhause: sammeln, angeln, einrichten, Nachbarn kennenlernen und den alten Leuchtturm wieder zum Leuchten bringen.
 
@@ -333,7 +333,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
 - **Grafik:** Ultra, Hoch oder Akku sparen. Auf Ultra und Hoch passt sich die Schärfe von selbst an, wenn das Gerät nicht mehr hinterherkommt. Ruckelt es trotzdem, wähle eine niedrigere Stufe.
 - **Bildrate:** 30 oder 60 Bilder pro Sekunde (fps). 60 ist am flüssigsten, 30 schont Akku und Wärme.
-- **Ton:** Musik und Geräusche einzeln an- und ausschalten.
+- **Ton:** Musik und Geräusche einzeln an- und ausschalten. Schritte klingen je nach Untergrund anders, zum Beispiel auf Wiese, Stein, Holz oder Sand.
 - **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
 ## Technik
@@ -341,7 +341,8 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - 3D mit three.js r128 (MIT-Lizenz, siehe `LICENSE-three.txt`)
 - Schriften Baloo 2 und M PLUS Rounded 1c liegen im Projekt (SIL Open Font License, siehe `fonts/LICENSE-fonts.txt`)
 - Beim Spielen wird nichts von fremden Servern geladen
-- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso Musik und Geräusche
+- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso die Musik und die meisten Geräusche
+- Die Schritte auf Stein, Wiese und Holz sind echte Aufnahmen
 
 | Datei | Inhalt |
 |---|---|
@@ -351,6 +352,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 | `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
 | `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
 | `icons/` | Logo und App-Symbole |
+| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz |
 | `fonts/` | Schriften |
 
 Zum Ausprobieren am Computer im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen. Das Fenster muss breiter als hoch sein.

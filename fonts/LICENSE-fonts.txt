@@ -1,4 +1,4 @@
-Mobile Crossing nutzt zwei Schriften unter der SIL Open Font License 1.1 (nur lateinische Zeichen):
+Lumina Adventures nutzt zwei Schriften unter der SIL Open Font License 1.1 (nur lateinische Zeichen):
 Baloo 2 und M PLUS Rounded 1c
 
 === Baloo 2 ===
