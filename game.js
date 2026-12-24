@@ -51,10 +51,11 @@ function canvasTex(w,h,draw,rep,q){const c=document.createElement('canvas');c.wi
 function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 function starPath(x,cx,cy,r1,r2,n=5){x.beginPath();for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=-PI/2+i*PI/n;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath()}
 function textTex(t,bg,fg,w=320,h=110,fs=50){return canvasTex(w,h,(x)=>{x.fillStyle=bg;rrect(x,6,6,w-12,h-12,30);x.fill();x.lineWidth=6;x.strokeStyle='rgba(255,255,255,.7)';x.stroke();x.fillStyle=fg;x.font=`800 ${fs}px "Baloo 2",Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+4)})}
-const glowTex=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.22,'rgba(255,255,255,.75)');g.addColorStop(.5,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
-glowTex.encoding=THREE.LinearEncoding;
+// Lichtschein selbst gerechnet statt vom Browser gemalt: Das iPhone streut in Farbverläufe feine Farbkörner ein, die sich aufgehellt als bunte Punkte zeigen. Hier ist jede Stelle reines Weiß, nur die Deckkraft ändert sich
+function scheinTex(n,f){const D=new Uint8Array(n*n*4).fill(255);for(let j=0;j<n;j++)for(let i=0;i<n;i++)D[(j*n+i)*4+3]=Math.round(255*clamp(f(Math.min(1,Math.hypot(i+.5-n/2,j+.5-n/2)/(n/2))),0,1));const t=new THREE.DataTexture(D,n,n,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+const glowTex=scheinTex(64,r=>r<.22?1-r/.22*.25:r<.5?.75-(r-.22)/.28*.57:.18*(1-(r-.5)/.5));
 // Weicher Lichthof um Lampen: heller Kern, langer Ausklang bis genau null am Rand
-const haloTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=16;i++){const r=i/16,v=(.5*Math.exp(-r*r*26)+.5*Math.exp(-r*3.2))*Math.pow(1-r*r,1.6);g.addColorStop(r,`rgba(255,255,255,${v.toFixed(4)})`)}x.fillStyle=g;x.fillRect(0,0,128,128)});haloTex.encoding=THREE.LinearEncoding;
+const haloTex=scheinTex(128,r=>(.5*Math.exp(-r*r*26)+.5*Math.exp(-r*3.2))*Math.pow(1-r*r,1.6));
 
 // ================= Gewölbte Welt (Rolling-Log-Effekt) =================
 const CURVE_K=.0085,CURVE_OFF=15;
