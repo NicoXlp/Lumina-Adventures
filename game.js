@@ -383,7 +383,7 @@ const ort=x=>x<-200?'s':x>RX/2?'i':'o';// Stadt, Haus oder Insel
 // begehbarer Bereich: an Felsen endet er an der Grasnarbe, in den Buchten im flachen Wasser
 function walkE(x,z){if(x<-200)return stGeh(x,z);return Math.min(edgeI(x,z)-lerp(-.15,.8,cliffK(Math.atan2(z,x))),riverE(x,z)-.22)}
 const BRIDGES=[{x:0,z:-12.76},{x:14,z:-11.36}];
-function onBridge(x,z){if(x<-200)return STPIER&&Math.abs(x-STPIER.x)<.86&&z>STPIER.z0-.4&&z<STPIER.z1-.2?STPIER:null;if(PIER&&Math.abs(x-PIER.x)<.86&&z>PIER.z0-.7&&z<PIER.z1-.2)return PIER;for(const b of BRIDGES)if(Math.abs(x-b.x)<1.0&&Math.abs(z-b.z)<3.05)return b;return null}
+function onBridge(x,z){if(x<-200)return STPIER&&Math.abs(x-STPIER.x)<.86&&z>STPIER.z0-.9&&z<STPIER.z1-.2?STPIER:null;if(PIER&&Math.abs(x-PIER.x)<.86&&z>PIER.z0-.7&&z<PIER.z1-.2)return PIER;for(const b of BRIDGES)if(Math.abs(x-b.x)<1.0&&Math.abs(z-b.z)<3.05)return b;return null}
 // Wege: Stützpunkte, zu weichen Kurven verdichtet. Jeder endet unter der Türschwelle eines Hauses, Zeltes oder Standes.
 const PATHS=[
  [[0,-1.5],[-3,2.2],[-3.9,5.6],[-5,8],[-6.4,8.3],[-6.7,7],[-6.76,6.5]],// eigenes Haus
@@ -423,7 +423,7 @@ const aufT=(s,l)=>Math.abs(l)<=.95&&s>-.12&&s<3.5;// auf den Stufen
 function aufWand(x,z){const dx=x-PLAT.x,dz=z-PLAT.z;if(dx*dx+dz*dz>81)return false;const [s,l]=aufS(x,z),a=Math.abs(l);if(a<=.95&&s>-1&&s<3.9)return false;if(a<1.78&&s>-.3&&s<3.85)return true;const pe=platR(Math.atan2(dz,dx))-Math.hypot(dx,dz);return pe<.16&&pe>-.5}
 const aufFrei=(x,z,m=0)=>{const [s,l]=aufS(x,z);return!(Math.abs(l)<1.65+m&&s>-.55-m&&s<3.9+m)};
 const PR=5.1,PLATZ=LAND+.045;// Oberkante des Hauptplatzes: flach genug, dass Laternen und Füße nicht darin versinken
-function gY(x,z){if(x<-200)return onBridge(x,z)?LAND+.06:stPf(x,z)>.05?PLATZ:stH(x,z);if(x>5&&z>8){const [s,l]=aufS(x,z);if(aufT(s,l)){const g=(3.3-s)/AUF.d+.12,f=Math.floor(g);return Math.max(hAt(x,z),LAND+.02+AUF.h*clamp(f+1+sstep(.5,1,g-f),0,AUF.n))}if(aufWand(x,z))return LAND+2.2;if(Math.abs(l)<1.22&&s>-.85&&s<=-.12)return Math.max(hAt(x,z),lerp(hAt(x,z),LAND+1.628,sstep(-.8,-.66,s)))}const b=onBridge(x,z);return b?b===PIER?LAND+.06:Math.max(hAt(x,z),bridgeY(z-b.z)):Math.hypot(x,z+1.5)<PR?PLATZ:hAt(x,z)}
+function gY(x,z){if(x<-200)return onBridge(x,z)&&z>STPIER.z0-.72?LAND+.08:stPf(x,z)>.05?PLATZ:stH(x,z);if(x>5&&z>8){const [s,l]=aufS(x,z);if(aufT(s,l)){const g=(3.3-s)/AUF.d+.12,f=Math.floor(g);return Math.max(hAt(x,z),LAND+.02+AUF.h*clamp(f+1+sstep(.5,1,g-f),0,AUF.n))}if(aufWand(x,z))return LAND+2.2;if(Math.abs(l)<1.22&&s>-.85&&s<=-.12)return Math.max(hAt(x,z),lerp(hAt(x,z),LAND+1.628,sstep(-.8,-.66,s)))}const b=onBridge(x,z);return b?b===PIER?LAND+.06:Math.max(hAt(x,z),bridgeY(z-b.z)):Math.hypot(x,z+1.5)<PR?PLATZ:hAt(x,z)}
 const LHA=-PI/2,LH=[Math.cos(LHA)*(islandR(LHA)-5.5),Math.sin(LHA)*(islandR(LHA)-5.5)];
 const POS={plaza:[0,-1.5],holmTent:[0,-6.2],board:[-3.4,-3.4],house:[-7,5],shop:[9,-4],mira:[-12,-6],bruno:[11,7],pip:[3,13],salon:[-15,3],flor:[-8.2,-5],dawson:[8.9,1.4],cole:[17.3,-4.5],stefanie:[-15.9,10.5],lh:LH};
 const RX=400,RZ=0;// Innenraum
@@ -2441,7 +2441,7 @@ function mkHouse(wall,roof,sign,o={}){const g=new THREE.Group(),W=3.1,H=o.og?3.2
  if(!sign){const r=mesh(tor(.17,.05,TAU,8,22),M('#d8b58c'),0,H+.77,D/2+.05);g.add(r);const w=mesh(cyl(.16,.16,.04,20),winMat,0,H+.77,D/2+.03,false);w.rotation.x=PI/2;g.add(w)}
  if(!(o.wand&&o.wand.art)&&!o.og)[[-1.3,.55,.38],[1.05,1.97,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
  lampAt(g,-.8,bo(-.8,D/2+.48)-.008,D/2+.48,1.05);[[.0,2.0,.36],[.12,2.58,.31],[-.08,3.1,.33]].forEach(([x,z,r],i)=>{if(o.wo&&o.wo[0]<-200){const c=Math.cos(ha),s=Math.sin(ha);if(stPf(hx+x*c+z*s,hz-x*s+z*c)>-.35)return}const m=mesh(trittGeo(i%4,'#e9d3ac'),ROCKH,x,.03+bo(x,z),z);m.scale.set(r/.35,1,r/.35*.8);m.rotation.y=i*.35;g.add(m)});
- [...(o.linksFrei||o.wegFrei?[]:[[-1.72,2.24,'#f58fa8',0]]),...(o.linksFrei?[]:[[-2.3,.52,'#fff6e6',1]]),[2.02,2.16,'#f58fa8',1],...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),[1.2,-2.25,'#fff6e6',2]].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
+ [...(o.linksFrei||o.wegFrei?[]:[[-1.72,2.24,'#f58fa8',0]]),...(o.linksFrei?[]:[[-2.3,.52,'#fff6e6',1]]),[2.02,2.16,'#f58fa8',1],...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),...(o.hintenFrei?[]:[[1.2,-2.25,'#fff6e6',2]])].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
  return bake(g)}
 // Fahne aus Stoff: am Mast fest, Wellen wandern zum freien Ende, bei Flaute sinkt sie herab. Alle Fahnen teilen sich ein Netz.
 const FAHNE={ph:0,w:.6,a:0,nu:18,nv:6};
@@ -2738,7 +2738,7 @@ function mkLaden(wall,roof,name,c1,c2,wo,o={}){const g=new THREE.Group();g.add(m
  const sg=woodSign(name,2.05,.56,o.fs||84);sg.position.set(0,3.62,1.66);g.add(sg);for(const s of[-1,1])hakenLampe(g,s*1.62,1.5,1.86,.8,1.56);return g}
 function mkWohn(wall,roof,wo,o={}){return mkHouse(wall,roof,0,Object.assign({wo:[STX+wo[0],wo[1],wo[2]]},o))}
 // Nachtclub „Blaue Stunde“: nachtblaues Haus mit Leuchtschild
-function mkClub(){const g=new THREE.Group(),wo=STB.club;g.add(mkHouse('#6f7fb8','#3a3f72',1,{og:1,wo:[STX+wo[0],wo[1],wo[2]],ohneGelb:1,art:'ton'}));for(const s of[-1,1])schaufenster(g,s*1.02,1.56);const m=mkMarkise(3.24,'#3a3f72','#e58bc0');m.position.set(0,2.21,1.55);g.add(m);for(const s of[-1,1])stab(g,[s*1.56,1.92,1.6],[s*1.56,1.94,2.36],.014,M(IRON));
+function mkClub(){const g=new THREE.Group(),wo=STB.club;g.add(mkHouse('#6f7fb8','#3a3f72',1,{og:1,wo:[STX+wo[0],wo[1],wo[2]],hintenFrei:1,ohneGelb:1,art:'ton'}));for(const s of[-1,1])schaufenster(g,s*1.02,1.56);const m=mkMarkise(3.24,'#3a3f72','#e58bc0');m.position.set(0,2.21,1.55);g.add(m);for(const s of[-1,1])stab(g,[s*1.56,1.92,1.6],[s*1.56,1.94,2.36],.014,M(IRON));
  g.add(mesh(rbox(2.36,.84,.1,.05),M('#23264a'),0,3.68,1.65));for(const s of[-1,1])hakenLampe(g,s*1.62,1.5,1.86,.8,1.56);return g}
 function mkNeon(){const t=canvasTex(1024,340,(x,w,h)=>{x.fillStyle='#1c1f40';x.fillRect(0,0,w,h);x.lineCap=x.lineJoin='round';x.textAlign='center';x.textBaseline='middle';
   const leucht=(f,z)=>{for(const [b,l,c] of[[34,9,f],[14,7,f],[0,4,'#fff6fb']]){x.shadowColor=f;x.shadowBlur=b;x.strokeStyle=c;x.fillStyle=c;x.lineWidth=l;z(b)}x.shadowBlur=0};
@@ -2812,7 +2812,7 @@ function stadtBauen(){if(ST.da)return;ST.da=true;const n0=BULBS.length,H=THREE.G
  {const t=mkTurm();ST.zeiger=t.userData.z;const o=new THREE.Group();o.add(bake(t));stFestBau(o,...STB.turm)}
  const W=[['w1','#ffe6d2','#3b8a94',{og:1}],['w3','#e6eef0','#a83a32',{}],['w4','#fff0c8','#6f8a42',{og:1}],['w5','#ffdccb','#566574',{}],['w6','#f1e6f4','#d9982f',{og:1}]];for(const [k,a,b,o] of W)stFestBau(mkWohn(a,b,STB[k],o),...STB[k]);
  // Steg und Kanu
- {const g=mkPier(4.7);g.position.set(STX,LAND+.05,STPIER.z0);H.call(stadt,g);jzAlle(g);for(let i=n0;i<BULBS.length;i++){BULBS[i][0]+=STX;BULBS[i][1]+=LAND+.05;BULBS[i][2]+=STPIER.z0}ST.fest.push(g);ST.boot=mkBoat();stadt.add(ST.boot)}
+ {const g=mkPier(4.7);g.position.set(STX,LAND+.08,STPIER.z0);H.call(stadt,g);jzAlle(g);for(let i=n0;i<BULBS.length;i++){BULBS[i][0]+=STX;BULBS[i][1]+=LAND+.08;BULBS[i][2]+=STPIER.z0}ST.fest.push(g);ST.boot=mkBoat();stadt.add(ST.boot)}
  // Marktbaum im Steinkranz mit Bänken
  const g=new THREE.Group(),r=mulberry(5);{const D=steinNeu(),cs=['#d9c3a0','#c9ae8a','#e4d2b2','#bda384'];ring(D,1.12,1.5,-.05,.2,18,.1,cs,r,.01);ring(D,1.08,1.54,.195,.34,16,0,['#e6d6b8','#dcc8a4','#efe0c4'],r,.008,.04);const m=mesh(steinGeo(D),ROCKH,0,PLATZ,0);m.geometry.lod=null;g.add(m);g.add(mesh(cyl(1.14,1.14,.1,32),M('#7a5636'),0,PLATZ+.2,0,false));for(let i=0;i<18;i++){const a=i/18*TAU+.1,q=mkFlower(pick(FLC,r));q.position.set(Math.cos(a)*.93,PLATZ+.22,Math.sin(a)*.93);q.rotation.y=r()*TAU;q.scale.setScalar(.85);g.add(q)}cC(0,0,1.5)}
  for(const a of[.79,2.36,3.93,5.5]){const b=mkFurn('bench',{});b.position.set(Math.sin(a)*3.55,PLATZ,Math.cos(a)*3.55);b.rotation.y=a+PI;g.add(b);for(const s of[-.5,0,.5])cC(Math.sin(a)*3.55+Math.cos(a)*s,Math.cos(a)*3.55-Math.sin(a)*s,.36)}
