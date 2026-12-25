@@ -5107,7 +5107,7 @@ function updWetter(dt){const W0=WETT;if((W0.zeit-=dt)<=0||W0.j===undefined){W0.z
  regenTon()}
 // Beim Kanufahren klingt echtes Wasser: zu jedem Paddelschlag einer von sechs aufgenommenen Plätschern, nie zweimal derselbe
 function kanuTon(){const c=AU.ctx,K=AU.kanu;if(!c||!K)return;const an=S&&S.sfx&&FAHRT.on&&c.state==='running';if(an&&!K.g){const q=c.createBufferSource(),g=K.g=c.createGain();q.buffer=K.b;q.loop=true;q.loopStart=.3;q.loopEnd=.3+KANUL;g.gain.value=0;q.connect(g);g.connect(AU.sg);q.start(0,.3);K.q=q;g.gain.setTargetAtTime(1.7,c.currentTime,.35)}else if(!an&&K.g){const g=K.g,q=K.q;K.g=K.q=null;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.3);q.stop(c.currentTime+2)}}
-const KANUL=16;/* Länge der Schleife in Sekunden */
+const KANUL=20;/* Länge der Schleife in Sekunden */
 function regenTon(){kanuTon();const c=AU.ctx;if(!c||!AU.noise)return;const soll=S&&S.sfx&&WT.art===1&&!NACHT.on?WETT.fall*(P.in?.03:.075):0;if(!WT.ton){if(!soll)return;const n=c.sampleRate*3,B=c.createBuffer(1,n,c.sampleRate),d=B.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=.35*(Math.random()*2-1-y);d[i]=y*1.5+(Math.random()<.0012?(Math.random()-.5)*2:0)}for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[n-2000+i]*(1-k)}
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=B;s.loop=true;s.loopEnd=(n-2000)/c.sampleRate;f.type='lowpass';g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sg);s.start();WT.ton={s,f,g}}
  WT.ton.g.gain.setTargetAtTime(soll*2,c.currentTime,.6);WT.ton.f.frequency.setTargetAtTime(P.in?700:4200,c.currentTime,.3);if(!soll&&WT.ton.g.gain.value<.0005){WT.ton.s.stop();WT.ton=null}}
