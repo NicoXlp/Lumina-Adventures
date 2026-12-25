@@ -14,6 +14,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Was du auf der Insel machen kannst](#was-du-auf-der-insel-machen-kannst)
 - [Die Geschichte](#die-geschichte)
 - [Das Festland](#das-festland)
+- [Walk of Slay](#walk-of-slay)
 - [Das Amtszelt](#das-amtszelt)
 - [Die Bewohner](#die-bewohner)
 - [Freundschaft, Liebe und Familie](#freundschaft-liebe-und-familie)
@@ -213,13 +214,7 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
 | **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
 
-**Walk of Slay** ist eine Modenschau für bis zu 14 Leute. Du wählst zwischen 4, 8 und 14 Plätzen. Melde dich am Tisch im Filmstudio an.
-
-- **Mitspielen:** Im Multiplayer bekommen alle Freunde auf der Insel eine Einladung. Freie Plätze übernehmen Bewohner und Gäste, allein geht es also auch.
-- **Umziehen:** Jede Runde hat ein eigenes Thema und 90 Sekunden Zeit. Unter „Meine Kleidung“ findest du deine eigenen Sachen und Designs, unter „Ausleihen“ alles andere, kostenlos für die Dauer der Show. Dazu gehören viele Stücke, die es in keinem Laden gibt, und unter „Outfits“ 24 fertige Looks. Alle Frisuren kannst du ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
-- **Laufsteg:** Jeder Look läuft in einem passenden Stil über die Bühne, von elegant bis sportlich. Laufstil und Pose stellst du unter „Auftritt“ ein. Sobald du den Steuerkreis oder die Tasten benutzt, läufst du selbst über die ganze Bühne.
-- **Sterne:** Alle geben den anderen ein bis fünf Sterne. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab. Wer übrig bleibt, gewinnt.
-- **Gage:** Für die ersten drei Shows am Tag gibt es 10.000 Taler für den Sieg, 150 für Platz zwei und sonst 75.
+Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Design-Atelier:** Bei Valentin malst du eigene Muster auf 32 × 32 Feldern in 32 Farben. Daraus näht Valentin Kleidung (T-Shirt, Pulli, Kleid, Hose, kurze Hose, Rock, Kappe, Mütze, Kopftuch) und Möbel (Teppich, Bild, Fahne, Sitzkissen). In deine Mappe passen 24 Designs. Jedes lässt sich als Code (beginnt mit „LA1-“) verschicken und bei Valentin einlösen.
 
@@ -245,6 +240,42 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 **Zu dritt zu Hause:** Bei der gemeinsamen Nacht könnt ihr jemanden einladen, dessen Sexualität zu euch passt. Ihr solltet mindestens Freundschaftsstufe 2 haben, und alle drei müssen es wollen. Dann ist es kein Seitensprung.
 
 **Zu dritt mit Jack:** Du kannst deinen Schatz auch vorher fragen und die Nacht zu dritt verbringen, im Club oder bei euch zu Hause. Dein Schatz sagt nur Ja, wenn eure Liebe auf der höchsten Stufe ist. Dann ist es kein Seitensprung, und auch diese Nacht wird nur angedeutet.
+
+## Walk of Slay
+
+**Walk of Slay** ist die Modenschau im Filmstudio der Hafenstadt, ein eigenes Spiel im Spiel für bis zu 14 Leute. Du findest das Studio links unten auf der Stadtkarte, außen leuchtet ein Neonschild. Es ist immer geöffnet. Melde dich am Jurypult an.
+
+**So läuft eine Show ab**
+
+1. **Plätze wählen:** 4, 8 oder 14. Im Multiplayer bekommen alle Freunde auf der Insel eine Einladung. Freie Plätze übernehmen Bewohner und Gäste, allein geht es also auch.
+2. **Thema:** Jede Runde bringt ein neues Motto, zum Beispiel „Goldrausch“, „Sportskanone“ oder „Herbstspaziergang“.
+3. **Umziehen:** Du hast 90 Sekunden Zeit und bist mit „Fertig“ auch früher dran.
+4. **Laufsteg:** Alle Looks kommen nacheinander durch das Tor auf die Bühne. Dazu läuft die Laufsteg-Musik.
+5. **Sterne:** Alle geben den anderen ein bis fünf Sterne. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab.
+6. **Finale:** Wer als Letztes übrig bleibt, gewinnt die Show.
+
+Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit 14 Plätzen dreizehn. Eine große Show dauert mindestens 20 Minuten.
+
+**Kleidung**
+- **Meine Kleidung:** deine eigenen Sachen und Designs aus dem Atelier.
+- **Ausleihen:** alles andere, kostenlos für die Dauer der Show. Dazu gehören viele Stücke, die es in keinem Laden gibt.
+- **Outfits:** 24 fertige Looks zum Antippen.
+- **Frisur, Haarfarbe und Extras:** Alles lässt sich ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
+
+**Auftritt**
+- **Laufstil:** Elegant, Cool, Sportlich, Glamour, Frech oder Klassisch.
+- **Pose:** Klassisch, Selbstbewusst, Winken, Kusshand, Siegerpose oder Tanzen.
+- **Selbst laufen:** Sobald du den Steuerkreis oder die Tasten benutzt, läufst du frei über die ganze Bühne.
+
+**Preisgeld**
+
+| Platz | Taler |
+|---|---|
+| Sieg | 10.000 |
+| Platz zwei | 150 |
+| Alle anderen | 75 |
+
+Geld gibt es für deine ersten drei Shows am Tag. Mitspielen kannst du danach so oft du willst.
 
 ## Das Amtszelt
 Im Lauf der Geschichte übernimmst du das Amt von Holm. Sein Zelt am Hauptplatz wird zum Amtszelt. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
