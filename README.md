@@ -211,6 +211,15 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
+| **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
+
+**Walk of Slay** ist eine Modenschau für vier Leute. Melde dich am Tisch im Filmstudio an.
+
+- **Mitspielen:** Im Multiplayer bekommen alle Freunde auf der Insel eine Einladung. Freie Plätze übernehmen Bewohner, allein geht es also auch.
+- **Umziehen:** Jede Runde hat ein eigenes Thema und 90 Sekunden Zeit. Unter „Meine Kleidung“ findest du deine eigenen Sachen und Designs, unter „Ausleihen“ alles andere, kostenlos für die Dauer der Show. Alle Frisuren kannst du ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
+- **Laufsteg:** Jeder Look läuft in einem passenden Stil über die Bühne, von elegant bis sportlich. Laufstil und Pose stellst du unter „Auftritt“ ein. Sobald du den Steuerkreis oder die Tasten benutzt, läufst du selbst über die ganze Bühne.
+- **Sterne:** Alle geben den anderen ein bis fünf Sterne. Wer die wenigsten hat, scheidet aus und stimmt weiter mit ab. Nach drei Runden steht der Gewinner fest.
+- **Gage:** Für die ersten drei Shows am Tag gibt es 300 Taler für den Sieg, 150 für Platz zwei und sonst 75.
 
 **Design-Atelier:** Bei Valentin malst du eigene Muster auf 32 × 32 Feldern in 32 Farben. Daraus näht Valentin Kleidung (T-Shirt, Pulli, Kleid, Hose, kurze Hose, Rock, Kappe, Mütze, Kopftuch) und Möbel (Teppich, Bild, Fahne, Sitzkissen). In deine Mappe passen 24 Designs. Jedes lässt sich als Code (beginnt mit „LA1-“) verschicken und bei Valentin einlösen.
 
