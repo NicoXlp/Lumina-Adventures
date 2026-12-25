@@ -4956,7 +4956,10 @@ function sPh(ph,o={}){const H=SHOW;if(H.ph==='wert'&&!H.los){const q=sSp(H.weg);
  sUi(ph)}
 // Aufstellung nach den Auftritten: Reihen zu sechst mit freiem Gang in der Mitte. Wer ausscheidet, tritt durch den Gang nach vorne, wischt sich die Tränen weg und geht dann durch das Tor und am Vorhang vorbei hinaus
 const sPlatz=i=>{const j=i%6;return[(j%2?1:-1)*(.8+(j>>1)*1.15),-3.5-Math.floor(i/6)*1.7]};
-function sAbgang(i){const [x,z]=sPlatz(Math.max(0,i)),m=Math.sign(x),P=[[x,z],[x*.96,z+.85],[0,z+.8],[0,-2.68],0,[0,-9.67],[m*2.3,-9.67]],L=[];let t=0,a=P[0];for(const b of P.slice(1)){if(!b){L.push({t,d:1.9,a,b:a,p:1});t+=1.9;continue}const d=Math.max(.02,Math.hypot(b[0]-a[0],b[1]-a[1])/1.75);L.push({t,d,a,b});t+=d;a=b}return{L,t}}
+const RAUSD=9.4;// Länge von sounds/elimination.mp3
+function sAbgang(i){const [x,z]=sPlatz(Math.max(0,i)),m=Math.sign(x),P=[[x,z],[x*.96,z+.85],[0,z+.8],[0,-2.68],0,[0,-9.67],[m*2.3,-9.67]],L=[];let t=0,a=P[0];for(const b of P.slice(1)){if(!b){L.push({t,d:1.9,a,b:a,p:1});t+=1.9;continue}const d=Math.max(.02,Math.hypot(b[0]-a[0],b[1]-a[1])/1.75);L.push({t,d,a,b});t+=d;a=b}
+ // Gleich lang für jeden Platz: Das Gehen wird so angepasst, dass der Abgang genau mit dem Klang endet
+ const Z=RAUSD-(SDAU.wert-4.2),f=(Z-1.9)/(t-1.9);t=0;for(const s of L){s.t=t;if(!s.p)s.d*=f;t+=s.d}return{L,t}}
 function sFuehre(ph,o){sSende('ph',Object.assign({ph},o));sPh(ph,o)}
 function sStart(){const H=SHOW;for(const id in H.ein)if(H.ein[id]!=='ja')sSende('aus',{},id);while(H.sp.length<H.max){const k=sBewohner();if(!k)break;H.sp.push(sNeu('npc:'+k,k))}if(H.sp.length<2)return showEnde('Es fehlen Mitspieler.');sSende('start',{l:H.sp.map(q=>q.id)});sRunde(1)}
 function sRunde(r){const H=SHOW,fr=THEMA.map((_,i)=>i).filter(i=>!H.alt.includes(i)),th=pick(fr.length?fr:[0]),b={},da=new Set();for(const q of sDrin())if(q.bot)b[q.npc]=sBot(q.npc,th,da);// möglichst niemand trägt dasselbe
@@ -5010,7 +5013,7 @@ function sAuftritt(q,dt,t){const H=SHOW,T=H.t,ich=q.id===H.ich,g=q.g||(q.g={x:SG
 // ---------- Jeder Augenblick ----------
 function sFigTakt(q,x,z,rot,mv,t,k=0,g=null,matt=0){const c=sFigur(q),w=c.visible;c.visible=true;c.scale.setScalar(1);c.position.set(RX+x,STU.v,RZ+z);c.rotation.set(0,rot,0);c.userData.sit=0;c.userData.ruhe=1;animChar(c,t,mv,false);if(g&&g.gk>.02){const u=c.userData,G=SGANG[sStil(q)],w=u.ph||0,e=g.gk;u.b.rotation.z+=G.h*Math.sin(w)*e;u.b.rotation.y+=(G.s||.03)*Math.sin(w)*e;u.head.rotation.z-=G.h*.7*Math.sin(w)*e;c.position.y+=G.f*Math.abs(Math.sin(w))*e;if(G.a)sPose(c,G.a,t,e*(1-k)*.92,1)}if(k>0)sPose(c,g?g.po:q.po,t,k);if(matt){if(q.spg)q.spg.visible=false}else sSpiegel(q);return c}
 function updShow(dt,t){const H=SHOW;if(STU.req)STU.req.visible=!H.on;if(!H.on)return;P.lock=1;if(!H.vor||!H.ph)return;P.ch.visible=false;for(const n of Object.values(W.npcs))n.ch.visible=false;if(W.pets)for(const p of W.pets)p.ch.visible=false;
- dt*=H.tempo;{const q=H.ph==='lauf'&&H.ord[H.i]===H.ich;$('#hud').classList.toggle('slay',q);$('#hud').classList.toggle('hide',!q)}H.t+=dt;const T=H.t,ich=sSp(H.ich),v=STU.v,kam=(p,z)=>{H.cam={p:[RX+p[0],p[1],RZ+p[2]],t:[RX+z[0],z[1],RZ+z[2]]}},s=Math.sin(t*.25);
+ dt*=H.tempo;{const q=H.ph==='lauf'&&H.ord[H.i]===H.ich;$('#hud').classList.toggle('slay',q);$('#hud').classList.toggle('hide',!q)}H.t+=dt;if(H.ph==='wert'&&AU.raus&&AU.raus.g&&AU.ctx.state==='running')H.t=Math.max(H.t,Math.min(4.2+RAUSD,4.2+AU.ctx.currentTime-AU.raus.t0));/* Bild und Klang bleiben auch bei Rucklern gleichauf */const T=H.t,ich=sSp(H.ich),v=STU.v,kam=(p,z)=>{H.cam={p:[RX+p[0],p[1],RZ+p[2]],t:[RX+z[0],z[1],RZ+z[2]]}},s=Math.sin(t*.25);
  // Ist jemand verschwunden?
  if(MP.rolle||H.sp.some(q=>!q.bot&&q.id!==H.ich)){const j=performance.now();for(const q of H.sp)if(!q.bot&&q.id!==H.ich&&!q.fort){const o=MP.leute.get(q.id);if(!o||j-o.sah>25e3&&j-H.zeit>4e3){sFehlt(q.id);break}}if(!H.on)return}
  const weit=()=>kam([s*.5,2.15,5.4],[s*.15,v+1.75,-6]);
@@ -5028,7 +5031,7 @@ function updShow(dt,t){const H=SHOW;if(STU.req)STU.req.visible=!H.on;if(!H.on)re
    else if(W>A.t){if(q.c)q.c.visible=false;if(q.spg)q.spg.visible=false}
    else{let X=x,Z=z,zi=0,mv=W>0;if(mv){const s=A.L.find(s=>W<s.t+s.d)||A.L[A.L.length-1],k=clamp((W-s.t)/s.d,0,1);X=lerp(s.a[0],s.b[0],k);Z=lerp(s.a[1],s.b[1],k);zi=s.p?0:Math.atan2(s.b[0]-s.a[0],s.b[1]-s.a[1]);mv=!s.p}H.wr=W>0?(H.wr||0)+winkel(zi-(H.wr||0))*(1-Math.exp(-dt*5)):0;H.wx=X;H.wz=Z;const g=smooth3(4.3,4.9,T);sFigTakt(q,X,Z,H.wr,mv,t,g,{po:mv?'trauer':'traene',gk:0},i>5)}});
   const hin=smooth3(.6,3.4,W)*(weg?1:0),tief=Math.max(3.9,br/(2*Math.tan(cam.fov*PI/360)*cam.aspect)-3.1);kam([s*.3*(1-hin),v+1.25+(R-1)*.45,lerp(Math.min(6.4,tief),clamp((H.wz||0)+5.6,1.7,2.9),hin)],[0,v+lerp(.35,.65,hin),lerp(-3.6,H.wz||-3.6,hin)]);
-  if(T>4.2&&!H.los){H.los=1;const q=sSp(H.weg);if(q)q.raus=H.r;if(!(AU.raus&&AU.raus.b&&H.weg))sfx(H.weg===H.ich?'no':'coin');sUi('wert')}if(sFuehrt()&&W>(weg&&!weg.fort?A.t+.5:1.6))sDrin().length<2?sSieg():sRunde(H.r+1)}
+  if(T>4.2&&!H.los){H.los=1;const q=sSp(H.weg);if(q)q.raus=H.r;if(!(AU.raus&&AU.raus.b&&H.weg))sfx(H.weg===H.ich?'no':'coin');sUi('wert')}if(sFuehrt()&&W>(weg&&!weg.fort?A.t:1.6))sDrin().length<2?sSieg():sRunde(H.r+1)}
  else if(H.ph==='sieg'){const q=sSp(H.sieger);if(q){q.po=T%9<4.5?'sieger':'tanz';sFigTakt(q,0,-3,0,false,t,1);kam([Math.sin(T*.3)*1.3,v+1.3,2.3],[0,v+1.0,-3])}
   if((H.kf=(H.kf||0)-dt)<0&&T<25){H.kf=.12;bits(RX,v+3.4,RZ-2.8,pick(['#ff6ab8','#ffd24a','#8a5ad0','#5fd6ff','#fff0fa']),3,{sp:5,life:3})}if(T>1&&!H.fw){H.fw=1;firework(RX-3,v+3.2,RZ-6);firework(RX+3,v+3.4,RZ-6)}
   if(T>SDAU.sieg)showEnde()}
@@ -5533,7 +5536,7 @@ function updWetter(dt){const W0=WETT;if((W0.zeit-=dt)<=0||W0.j===undefined){W0.z
 // Klang zum Ausscheiden: läuft einmal, von der Verkündung bis zum Abgang durch das Tor
 function rausTon(){const c=AU.ctx,K=AU.raus;if(!c||!K)return;const an=S&&S.sfx&&SHOW.on&&SHOW.ph==='wert'&&SHOW.los&&SHOW.weg&&c.state==='running';
  if(SHOW.on&&S.sfx&&!K.b){if(!K.w){K.w=1;c.decodeAudioData(K.d.slice(0),b=>{K.w=0;K.b=b},()=>{AU.raus=null})}}
- else if(an&&!K.g){const q=c.createBufferSource(),g=K.g=c.createGain();q.buffer=K.b;g.gain.value=.2;q.connect(g);g.connect(c.destination);q.start();K.q=q}
+ else if(an&&!K.g){const q=c.createBufferSource(),g=K.g=c.createGain();q.buffer=K.b;const j=c.currentTime,ab=Math.max(0,SHOW.t-4.2),e=j+RAUSD-ab;g.gain.setValueAtTime(.2,j);if(e-j>.2){g.gain.setValueAtTime(.2,e-.09);g.gain.linearRampToValueAtTime(0,e)}q.connect(g);g.connect(c.destination);q.start(0,Math.min(ab,RAUSD));K.q=q;K.t0=j-ab}
  else if(!an&&K.g){const g=K.g,q=K.q;K.g=K.q=null;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.25);q.stop(c.currentTime+1.5)}else if(!SHOW.on&&K.b)K.b=null}
 function slayTon(){rausTon();const c=AU.ctx,K=AU.steg;if(!c||!K)return;const an=S&&S.music&&SHOW.on&&SHOW.ph==='lauf'&&c.state==='running';
  if(SHOW.on&&S.music&&!K.b){if(!K.w){K.w=1;c.decodeAudioData(K.d.slice(0),b=>{K.w=0;const n=Math.round(b.sampleRate*15),B=b.length>n?c.createBuffer(b.numberOfChannels,n,b.sampleRate):b;if(B!==b)for(let k=0;k<b.numberOfChannels;k++){const q=b.getChannelData(k),z=B.getChannelData(k);z.set(q.subarray(0,n));for(let i=n;i<q.length&&i<n*2;i++)z[i-n]+=q[i]}K.b=B},()=>{AU.steg=null})}}
