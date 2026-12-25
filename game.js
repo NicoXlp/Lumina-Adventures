@@ -389,7 +389,7 @@ const PATHS=[
  [[0,-1.5],[-3,2.2],[-3.9,5.6],[-5,8],[-6.4,8.3],[-6.7,7],[-6.76,6.5]],// eigenes Haus
  [[0,-1.5],[5,-2],[7.6,-1.6],[9,-2],[9,-3.1]],// Kikis Laden
  [[0,-1.5],[-6,-2.4],[-10,-2.3],[-11.5,-2.9],[-11.74,-4.2],[-11.8,-4.6]],// Mira
- [[0,-1.5],[5,2.4],[7.9,6],[8.7,9.3],[10.2,10.3],[10.7,9],[10.77,8.4]],// Bruno
+ [[0,-1.5],[5,2.4],[7.3,5.3],[8.2,7.3],[9,7.85],[9.75,7.6],[10.25,7.2]],// Bruno
  [[0,-1.5],[.2,4],[-.4,10],[-.1,14.4],[1,16.3],[2.4,16.2],[2.77,14.9],[2.82,14.4]],// Pip
  [[0,-1.5],[3.2,-5.6],[0,-9.7]],
  [[0,-15.8],[.1,-19],[0,-22],[0,-23.4]],// Leuchtturm
@@ -411,6 +411,8 @@ const AUF=(()=>{const [a,b]=RAMPU,R=platR(Math.atan2(b,a));return{R,n:9,d:3.4/9,
 const aufS=(x,z)=>{const dx=x-AUF.x,dz=z-AUF.z;return[dx*RAMPU[0]+dz*RAMPU[1],-dx*RAMPU[1]+dz*RAMPU[0]]},aufP=(s,l)=>[AUF.x+RAMPU[0]*s-RAMPU[1]*l,AUF.z+RAMPU[1]*s+RAMPU[0]*l];
 // Weg von Brunos Haus zur Treppe und oben ein Stück weiter
 const AUFWEG=(()=>{const c=new THREE.CatmullRomCurve3([[8.3,7.8],[7.8,9.5],[6.75,10.9],[6.2,12],[6.45,12.55],aufP(3.3,0),aufP(1.6,0),aufP(-.4,0),[11.5,12.9],[12,12.2]].map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal');return c.getPoints(54).map(v=>[v.x,v.z])})();
+// Brunos Haus steht seitlich am Weg und schaut zu ihm hin
+const BRUA=-.85;
 const DAWA=-.42,DAWEG=[[8.15,3.1],[7.72,4.05],[7.35,4.75]],wegDaw=(x,z)=>polyD(x,z,DAWEG);
 const COLA=-.62,COLWEG=[[15.75,-2.45],[14.6,-2.35],[13,-2.6],[11.6,-2.5]],wegCole=(x,z)=>polyD(x,z,COLWEG);
 // Stefanies Weg zweigt vom Salon ab und läuft um ihr Haus herum zur Tür
@@ -425,7 +427,7 @@ const aufFrei=(x,z,m=0)=>{const [s,l]=aufS(x,z);return!(Math.abs(l)<1.65+m&&s>-.
 const PR=5.1,PLATZ=LAND+.045;// Oberkante des Hauptplatzes: flach genug, dass Laternen und Füße nicht darin versinken
 function gY(x,z){if(x<-200)return onBridge(x,z)&&z>STPIER.z0-.72?LAND+.08:stPf(x,z)>.05?PLATZ:stH(x,z);if(x>5&&z>8){const [s,l]=aufS(x,z);if(aufT(s,l)){const g=(3.3-s)/AUF.d+.12,f=Math.floor(g);return Math.max(hAt(x,z),LAND+.02+AUF.h*clamp(f+1+sstep(.5,1,g-f),0,AUF.n))}if(aufWand(x,z))return LAND+2.2;if(Math.abs(l)<1.22&&s>-.85&&s<=-.12)return Math.max(hAt(x,z),lerp(hAt(x,z),LAND+1.628,sstep(-.8,-.66,s)))}const b=onBridge(x,z);return b?b===PIER?LAND+.06:Math.max(hAt(x,z),bridgeY(z-b.z)):Math.hypot(x,z+1.5)<PR?PLATZ:hAt(x,z)}
 const LHA=-PI/2,LH=[Math.cos(LHA)*(islandR(LHA)-5.5),Math.sin(LHA)*(islandR(LHA)-5.5)];
-const POS={plaza:[0,-1.5],holmTent:[0,-6.2],board:[-3.4,-3.4],house:[-7,5],shop:[9,-4],mira:[-12,-6],bruno:[11,7],pip:[3,13],salon:[-15,3],flor:[-8.2,-5],dawson:[8.9,1.4],cole:[17.3,-4.5],stefanie:[-15.9,10.5],lh:LH};
+const POS={plaza:[0,-1.5],holmTent:[0,-6.2],board:[-3.4,-3.4],house:[-7,5],shop:[9,-4],mira:[-12,-6],bruno:[11.45,6.15],pip:[3,13],salon:[-15,3],flor:[-8.2,-5],dawson:[8.9,1.4],cole:[17.3,-4.5],stefanie:[-15.9,10.5],lh:LH};
 const RX=400,RZ=0;// Innenraum
 
 // ================= Renderer & Szene =================
@@ -615,7 +617,7 @@ function strandMix(s){s.uniforms.uSand={value:sandTex};s.vertexShader='attribute
   for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color','sa'])t.setAttribute(n,g.attributes[n]);let o=0;const b=new THREE.Box3(),v=new THREE.Vector3(),I=[].concat(...e);e.forEach((q,i)=>{if(q.length)t.addGroup(o,q.length,i);o+=q.length});t.setIndex(I);for(const i of I)b.expandByPoint(v.fromBufferAttribute(p,i));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());const c=new THREE.Mesh(t,m.material);c.renderOrder=500;scene.add(c)}}
  const sf=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:C('#2a8a86')}));sf.position.y=-3;sf.renderOrder=800;scene.add(sf)}
 // Standflächen aller Gebäude samt Beeten und Stufen [x, z, halbe Breite, halbe Tiefe, Drehung; ohne Tiefe: Kreis]. Hier wächst nichts Wildes hinein.
-const BAU=[...[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12]].map(([k,a])=>[...POS[k],2.2,2.15,a]),...[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12]].map(([k,a])=>[POS[k][0]+Math.sin(a)*2.75,POS[k][1]+Math.cos(a)*2.75,.3,.6,a]),[...POS.shop,2.3,1.9,0],[...POS.board,1.25,.35,.55],[...POS.holmTent,2.4],[LH[0],LH[1],2.6],[0,-1.5,PR-.1]];
+const BAU=[...[['house',.16],['salon',.14],['mira',.16],['bruno',BRUA],['pip',-.12]].map(([k,a])=>[...POS[k],2.2,2.15,a]),...[['house',.16],['salon',.14],['mira',.16],['bruno',BRUA],['pip',-.12]].map(([k,a])=>[POS[k][0]+Math.sin(a)*2.75,POS[k][1]+Math.cos(a)*2.75,.3,.6,a]),[...POS.shop,2.3,1.9,0],[...POS.board,1.25,.35,.55],[...POS.holmTent,2.4],[LH[0],LH[1],2.6],[0,-1.5,PR-.1]];
 // Dawsons Haus kam später dazu: eigener Umriss und eigener kleiner Weg, damit alles andere bleibt, wo es war
 const imFlor=(x,z,m)=>Math.abs(x-POS.flor[0])<1.8+m&&z-POS.flor[1]>-1.35-m&&z-POS.flor[1]<1.95+m;
 const imDaw=(x,z,m)=>beiDaw(x,z,m)||beiCole(x,z,m)||imFlor(x,z,m)||imStef(x,z,m);
@@ -1471,7 +1473,7 @@ function bodenAO(){const {g,col,N,SZ}=BODEN,A=g.attributes.color,a=A.array,f=new
  const fleck=(x,z,r,w,k)=>{const R=r+w,i0=Math.max(0,Math.floor((x-R+SZ/2)/cs)),i1=Math.min(N,Math.ceil((x+R+SZ/2)/cs)),j0=Math.max(0,Math.floor((z-R+SZ/2)/cs)),j1=Math.min(N,Math.ceil((z+R+SZ/2)/cs));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*cs-SZ/2-x,j*cs-SZ/2-z);if(d<R){const q=j*W1+i,e=1-k*(1-sstep(r*.7,R,d));if(e<f[q])f[q]=e}}};
  for(const t of W.trees)t.kind==='pine'?fleck(t.x,t.z,.5,1.2,.42):fleck(t.x,t.z,.45,t.kind==='palm'?.6:1.3,.42);for(const q of W.stumpf)fleck(q.x,q.z,.4,.45,.4);for(const q of W.rocks)fleck(q.x,q.z,.55,.55,.45);for(const q of W.busch||[])fleck(q.x,q.z,.42,.5,.42);
  const haus=(X,Z,w,d,q,k)=>{for(let j=0;j<=N;j++){const z=j*cs-SZ/2-Z;if(Math.abs(z)>w+d+1)continue;for(let i=0;i<=N;i++){const x=i*cs-SZ/2-X;if(Math.abs(x)>w+d+1)continue;const u=Math.max(0,Math.abs(x*Math.cos(q)-z*Math.sin(q))-w),v=Math.max(0,Math.abs(x*Math.sin(q)+z*Math.cos(q))-d),e=1-k*(1-sstep(0,.85,Math.hypot(u,v))),n=j*W1+i;if(e<f[n])f[n]=e}}};
- for(const [k,q] of[['house',.16],['salon',.14],['mira',.16],['bruno',-.16],['pip',-.12],['dawson',DAWA],['cole',COLA],['stefanie',STEFA]])if(k==='house'?S.built.house:k==='salon'?S.built.shop:S.villagers.includes(k))haus(...POS[k],1.65,1.6,q,.45);else if(k==='house')fleck(...POS.house,1.65,.8,.4);if(S.built.shop)haus(...POS.shop,1.4,1,0,.42);fleck(...POS.holmTent,2.2,.8,.4);if(S.villagers.includes('mira'))haus(...POS.flor,1.3,.95,0,.42);fleck(LH[0],LH[1],1.7,1,.42);for(let a=0;a<TAU;a+=.1){const R=platR(a)+.3;fleck(PLAT.x+Math.cos(a)*R,PLAT.z+Math.sin(a)*R,.2,.6,.36)}for(let q=0;q<3.8;q+=.3)for(const l of[-1.5,1.5])fleck(...aufP(q,l),.1,.5,.34);
+ for(const [k,q] of[['house',.16],['salon',.14],['mira',.16],['bruno',BRUA],['pip',-.12],['dawson',DAWA],['cole',COLA],['stefanie',STEFA]])if(k==='house'?S.built.house:k==='salon'?S.built.shop:S.villagers.includes(k))haus(...POS[k],1.65,1.6,q,.45);else if(k==='house')fleck(...POS.house,1.65,.8,.4);if(S.built.shop)haus(...POS.shop,1.4,1,0,.42);fleck(...POS.holmTent,2.2,.8,.4);if(S.villagers.includes('mira'))haus(...POS.flor,1.3,.95,0,.42);fleck(LH[0],LH[1],1.7,1,.42);for(let a=0;a<TAU;a+=.1){const R=platR(a)+.3;fleck(PLAT.x+Math.cos(a)*R,PLAT.z+Math.sin(a)*R,.2,.6,.36)}for(let q=0;q<3.8;q+=.3)for(const l of[-1.5,1.5])fleck(...aufP(q,l),.1,.5,.34);
  for(let i=0;i<f.length;i++){const e=f[i];a[i*3]=col[i*3]*e;a[i*3+1]=col[i*3+1]*(e+(1-e)*.12);a[i*3+2]=col[i*3+2]*(e+(1-e)*.1)}A.needsUpdate=true}
 // Runder, weicher Schatten unter Figuren und Tieren
 // Schatten der Figuren: weicher Kontakt unter jedem Fuß, der mit den Schritten mitgeht, dazu Körper und Kopf in Richtung der Sonne. Er dunkelt den Boden in dessen eigener Farbe ab und legt sich an schräge Strände an
@@ -2441,7 +2443,7 @@ function mkHouse(wall,roof,sign,o={}){const g=new THREE.Group(),W=3.1,H=o.og?3.2
  if(!sign){const r=mesh(tor(.17,.05,TAU,8,22),M('#d8b58c'),0,H+.77,D/2+.05);g.add(r);const w=mesh(cyl(.16,.16,.04,20),winMat,0,H+.77,D/2+.03,false);w.rotation.x=PI/2;g.add(w)}
  if(!(o.wand&&o.wand.art)&&!o.og)[[-1.3,.55,.38],[1.05,1.97,.3],[-1.2,2.0,.26]].forEach(([x,y,s],i)=>{for(let k=0;k<2;k++){const m=mesh(rbox(.2,.11,.05,.03),T(k?'#d8b58c':'#e3c193','clay'),x+(k-.5)*s*.6,y+k*.09,D/2+.02);g.add(m)}});
  lampAt(g,-.8,bo(-.8,D/2+.48)-.008,D/2+.48,1.05);[[.0,2.0,.36],[.12,2.58,.31],[-.08,3.1,.33]].forEach(([x,z,r],i)=>{if(o.wo&&o.wo[0]<-200){const c=Math.cos(ha),s=Math.sin(ha);if(stPf(hx+x*c+z*s,hz-x*s+z*c)>-.35)return}const m=mesh(trittGeo(i%4,'#e9d3ac'),ROCKH,x,.03+bo(x,z),z);m.scale.set(r/.35,1,r/.35*.8);m.rotation.y=i*.35;g.add(m)});
- [...(o.linksFrei||o.wegFrei?[]:[[-1.72,2.24,'#f58fa8',0]]),...(o.linksFrei?[]:[[-2.3,.52,'#fff6e6',1]]),[2.02,2.16,'#f58fa8',1],...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),...(o.hintenFrei?[]:[[1.2,-2.25,'#fff6e6',2]])].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
+ [...(o.linksFrei||o.wegFrei?[]:[[-1.72,2.24,'#f58fa8',0]]),...(o.linksFrei?[]:[[-2.3,.52,'#fff6e6',1]]),...(o.linksFrei&&!o.wegFrei?[]:[[2.02,2.16,'#f58fa8',1]]),...(o.treppe?[]:[[2.3,.5,'#f4705c',2]]),...(o.ohneGelb?[]:[[-1.1,-2.25,'#ffb347',0]]),...(o.hintenFrei?[]:[[1.2,-2.25,'#fff6e6',2]])].forEach(([x,z,c,i])=>{const h=bo(x,z);if(Math.abs(h)>.12||imLaden(x,z)||sign&&i===1)return;const q=mkBush(i,c);q.position.set(x,h-.015,z);q.scale.setScalar(.8);g.add(q);(g.userData.busch||(g.userData.busch=[])).push([x,z])});
  return bake(g)}
 // Fahne aus Stoff: am Mast fest, Wellen wandern zum freien Ende, bei Flaute sinkt sie herab. Alle Fahnen teilen sich ein Netz.
 const FAHNE={ph:0,w:.6,a:0,nu:18,nv:6};
@@ -2593,19 +2595,24 @@ const W={stumpf:[],saat:[],fall:[],trees:[],rocks:[],flowers:[],weeds:[],shells:
 let col=[];// statische Kollision {x,z,r}
 const world=new THREE.Group();scene.add(world);world.add=function(...L){for(const o of L)jzAlle(o);return THREE.Group.prototype.add.apply(this,L)};
 const dyn=new THREE.Group();scene.add(dyn);
-function reserved(x,z,m=0){const rs=[[0,-1.5,5.4],[POS.house[0],POS.house[1]+1,4.2],[POS.shop[0],POS.shop[1],3.6],[POS.mira[0],POS.mira[1]+1,4],[POS.bruno[0],POS.bruno[1]+1,4],[POS.pip[0],POS.pip[1]+1,4],[LH[0],LH[1],4.2],[POS.holmTent[0],POS.holmTent[1],3.2],[POS.salon[0],POS.salon[1]+1,4.2],[0,-12.76,4.2],[14,-11.36,4.2],[PLAT.x-4.6,PLAT.z-.7,1.8]];return rs.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+m)}
+function reserved(x,z,m=0){const rs=[[0,-1.5,5.4],[POS.house[0],POS.house[1]+1,4.2],[POS.shop[0],POS.shop[1],3.6],[POS.mira[0],POS.mira[1]+1,4],[11,8,4],[POS.pip[0],POS.pip[1]+1,4],[LH[0],LH[1],4.2],[POS.holmTent[0],POS.holmTent[1],3.2],[POS.salon[0],POS.salon[1]+1,4.2],[0,-12.76,4.2],[14,-11.36,4.2],[PLAT.x-4.6,PLAT.z-.7,1.8]];return rs.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+m)}
+// Bäume, Steine und Büsche werden ausgewürfelt, als stünde Brunos Haus noch am alten Platz: So bleibt überall sonst auf der Insel alles, wo es war
+const BRALT=(()=>{const c=new THREE.CatmullRomCurve3([[0,-1.5],[5,2.4],[7.9,6],[8.7,9.3],[10.2,10.3],[10.7,9],[10.77,8.4]].map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal'),o=[];for(let i=0;i<=36;i++){const v=c.getPoint(i/36);o.push([v.x,v.z])}return o})();
+const pathS=(x,z)=>{let d=9;PATHS.forEach((p,i)=>{if(i===3)p=BRALT;let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const q of p){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);e=Math.max(e,q[1])}if(Math.max(a-x,x-b,c-z,z-e)<d)d=Math.min(d,polyD(x,z,p))});return d};
+const imBauS=(x,z,m)=>BAU.some(([a,b,w,d,q],i)=>{if(i===3)[a,b,q]=[11,7,-.16];if(i===8)[a,b,q]=[11-Math.sin(.16)*2.75,7+Math.cos(.16)*2.75,-.16];x-=a;z-=b;const X=d?x*Math.cos(q)-z*Math.sin(q):0,Z=d?x*Math.sin(q)+z*Math.cos(q):0,r=d?Math.abs(X)<w+m&&Math.abs(Z)<d+m:Math.hypot(x,z)<w+m;x+=a;z+=b;return r});
+const beiBru=(x,z,m)=>beiHaus(x,z,m,POS.bruno,BRUA);
 function spawnNature(){
  const r=mulberry(2026);const kinds=['apple','pear','pine','pine','oak','apple','pine'];let n=0,tries=0;
- while(n<40&&tries<5000){tries++;const a=r()*TAU,d=Math.sqrt(r())*24,x=Math.cos(a)*d,z=Math.sin(a)*d,e=edge(x,z);if(e<4.2||reserved(x,z)||pathD(x,z)<2.1||Math.abs(platOff(x,z)-.8)<.79&&platOff(x,z)>0)continue;if(W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<3.1))continue;
+ while(n<40&&tries<5000){tries++;const a=r()*TAU,d=Math.sqrt(r())*24,x=Math.cos(a)*d,z=Math.sin(a)*d,e=edge(x,z);if(e<4.2||reserved(x,z)||pathS(x,z)<2.1||Math.abs(platOff(x,z)-.8)<.79&&platOff(x,z)>0)continue;if(W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<3.1))continue;
   const k=pick(kinds,r),g=mkTree(k);g.position.set(x,hAt(x,z),z);g.rotation.y=(r()-.5)*.6;const s=.82+r()*.18;g.scale.setScalar(s);world.add(g);W.trees.push({id:'t'+n,kind:k,x,z,g,fr:g.userData.fr});col.push({x,z,r:k==='pine'?.45:.6});n++}
  for(let i=0;i<14;i++){const a=i/14*TAU+r()*.2,R=islandR(a)-1.6;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(reserved(x,z)||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<2.4))continue;if(r()<.55){const g=mkTree('palm');g.position.set(x,hAt(x,z),z);g.rotation.y=Math.atan2(x,z)+PI;world.add(g);W.trees.push({id:'p'+i,kind:'palm',x,z,g,fr:[]});col.push({x,z,r:.4})}}
- n=0;tries=0;while(n<7&&tries<800){tries++;const a=r()*TAU,d=8+r()*15,x=Math.cos(a)*d,z=Math.sin(a)*d;if(edge(x,z)<3.6||reserved(x,z)||pathD(x,z)<1.9||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<2.4)||W.rocks.some(t=>Math.hypot(t.x-x,t.z-z)<5))continue;
+ n=0;tries=0;while(n<7&&tries<800){tries++;const a=r()*TAU,d=8+r()*15,x=Math.cos(a)*d,z=Math.sin(a)*d;if(edge(x,z)<3.6||reserved(x,z)||pathS(x,z)<1.9||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<2.4)||W.rocks.some(t=>Math.hypot(t.x-x,t.z-z)<5))continue;
   const g=mkRock(r());g.position.set(x,hAt(x,z),z);world.add(g);W.rocks.push({id:'r'+n,x,z,g});col.push({x,z,r:.75});n++}
  n=0;tries=0;while(n<16&&tries<2000){tries++;const a=r()*TAU,d=Math.sqrt(r())*23,cx=Math.cos(a)*d,cz=Math.sin(a)*d;if(edge(cx,cz)<4||reserved(cx,cz,-1))continue;const c=pick(FLC,r),tul=r()<.45;
-  for(let j=0;j<3;j++){const x=cx+(r()-.5)*1.6,z=cz+(r()-.5)*1.6;if(edge(x,z)<3.5||pathD(x,z)<1.15||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<.9)||W.rocks.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;if(imBau(x,z,.45)||imDaw(x,z,.3)){r();continue}const g=tul?mkTulip(c):mkFlower(c);g.position.set(x,hAt(x,z),z);g.rotation.y=r()*TAU;world.add(g);W.flowers.push({id:`f${n}_${j}`,x,z,g})}n++}
- n=0;tries=0;while(n<16&&tries<2000){tries++;const a=r()*TAU,d=4+Math.sqrt(r())*19,x=Math.cos(a)*d,z=Math.sin(a)*d;if(edge(x,z)<3.8||reserved(x,z,-1.5)||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;const id='w'+n;if(pathD(x,z)<1.1||imBau(x,z,.8)){n++;continue}n++;
+  for(let j=0;j<3;j++){const x=cx+(r()-.5)*1.6,z=cz+(r()-.5)*1.6;if(edge(x,z)<3.5||pathS(x,z)<1.15||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<.9)||W.rocks.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;if(imBau(x,z,.45)||imDaw(x,z,.3)||pathD(x,z)<1.15){r();continue}const g=tul?mkTulip(c):mkFlower(c);g.position.set(x,hAt(x,z),z);g.rotation.y=r()*TAU;world.add(g);W.flowers.push({id:`f${n}_${j}`,x,z,g})}n++}
+ n=0;tries=0;while(n<16&&tries<2000){tries++;const a=r()*TAU,d=4+Math.sqrt(r())*19,x=Math.cos(a)*d,z=Math.sin(a)*d;if(edge(x,z)<3.8||reserved(x,z,-1.5)||W.trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.2))continue;const id='w'+n;if(pathS(x,z)<1.1||imBau(x,z,.8)){n++;continue}n++;
   let X=x,Z=z;if(!aufFrei(x,z,.5)){const [s,l]=aufS(x,z);[X,Z]=aufP(s,Math.sign(l)*2.2)}
-  if(imFlor(X,Z,.4)){X=POS.flor[0]-.4;Z=POS.flor[1]+5.2}for(const [q,b] of[[POS.dawson,beiDaw],[POS.cole,beiCole],[POS.stefanie,imStef]])if(b(X,Z,.4)){const a=Math.atan2(X-q[0],Z-q[1]);X=q[0]+Math.sin(a)*3.5;Z=q[1]+Math.cos(a)*3.5}
+  if(imFlor(X,Z,.4)){X=POS.flor[0]-.4;Z=POS.flor[1]+5.2}for(const [q,b] of[[POS.bruno,beiBru],[POS.dawson,beiDaw],[POS.cole,beiCole],[POS.stefanie,imStef]])if(b(X,Z,.4)){const a=Math.atan2(X-q[0],Z-q[1]);X=q[0]+Math.sin(a)*3.5;Z=q[1]+Math.cos(a)*3.5}
   const g=mkWeed();g.position.set(X,hAt(X,Z),Z);world.add(g);W.weeds.push({id,x:X,z:Z,g})}
  // Links neben dem Leuchtturm bleibt der Blick frei
  {const t=W.trees.find(t=>t.kind==='oak'&&Math.hypot(t.x+2.4,t.z+20.1)<.3),c=t&&col.find(c=>c.x===t.x&&c.z===t.z);if(t){t.x=-8.3;t.z=-19.3;t.g.position.set(t.x,hAt(t.x,t.z),t.z);if(c){c.x=t.x;c.z=t.z}}}
@@ -2685,8 +2692,8 @@ function buildDecor(){const r=mulberry(99);world.add(mkAufgang());
   ps.sort((a,b)=>a[2]-b[2]);W.lichtA=ps.map(p=>+p[2].toFixed(2));WKETTE.von=BULBS.length;ps.forEach((p,i)=>{const q=ps[(i+1)%ps.length];if(Math.hypot(p[0]-q[0],p[1]-q[1])<8.9)mkString(g,V3(p[0],LAND+2.6,p[1]),V3(q[0],LAND+2.6,q[1]),.3,Math.round(Math.hypot(p[0]-q[0],p[1]-q[1])/.55),WKETTE)});WKETTE.bis=BULBS.length;world.add(bake(g),bake(WKETTE.s),bake(WKETTE.w))}
  const bp=new THREE.BufferGeometry();bp.setAttribute('position',new THREE.Float32BufferAttribute(BULBS.flat(),3));bp.setAttribute('color',new THREE.Float32BufferAttribute(BULBS.flat(),3));const pt=WKETTE.pt=new THREE.Points(bp,bulbM);weihnacht(WETT.jz.x>.5);pt.renderOrder=1000;pt.frustumCulled=false;world.add(pt);
  // Blütenbüsche
- let n=0,tr=0;const pos=[],BU=[];while(n<54&&tr<4000){tr++;const a=r()*TAU,d=Math.sqrt(r())*26,x=Math.cos(a)*d,z=Math.sin(a)*d,po=platOff(x,z),near=(l,m)=>l.some(t=>Math.hypot(t.x-x,t.z-z)<m);if(edge(x,z)<1.1||edgeI(x,z)<3&&cliffK(Math.atan2(z,x))<.9||reserved(x,z,-.5)||imBau(x,z,.95)||pathD(x,z)<1.35||po>.01&&po<1.59||near(W.trees,1.25)||near(W.rocks,1.3)||near(W.flowers,.8)||near(W.weeds,.7)||near(S.outdoor,1.7)||near(pos,1.7)||segD(x,z,px,z0-3,px,z0)<1.3)continue;
-  const b=mkBush(n,[ '#f58fa8','#fff6e6','#f58fa8','#f4705c',null][n%5]);b.position.set(x,hAt(x,z)-.03,z);b.rotation.y=r()*TAU;b.scale.setScalar(.75+r()*.4);const weg=x>4&&z>6&&(!aufFrei(x,z,.55)||aufWand(x,z)||x<14&&polyD(x,z,AUFWEG)<1.15)||imDaw(x,z,.75)||wegDaw(x,z)<1.1||wegCole(x,z)<1.1||Math.hypot(x+3.2,z+20.9)<1.6;if(!weg)BU.push(b);pos.push({x,z,weg});n++}
+ let n=0,tr=0;const pos=[],BU=[];while(n<54&&tr<4000){tr++;const a=r()*TAU,d=Math.sqrt(r())*26,x=Math.cos(a)*d,z=Math.sin(a)*d,po=platOff(x,z),near=(l,m)=>l.some(t=>Math.hypot(t.x-x,t.z-z)<m);if(edge(x,z)<1.1||edgeI(x,z)<3&&cliffK(Math.atan2(z,x))<.9||reserved(x,z,-.5)||imBauS(x,z,.95)||pathS(x,z)<1.35||po>.01&&po<1.59||near(W.trees,1.25)||near(W.rocks,1.3)||near(W.flowers,.8)||near(W.weeds,.7)||near(S.outdoor,1.7)||near(pos,1.7)||segD(x,z,px,z0-3,px,z0)<1.3)continue;
+  const b=mkBush(n,[ '#f58fa8','#fff6e6','#f58fa8','#f4705c',null][n%5]);b.position.set(x,hAt(x,z)-.03,z);b.rotation.y=r()*TAU;b.scale.setScalar(.75+r()*.4);const weg=x>4&&(imBau(x,z,.95)||pathD(x,z)<1.35)||x>4&&z>6&&(!aufFrei(x,z,.55)||aufWand(x,z)||x<14&&polyD(x,z,AUFWEG)<1.15)||imDaw(x,z,.75)||wegDaw(x,z)<1.1||wegCole(x,z)<1.1||Math.hypot(x+3.2,z+20.9)<1.6;if(!weg)BU.push(b);pos.push({x,z,weg});n++}
  W.busch=pos.filter(q=>!q.weg);buendeln(BU,world,9);
 }
 // Rauch, schaukelndes Boot, treibende Blütenblätter
@@ -2715,7 +2722,7 @@ function refreshBuildings(){
  put('board',mkBoard(),POS.board[0],POS.board[1],.55);
  putHome();
  if(S.built.shop){put('shop',mkStall(),POS.shop[0],POS.shop[1]);put('salon',mkSalon(),POS.salon[0],POS.salon[1],.14)}
- const VH={mira:['#ffe6d2','#d9665a',.16],bruno:['#f6e0b8','#b5602c',-.16],pip:['#fff0d6','#c9702f',-.12],dawson:['#f4e6d6','#4d6a86',DAWA],cole:['#f8eadf','#7c668f',COLA],stefanie:['#ffe4ec','#e0789f',STEFA]};
+ const VH={mira:['#ffe6d2','#d9665a',.16],bruno:['#f6e0b8','#b5602c',BRUA],pip:['#fff0d6','#c9702f',-.12],dawson:['#f4e6d6','#4d6a86',DAWA],cole:['#f8eadf','#7c668f',COLA],stefanie:['#ffe4ec','#e0789f',STEFA]};
  for(const v of S.villagers)put('h_'+v,mkHouse(VH[v][0],VH[v][1],0,{wo:[...POS[v],VH[v][2]],ohneGelb:v==='dawson',treppe:v==='pip',linksFrei:v==='bruno',wegFrei:v==='dawson'}),POS[v][0],POS[v][1],VH[v][2]);
  if(S.villagers.includes('mira'))put('flor',mkFlor(),...POS.flor);
  if(S.grab)put('grab',grabHin(),GRAB[0],GRAB[1]);
@@ -2862,7 +2869,7 @@ const NPCDEF={
  holm:{n:'Holm',col:'#3fbf9b',pitch:190,home:[0,-3.4],range:1.2,L:{g:'m',skin:'#f6c9a0',hair:'seite',hairC:'#e9e4da',eyes:'sanft',eyeC:'#5f87a6',beard:'voll',acc:'none',gear:{hat:'kapitaen',hatC:'#2f5f78',coat:'#2f6f7c'},body:'chubby'},O:{hat:'none',top:'tee',bot:'pants',shoe:'boots'},pet:{type:'owl',n:'Kauz'}},
  kiki:{n:'Kiki',col:'#ff8a5c',pitch:560,L:{g:'w',skin:'#e0a878',hair:'zoepfe',hairC:'#e06a5a',eyes:'funkel',eyeC:'#3f9a5e',gear:{hat:'kopftuch',hatC:'#3f9a8c',apron:'#fff0d4'},body:'curvy'},O:{hat:'none',top:'stripe',bot:'skirt',shoe:'sneaker'},fixed:[POS.shop[0],POS.shop[1]-.15],pet:{type:'cat',c:'#f2a65a',n:'Mango',sit:1}},
  mira:{n:'Mira',col:'#f27ea3',pitch:520,L:{g:'w',skin:'#ffe3cc',hair:'wellen',hairC:'#ffb3c7',eyes:'wimpern',eyeC:'#3a6ad8',gear:{hat:'blumenhut',s:.97},body:'schlank'},O:{hat:'none',top:'dress',bot:'skirt',shoe:'sandal'},fixed:[POS.flor[0]-.1,POS.flor[1]-.3],pet:{type:'rabbit',c:'#ffffff',n:'Wolke'}},
- bruno:{n:'Bruno',home:[10.6,9.85],col:'#8a6a44',pitch:170,L:{g:'m',skin:'#7d5236',hair:'wuschel',hairC:'#2a1f18',eyes:'rund',eyeC:'#4a3020',beard:'voll',gear:{shirt:{c:'#c9503a',c2:'#5a2a22',n:'holzhemd',pat:'karo'},s:1.06},body:'trainiert'},O:{hat:'beanie',top:'tee',bot:'cargo',shoe:'boots'},range:3.2,pet:{type:'dog',c:'#8a5a3a',n:'Brummel'}},
+ bruno:{n:'Bruno',home:[9.6,8.9],col:'#8a6a44',pitch:170,L:{g:'m',skin:'#7d5236',hair:'wuschel',hairC:'#2a1f18',eyes:'rund',eyeC:'#4a3020',beard:'voll',gear:{shirt:{c:'#c9503a',c2:'#5a2a22',n:'holzhemd',pat:'karo'},s:1.06},body:'trainiert'},O:{hat:'beanie',top:'tee',bot:'cargo',shoe:'boots'},range:3.2,pet:{type:'dog',c:'#8a5a3a',n:'Brummel'}},
  alma:{n:'Alma',col:'#b48ae0',pitch:470,L:{g:'d',skin:'#b87a50',hair:'afro',hairC:'#b48ae0',eyes:'funkel',eyeC:'#7a4ab0',acc:'eckig',gear:{belt:1,scarf:'#f2b84a',watch:1}},O:{hat:'none',top:'sweat',bot:'pants',shoe:'sandal'},fixed:[POS.salon[0]+2.3,POS.salon[1]+2.55],pet:{type:'dog',c:'#f6f0e6',n:'Locke'}},
  dawson:{n:'Dawson',home:[7.5,4.6],col:'#5a6fd8',pitch:215,L:{g:'m',skin:'#eab48a',hair:'straehne',hairC:'#1c1719',eyes:'rund',eyeC:'#4a2a1a',beard:'fein',markant:1,zwinkert:1,ohrring:1,gear:{offen:'#2b282e',hose:'#242228',schuh:'#1d2027',s:1.03},body:'trainiert'},O:{hat:'none',top:'tee',bot:'pants',shoe:'sneaker'},range:2.6,pet:{type:'cat',c:'#3a3a3a',n:'Limette'}},
  cole:{n:'Cole',home:[14.5,-2.9],col:'#c2559a',pitch:200,L:{g:'m',skin:'#e6ab84',hair:'welle',hairC:'#6b4a35',eyes:'sanft',eyeC:'#4a2f1e',beard:'dicht',glitzer:1,gear:{jacke:'#86a9c4',hose:'#4a6078',schuh:'#5b3a28',s:1.06,w:1.06},body:'trainiert'},O:{hat:'none',top:'tee',bot:'pants',shoe:'sneaker'},range:1.5,pet:{type:'dog',c:'#5a4030',n:'Disco'}},
@@ -3315,7 +3322,7 @@ function findTarget(){
  if(W.npcs.mira)con(null,POS.flor[0],POS.flor[1]+1.35,1.4,'flor','Einkaufen');
  if(S.grab)con(null,GRAB[0],GRAB[1]+.7,1.9,'grab','Innehalten');if(S.holmTot&&(S.amt||cur().t==='Das leere Zelt')){const [x,z]=vorHaus('holm',2);con(null,x,z,1.5,'zelt',S.amt?'Amtszelt':'Nachsehen')}
  con(null,LH[0],LH[1],2.9,'lh','Ansehen');
- for(const v of S.villagers){const a=v==='dawson'?DAWA:v==='cole'?COLA:v==='stefanie'?STEFA:0;con(v,POS[v][0]+Math.sin(a)*2,POS[v][1]+Math.cos(a)*2,1.3,'vdoor',leerSteht(v)?'Eintreten':'Anklopfen')}
+ for(const v of S.villagers){const a=v==='bruno'?BRUA:v==='dawson'?DAWA:v==='cole'?COLA:v==='stefanie'?STEFA:0;con(v,POS[v][0]+Math.sin(a)*2,POS[v][1]+Math.cos(a)*2,1.3,'vdoor',leerSteht(v)?'Eintreten':'Anklopfen')}
  if(leerSteht('holm')){const [x,z]=vorHaus('holm',2);con('holm',x,z,1.3,'vdoor','Eintreten')}
  for(const p of W.placed)if(p.where==='out')furnCon(p,con);
  return angeln()}
@@ -5259,6 +5266,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  if(!S.villagers.includes('dawson')){S.villagers.push('dawson');if(S.created)GM.neuDaw=1;raeumen(beiDaw)}
  if(!S.coleP){S.coleP=1;raeumen(beiCole)}
  if(!S.stefP){S.stefP=1;raeumen((x,z,m)=>imStef(x,z,m)||Math.hypot(x+10,z-15)<.6+m||Math.hypot(x+9.6,z-11.4)<.6+m||Math.hypot(x+12.5,z-16.3)<.6+m||Math.hypot(x+18.2,z-20.3)<.6+m)}
+ if(!S.bruP){S.bruP=1;raeumen(beiBru)}// Brunos Haus steht jetzt am Weg
  if(!S.birnP){S.birnP=1;if(!(S.baum&&S.baum.t13===2))raeumen((x,z,m)=>Math.hypot(x-3.9,z-9)<.6+m)}// neuer Platz des Birnbaums
  if(!S.flor){S.flor=1;S.outdoor=S.outdoor.filter(o=>{if(!FURN[o.id]||!cellsFor(o.x,o.z,FURN[o.id].fp,o.r).c.some(c=>imFlor(c[0],c[1],.5)))return true;S.inv[o.id]=(S.inv[o.id]|0)+1;return false});saveT=1}
  if(!Array.isArray(S.hairs))S.hairs=HAIR_FREE.slice();HAIR_FREE.forEach(k=>S.hairs.includes(k)||S.hairs.push(k));S.look=Object.assign({g:'d',eyeC:EYEC[0],beard:'none',acc:'none'},S.look);if(S.pet===undefined)S.pet={type:'dog',c:'#c98a4a',n:'Bello'};if(!HAIR[S.look.hair])S.look.hair='kurz';if(!S.hairs.includes(S.look.hair))S.hairs.push(S.look.hair);if(!Array.isArray(S.hcols))S.hcols=[];if(S.story>=9&&!S.hairs.includes('flecht'))S.hairs.push('flecht');if(!EYES[S.look.eyes])S.look.eyes='rund';
