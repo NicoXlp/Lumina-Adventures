@@ -5131,8 +5131,8 @@ function updWetter(dt){const W0=WETT;if((W0.zeit-=dt)<=0||W0.j===undefined){W0.z
   if(WT.art===1&&(WT.sp-=dt)<0){WT.sp=.05;const x=P.x+(rnd()-.5)*11,z=P.z+(rnd()-.5)*9;for(let i=0;i<2;i++)spark(x,Math.max(gY(x,z),.05)+.04,z,'#dff6ff',{vx:(rnd()-.5)*.8,vy:.8+rnd()*.5,vz:(rnd()-.5)*.8,g:-6,life:.28,s:.05})}}
  regenTon()}
 // Beim Kanufahren klingt echtes Wasser: zu jedem Paddelschlag einer von sechs aufgenommenen Plätschern, nie zweimal derselbe
-// Die Aufnahme läuft unverändert, in voller Länge und an der Effektlautstärke vorbei. Entpackt ist sie groß, darum liegt sie nur während der Fahrt im Speicher.
-function kanuTon(){const c=AU.ctx,K=AU.kanu;if(!c||!K)return;const an=S&&S.sfx&&FAHRT.on&&c.state==='running';if(an&&!K.b){if(!K.w){K.w=1;const fertig=b=>{K.w=0;K.b=b};c.decodeAudioData(K.d.slice(0),fertig,()=>{AU.kanu=null})}}else if(an&&!K.g){const q=c.createBufferSource(),g=K.g=c.createGain();q.buffer=K.b;q.loop=true;g.gain.value=1;q.connect(g);g.connect(c.destination);q.start();K.q=q}else if(!an&&!K.g)K.b=null;else if(!an){const g=K.g,q=K.q;K.g=K.q=K.b=null;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.3);q.stop(c.currentTime+2)}}
+// Die Aufnahme läuft unverändert, in voller Länge, so leise wie die Schritte und an der Effektlautstärke vorbei. Entpackt ist sie groß, darum liegt sie nur während der Fahrt im Speicher.
+function kanuTon(){const c=AU.ctx,K=AU.kanu;if(!c||!K)return;const an=S&&S.sfx&&FAHRT.on&&c.state==='running';if(an&&!K.b){if(!K.w){K.w=1;const fertig=b=>{K.w=0;K.b=b};c.decodeAudioData(K.d.slice(0),fertig,()=>{AU.kanu=null})}}else if(an&&!K.g){const q=c.createBufferSource(),g=K.g=c.createGain();q.buffer=K.b;q.loop=true;g.gain.value=.19;q.connect(g);g.connect(c.destination);q.start();K.q=q}else if(!an&&!K.g)K.b=null;else if(!an){const g=K.g,q=K.q;K.g=K.q=K.b=null;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.3);q.stop(c.currentTime+2)}}
 function regenTon(){kanuTon();const c=AU.ctx;if(!c||!AU.noise)return;const soll=S&&S.sfx&&WT.art===1&&!NACHT.on?WETT.fall*(P.in?.03:.075):0;if(!WT.ton){if(!soll)return;const n=c.sampleRate*3,B=c.createBuffer(1,n,c.sampleRate),d=B.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=.35*(Math.random()*2-1-y);d[i]=y*1.5+(Math.random()<.0012?(Math.random()-.5)*2:0)}for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[n-2000+i]*(1-k)}
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=B;s.loop=true;s.loopEnd=(n-2000)/c.sampleRate;f.type='lowpass';g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sg);s.start();WT.ton={s,f,g}}
  WT.ton.g.gain.setTargetAtTime(soll*2,c.currentTime,.6);WT.ton.f.frequency.setTargetAtTime(P.in?700:4200,c.currentTime,.3);if(!soll&&WT.ton.g.gain.value<.0005){WT.ton.s.stop();WT.ton=null}}
@@ -5374,12 +5374,12 @@ function bodenArt(x,z){if(x<-200){if(onBridge(x,z))return'holz';if(stPf(x,z)>-.1
  const e=edgeI(x,z);if(e<1.9&&riverE(x,z)>e&&cliffK(Math.atan2(z,x))<.6)return'sand';return wegD(x,z)<.8?(W.tritte&&W.tritte.some(q=>Math.hypot(q.x-x,q.z-z)<.6)?'stein':'erde'):'gras'}
 // Ein Schritt besteht aus Ferse und Ballen. Dazu kommen je nach Boden Eigenklang (Holz, Stein) und viele kleine Körnchen (Sand, Erde, Gras).
 // druck: dumpfer Aufprall [Hz, Abklingzeit, Stärke] · klang: Eigentöne · reib: Rauschen [von Hz, bis Hz, Anstieg, Abklingen, Stärke] · korn: Knirschen [Anzahl, Dauer, Hz, Stärke] · roll: Stärke des Ballens
-const TRITT={holz:{druck:[135,.026,.6],klang:[[228,.034,.5],[367,.026,.42],[593,.017,.28],[958,.01,.15]],reib:[450,3000,.001,.012,.9],roll:.5,laut:.35},
- stein:{druck:[165,.016,.42],klang:[[430,.011,.22],[1180,.006,.12]],reib:[700,4200,.001,.013,.6],korn:[14,.05,3000,.16],roll:.55,laut:.32},
- erde:{druck:[125,.024,.42],klang:[],reib:[300,2000,.003,.03,1.15],korn:[34,.09,1700,.34],roll:.55,laut:.27},
- gras:{druck:[115,.022,.17],klang:[],reib:[500,2700,.01,.045,.8],korn:[46,.12,2100,.26],roll:.7,laut:.22},
- sand:{druck:[105,.024,.17],klang:[],reib:[380,2600,.014,.055,.9],korn:[80,.14,2100,.32],roll:.8,laut:.24},
- teppich:{druck:[128,.028,.6],klang:[[235,.02,.25]],reib:[220,1100,.004,.028,.9],roll:.5,laut:.24}};
+const TRITT={holz:{druck:[135,.026,.6],klang:[[228,.034,.5],[367,.026,.42],[593,.017,.28],[958,.01,.15]],reib:[450,3000,.001,.012,.9],roll:.5,laut:.133},
+ stein:{druck:[165,.016,.42],klang:[[430,.011,.22],[1180,.006,.12]],reib:[700,4200,.001,.013,.6],korn:[14,.05,3000,.16],roll:.55,laut:.191},
+ erde:{druck:[125,.024,.42],klang:[],reib:[300,2000,.003,.03,1.15],korn:[34,.09,1700,.34],roll:.55,laut:.118},
+ gras:{druck:[115,.022,.17],klang:[],reib:[500,2700,.01,.045,.8],korn:[46,.12,2100,.26],roll:.7,laut:.088},
+ sand:{druck:[105,.024,.17],klang:[],reib:[380,2600,.014,.055,.9],korn:[80,.14,2100,.32],roll:.8,laut:.1},
+ teppich:{druck:[128,.028,.6],klang:[[235,.02,.25]],reib:[220,1100,.004,.028,.9],roll:.5,laut:.137}};
 function schrittKlang(art,run){const b=TRITT[art],sr=AU.ctx.sampleRate,n=Math.floor(sr*.34),o=new Float32Array(n),r=()=>Math.random()*2-1,v=()=>.88+Math.random()*.24;
  const tief=f=>1-Math.exp(-TAU*Math.min(f,sr*.4)/sr);
  const tritt=(t0,st,weich)=>{const i0=Math.floor(t0*sr),L=n-i0;
@@ -5391,6 +5391,7 @@ function schrittKlang(art,run){const b=TRITT[art],sr=AU.ctx.sampleRate,n=Math.fl
  // gleiche Lautheit für alle Varianten, weiches Ende
  let e=0,sp=0;for(let i=0;i<n;i++){e+=o[i]*o[i]}e=Math.sqrt(e/(sr*.1));for(let i=0;i<n;i++){o[i]*=.16/e*Math.min(1,(n-i)/(sr*.05));sp=Math.max(sp,Math.abs(o[i]))}if(sp>.95)for(let i=0;i<n;i++)o[i]*=.95/sp;
  const B=AU.ctx.createBuffer(1,n,sr);B.getChannelData(0).set(o);return B}
+// laut: so gemessen, dass alle Böden und das Kanu gleich laut klingen (-37 LUFS)
 const TRITTB={};
 // Auf Stein, Wiese und Holz klingen echte, aufgenommene Schritte: je sechs gleich lange Stücke in einer Datei. Bis sie geladen sind (oder falls das nicht klappt), springt der berechnete Klang ein
 function schritteLaden(){const c=AU.ctx;fetch('sounds/kanu.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{AU.kanu={d}}).catch(()=>{});for(const a of['stein','gras','holz'])fetch('sounds/'+a+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(B=>{const q=B.getChannelData(0),n=Math.floor(q.length/6),b=[];for(let i=0;i<6;i++){const t=c.createBuffer(1,n,B.sampleRate);t.getChannelData(0).set(q.subarray(i*n,i*n+n));b.push(t)}TRITTB[a+0]={b,z:-1};TRITTB[a+1]={b,z:-1};AU[a]=1}).catch(()=>{})}
