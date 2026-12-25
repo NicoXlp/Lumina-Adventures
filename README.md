@@ -213,13 +213,13 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
 | **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
 
-**Walk of Slay** ist eine Modenschau für vier Leute. Melde dich am Tisch im Filmstudio an.
+**Walk of Slay** ist eine Modenschau für bis zu 14 Leute. Du wählst zwischen 4, 8 und 14 Plätzen. Melde dich am Tisch im Filmstudio an.
 
-- **Mitspielen:** Im Multiplayer bekommen alle Freunde auf der Insel eine Einladung. Freie Plätze übernehmen Bewohner, allein geht es also auch.
-- **Umziehen:** Jede Runde hat ein eigenes Thema und 90 Sekunden Zeit. Unter „Meine Kleidung“ findest du deine eigenen Sachen und Designs, unter „Ausleihen“ alles andere, kostenlos für die Dauer der Show. Alle Frisuren kannst du ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
+- **Mitspielen:** Im Multiplayer bekommen alle Freunde auf der Insel eine Einladung. Freie Plätze übernehmen Bewohner und Gäste, allein geht es also auch.
+- **Umziehen:** Jede Runde hat ein eigenes Thema und 90 Sekunden Zeit. Unter „Meine Kleidung“ findest du deine eigenen Sachen und Designs, unter „Ausleihen“ alles andere, kostenlos für die Dauer der Show. Dazu gehören viele Stücke, die es in keinem Laden gibt, und unter „Outfits“ 24 fertige Looks. Alle Frisuren kannst du ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
 - **Laufsteg:** Jeder Look läuft in einem passenden Stil über die Bühne, von elegant bis sportlich. Laufstil und Pose stellst du unter „Auftritt“ ein. Sobald du den Steuerkreis oder die Tasten benutzt, läufst du selbst über die ganze Bühne.
-- **Sterne:** Alle geben den anderen ein bis fünf Sterne. Wer die wenigsten hat, scheidet aus und stimmt weiter mit ab. Nach drei Runden steht der Gewinner fest.
-- **Gage:** Für die ersten drei Shows am Tag gibt es 300 Taler für den Sieg, 150 für Platz zwei und sonst 75.
+- **Sterne:** Alle geben den anderen ein bis fünf Sterne. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab. Wer übrig bleibt, gewinnt.
+- **Gage:** Für die ersten drei Shows am Tag gibt es 10.000 Taler für den Sieg, 150 für Platz zwei und sonst 75.
 
 **Design-Atelier:** Bei Valentin malst du eigene Muster auf 32 × 32 Feldern in 32 Farben. Daraus näht Valentin Kleidung (T-Shirt, Pulli, Kleid, Hose, kurze Hose, Rock, Kappe, Mütze, Kopftuch) und Möbel (Teppich, Bild, Fahne, Sitzkissen). In deine Mappe passen 24 Designs. Jedes lässt sich als Code (beginnt mit „LA1-“) verschicken und bei Valentin einlösen.
 
@@ -384,7 +384,7 @@ Dein Handy auf der Insel:
 
 Im Muschelfon öffnet „Multiplayer“ die eigene Insel oder bringt dich zu Freunden. Beide müssen dafür gerade spielen.
 
-- **Besuch empfangen:** „Insel öffnen“ erzeugt einen Insel-Code zum Verschicken. Bis zu drei Freunde können gleichzeitig kommen, und bei jedem entscheidest du selbst, ob du aufmachst. Der Code gilt, bis du die Insel schließt oder das Spiel neu lädst.
+- **Besuch empfangen:** „Insel öffnen“ erzeugt einen Insel-Code zum Verschicken. Bis zu 13 Freunde können gleichzeitig kommen, und bei jedem entscheidest du selbst, ob du aufmachst. Der Code gilt, bis du die Insel schließt oder das Spiel neu lädst.
 - **Freunde besuchen:** Code eingeben, anklopfen, los. Deine Figur, deine Kleidung und dein Haustier kommen mit, dein eigener Spielstand bleibt währenddessen unberührt.
 - **Helfen:** Besucher können sammeln, Bäume schütteln, angeln, gießen, ernten und Holz hacken. Alles landet im Rucksack des Gastgebers, und der Besuch bekommt dafür bis zu 500 Taler am Tag. Bäume fällen geht nur, wenn der Gastgeber zustimmt. Umbauen oder mitnehmen kann ein Besuch nichts.
 - **Reden und Gesten:** kurze Nachrichten als Sprechblase, dazu Winken, Tanzen, Hüpfen und Herzen.
@@ -420,7 +420,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - 3D mit three.js r128 (MIT-Lizenz, siehe `LICENSE-three.txt`)
 - Schriften Baloo 2 und M PLUS Rounded 1c liegen im Projekt (SIL Open Font License, siehe `fonts/LICENSE-fonts.txt`)
 - Beim Spielen wird nichts von fremden Servern geladen; nur für den Multiplayer verbindet sich das Spiel mit einem Nachrichtendienst (siehe [Multiplayer](#multiplayer))
-- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso die Musik und die meisten Geräusche
+- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso fast die ganze Musik und die meisten Geräusche. Die Laufsteg-Musik heißt „Fashion Walk“ und ist von Jonas Blakewood
 - Die Schritte auf Stein, Wiese und Holz sind echte Aufnahmen
 
 | Datei | Inhalt |
@@ -431,7 +431,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 | `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
 | `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
 | `icons/` | Logo und App-Symbole |
-| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz sowie der Kanu-Sound |
+| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz, der Kanu-Sound und die Laufsteg-Musik |
 | `fonts/` | Schriften |
 
 Zum Ausprobieren am Computer im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen. Das Fenster muss breiter als hoch sein.
