@@ -6,7 +6,7 @@
 
 Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft direkt im Browser, lässt sich wie eine App installieren und funktioniert danach auch offline. Alle Texte sind auf Deutsch.
 
-**[▶ Jetzt spielen](https://nicoxlp.github.io/Mobile-Crossing/)**
+**[▶ Jetzt spielen](https://nicoxlp.github.io/Lumina-Adventures/)**
 
 ## Inhalt
 - [Loslegen](#loslegen)
@@ -26,7 +26,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Technik](#technik)
 
 ## Loslegen
-1. Öffne [das Spiel](https://nicoxlp.github.io/Mobile-Crossing/) in Safari.
+1. Öffne [das Spiel](https://nicoxlp.github.io/Lumina-Adventures/) in Safari.
 2. Tippe auf **Teilen → Zum Home-Bildschirm**.
 3. Starte es über das App-Symbol und dreh dein Gerät ins **Querformat**.
 4. Tippe auf **Neues Spiel**, gestalte deine Figur und sprich auf dem Platz mit Holm.
