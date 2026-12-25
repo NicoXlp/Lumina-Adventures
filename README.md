@@ -462,7 +462,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 | `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
 | `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
 | `icons/` | Logo und App-Symbole |
-| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz, der Kanu-Sound und die Laufsteg-Musik |
+| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz, der Kanu-Sound, die Laufsteg-Musik und der Klang beim Ausscheiden |
 | `fonts/` | Schriften |
 
 Zum Ausprobieren am Computer im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen. Das Fenster muss breiter als hoch sein.
