@@ -140,23 +140,24 @@ Beim Angeln beißen auch andere Meeresbewohner an. Krabben laufen über den Stra
 | Meeresschildkröte | sehr selten | 1.800 Taler |
 
 ### Insekten fangen
-Tagsüber sind Falter, Hummeln, Libellen und Käfer unterwegs, nachts leuchten Glühwürmchen und der Mondfalter fliegt. Geh nah heran und drück A, um den Kescher zu schwingen. Manchmal entwischen sie.
+Jede Art zeigt sich nur in ihrer Jahreszeit. Tagsüber sind Falter, Hummeln, Libellen und Käfer unterwegs, in Sommernächten leuchten Glühwürmchen und der Mondfalter fliegt. Im Winter flattert nur der Frostspanner, dafür auch am Tag. Geh nah heran und drück A, um den Kescher zu schwingen. Manchmal entwischen sie.
 
-| Insekt | Häufigkeit | Wert |
-|---|---|---|
-| Kohlweißling | sehr häufig | 120 Taler |
-| Marienkäfer | häufig | 140 Taler |
-| Zitronenfalter | sehr häufig | 180 Taler |
-| Hummel | häufig | 200 Taler |
-| Grashüpfer | häufig | 220 Taler |
-| Glühwürmchen | sehr häufig | 240 Taler |
-| Admiral | häufig | 260 Taler |
-| Tagpfauenauge | häufig | 320 Taler |
-| Libelle | seltener | 380 Taler |
-| Schwalbenschwanz | seltener | 420 Taler |
-| Mondfalter | seltener | 800 Taler |
-| Morphofalter | selten | 900 Taler |
-| Hirschkäfer | selten | 1.000 Taler |
+| Insekt | Jahreszeit | Häufigkeit | Wert |
+|---|---|---|---|
+| Kohlweißling | Frühling bis Herbst | sehr häufig | 120 Taler |
+| Marienkäfer | Frühling bis Herbst | häufig | 140 Taler |
+| Zitronenfalter | Frühling, Sommer | sehr häufig | 180 Taler |
+| Hummel | Frühling bis Herbst | häufig | 200 Taler |
+| Grashüpfer | Sommer, Herbst | häufig | 220 Taler |
+| Glühwürmchen | Sommer | sehr häufig | 240 Taler |
+| Admiral | Sommer, Herbst | häufig | 260 Taler |
+| Tagpfauenauge | Frühling bis Herbst | häufig | 320 Taler |
+| Frostspanner | Herbst, Winter | nur in der kalten Zeit | 360 Taler |
+| Libelle | Sommer, Herbst | seltener | 380 Taler |
+| Schwalbenschwanz | Frühling, Sommer | seltener | 420 Taler |
+| Mondfalter | Frühling, Sommer | seltener | 800 Taler |
+| Morphofalter | Sommer | selten | 900 Taler |
+| Hirschkäfer | Sommer | selten | 1.000 Taler |
 
 Alles, was du schon einmal gefangen hast, steht in deiner **Sammlung**.
 
