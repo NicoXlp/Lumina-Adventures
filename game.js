@@ -1311,12 +1311,12 @@ function animChar(c,t,mv,run){const u=c.userData,dt=u.lt===undefined?.016:clamp(
  // Vorbeugen beim Losgehen, Zurücklehnen beim Bremsen, in die Kurve legen
  const lehn=feder(u,'le',geht||A>.05?clamp(zug*.055,-.16,.14):0,11,.55,dt),kurv=feder(u,'ku',clamp(-u.w*Math.min(u.sp,5)*.0085,-.17,.17),9,.8,dt);
  const neig=A*(lerp(.035,.17,Rn)+G.neig)+lehn;let tief=1;
- const an=sit===3?u.hl:null;if(u.rock)u.rock.x=sit===1?1:an?(PI/2-an.a+an.h)/1.45:0;
+ const an=sit===3||sit===4&&u.s3>0?u.hl:null,W1=sit===4?u.s1:sit===1?1:0,K1=sit===4?u.k1:W1,W3=sit===4?u.s3:1,hk=sit===4?u.hk:0;/* 4 = Übergang, siehe uebGewicht */if(u.rock)u.rock.x=W1+(an?W3*(PI/2-an.a+an.h)/1.45:0);
  u.legs.forEach((l,i)=>{const p=f+i*PI,si=i?1:-1,ps=p-.06*Math.sin(p),s=Math.sin(ps),v=Math.max(0,-Math.cos(p+.3)),auf=Math.exp(-Math.pow(Math.atan2(Math.sin(p+.95),Math.cos(p+.95))/.5,2));
-  const h=A*(s*weit-lerp(.03,.16,Rn)-lerp(.04,.22,Rn)*v*st)+Tu*(.1*s*Math.sign(u.w)-.2*v)+(sit===1?-1.45+.05*Math.sin(t*1.3+q+i*2.2):an?an.a-PI/2-an.h*(i?1:.72)-(an.b?an.b[i]:0)+.03*Math.sin(t*.8+i*2):0),k=A*(lerp(.07,.24,Rn)+lerp(.2,.3,Rn)*auf+lerp(.45+weit*.75,1.5,Rn)*Math.pow(v,1.3))*lerp(1,st,.35)+Tu*.5*v+(sit===1?1.3+.07*Math.sin(t*1.3+q+i*2.2+.6):an?an.k*(i?1:.72)+.04*Math.sin(t*.8+i*2):0);
+  const h=A*(s*weit-lerp(.03,.16,Rn)-lerp(.04,.22,Rn)*v*st)+Tu*(.1*s*Math.sign(u.w)-.2*v)+W1*(-1.45+.05*Math.sin(t*1.3+q+i*2.2))+(an?W3*(an.a-PI/2-an.h*(i?1:.72)-(an.b?an.b[i]:0)+.03*Math.sin(t*.8+i*2)):0)-hk,k=A*(lerp(.07,.24,Rn)+lerp(.2,.3,Rn)*auf+lerp(.45+weit*.75,1.5,Rn)*Math.pow(v,1.3))*lerp(1,st,.35)+Tu*.5*v+K1*(1.3+.07*Math.sin(t*1.3+q+i*2.2+.6))+(an?W3*(an.k*(i?1:.72)+.04*Math.sin(t*.8+i*2)):0)+1.95*hk;
   l.rotation.x=h;if(l.rig)l.rig.u.z=sit?0:h;l.rotation.z=si*.02*idle;l.position.y=.5;
   if(!sit)tief=Math.min(tief,.5-.235*Math.cos(h+neig)-.265*Math.cos(h+k+neig));
-  if(!fern)bend(l,k,A*(.34*Math.max(0,s)*(1-v*.5)+.3*Math.min(0,s)+.16*v*lerp(1,1.6,Rn))*st+Tu*.15*v+(sit===1?.12:0))});
+  if(!fern)bend(l,k,A*(.34*Math.max(0,s)*(1-v*.5)+.3*Math.min(0,s)+.16*v*lerp(1,1.6,Rn))*st+Tu*.15*v+.12*K1-.95*hk)});
  // Hüfte: sinkt so tief, dass das Standbein den Boden hält; beim Rennen kommt eine kurze Flugphase dazu
  const at0=t*1.75+q,br=Math.sin(at0+.35*Math.sin(at0)),flug=Rn*A*.05*G.feder*(.5-.5*Math.cos(2*f+.7));u.hu=lerp(u.hu||0,sit?0:-tief*lerp(.62,.8,Rn)*G.feder,ez(28));
  b.position.y=sc*(u.hu+flug);b.position.x=-sc*A*(1-.55*Rn)*.02*G.wieg*cf;b.position.z=0;
@@ -1327,18 +1327,18 @@ function animChar(c,t,mv,run){const u=c.userData,dt=u.lt===undefined?.016:clamp(
  // Beim Reden: Hände erzählen mit, der Kopf nickt
  u.rd=lerp(u.rd||0,u.red>0&&!geht?1:0,ez(4));const Rd=u.rd*(u.redArm===0?0:1),re=i=>.5+.5*Math.sin(t*(2.3+i*.6)+q+i*1.9+1.3*Math.sin(t*.8+i));
  u.arms.forEach((a,i)=>{const p=f+i*PI,si=i?1:-1,s=Math.sin(p-.18),s2=Math.sin(p-.75),m=G.arm*(1+si*G.schief*.6),at=br,rz=u.az[i],e=re(i)*Rd;
-  a.rotation.x=(-s*Math.min(lerp(weit*1.02,.86,Rn),.86)*m+lerp(.02,.12,Rn))*A+idle*(.03*at-.03)+(sit===1?-.42:an?an.ax:0)-lehn*1.3-(.2+.5*e)*Rd;
-  a.rotation.z=rz+si*((an?an.az:0)+idle*(.02+.012*at)+A*lerp(.015,.07,Rn)+Math.min(.12,Math.abs(u.w)*.02)+.12*e);a.rotation.y=-si*(A*.12*Math.max(0,s)+(an?an.ay:0));
-  if(!fern)bend(a,-(A*(lerp(.22+G.ell,1.2,Rn)+lerp(.3,.32,Rn)*Math.max(0,s2)+.05*Math.sin(2*f))+idle*(.14+.03*at)+(sit===1?.5:an?an.ak:0)+(.35+.75*e)*Rd))});
+  a.rotation.x=(-s*Math.min(lerp(weit*1.02,.86,Rn),.86)*m+lerp(.02,.12,Rn))*A+idle*(.03*at-.03)+(-.42*W1+(an?W3*an.ax:0))-lehn*1.3-(.2+.5*e)*Rd;
+  a.rotation.z=rz+si*((an?W3*an.az:0)+idle*(.02+.012*at)+A*lerp(.015,.07,Rn)+Math.min(.12,Math.abs(u.w)*.02)+.12*e);a.rotation.y=-si*(A*.12*Math.max(0,s)+(an?W3*an.ay:0));
+  if(!fern)bend(a,-(A*(lerp(.22+G.ell,1.2,Rn)+lerp(.3,.32,Rn)*Math.max(0,s2)+.05*Math.sin(2*f))+idle*(.14+.03*at)+(.5*W1+(an?W3*an.ak:0))+(.35+.75*e)*Rd))});
  if(!fern)armFrei(u);
  // Kopf bleibt ruhig und schaut in Kurven voraus; im Stand hebt ihn nur der Atem
- const li=sit===2;feder(u,'hy',li?0:clamp(u.w*.075,-.42,.42),6.5,.82,dt);feder(u,'hx',li?0:u.rd*.07*Math.sin(t*3.1+q)*Math.sin(t*1.1),6.5,.8,dt);feder(u,'hz',li?0:(-u.hy*.07+u.rd*.05*Math.sin(t*1.7+q)),5,.8,dt);
- hd.rotation.y=u.hy-b.rotation.y*.85;hd.rotation.x=(an?an.n:0)+u.hx-neig*.8+A*lerp(.022,.035,Rn)*Math.cos(2*f+1.1);
+ const li=sit===2||sit===4&&u.s2>.6;feder(u,'hy',li?0:clamp(u.w*.075,-.42,.42),6.5,.82,dt);feder(u,'hx',li?0:u.rd*.07*Math.sin(t*3.1+q)*Math.sin(t*1.1),6.5,.8,dt);feder(u,'hz',li?0:(-u.hy*.07+u.rd*.05*Math.sin(t*1.7+q)),5,.8,dt);
+ hd.rotation.y=u.hy-b.rotation.y*.85;hd.rotation.x=(an?W3*an.n:0)+u.hx-neig*.8+A*lerp(.022,.035,Rn)*Math.cos(2*f+1.1);
  // Haare: Ansatz folgt dem Kopf, die Spitzen schwingen verzögert nach
  const H=u.hair;if(H&&dt>0&&!fern&&!li){const cs=Math.cos(y),sn=Math.sin(y),lx=vx*cs-vz*sn,lz=vx*sn+vz*cs,L=H.len,hv=((b.position.y-(u.by||0))/dt)||0;u.by=b.position.y;windAt(t,px,pz,WND);const wi=P.in?.04:.16,wh=clamp((u.hyV||0)+w,-8,8);
   swayHair(H,dt,-lx*.045*L-wh*.05*L-b.rotation.z*.5*L+A*.035*L*cf,-lz*.07*L-Math.abs(wh)*.012*L-b.rotation.x*.15*L,(WND[0]*cs-WND[1]*sn)*wi*L,(WND[0]*sn+WND[1]*cs)*wi*L-.02*L,clamp(-hv*.12,-.12,.12)*L,t)}
  if(H){if(li){if(!H.flach)legHair(H)}else H.flach=false}
- u.lz=li||an?(u.lz||0)+dt:0;hd.position.z=li?LIEG.kopf:0;hd.position.y=HEADY+(li?0:.007*br);
+ u.lz=li||an?(u.lz||0)+dt:0;hd.position.z=sit===4?u.s2*LIEG.kopf:li?LIEG.kopf:0;hd.position.y=HEADY+(li?0:.007*br);
  {hd.rotation.z=-b.rotation.z*.75+u.hz;const e=hd.userData,z=u.zu?1:u.zw>0||e.wink&&idle>.6&&(t+q)%11<.8?2:(t+u.blink*1.7)%(2.6+u.blink)<.13||(t+u.blink*1.7)%(5.2+u.blink*2)<.36&&(t+u.blink*1.7)%(5.2+u.blink*2)>.24||u.lz>1.4?1:0;if(u.zw>0)u.zw-=dt;if(e.face&&e.z!==z){e.z=z;e.face.material=z===2?e.wink||e.shut:z?e.shut:e.open}}// blinzeln, manchmal doppelt; Dawson zwinkert ab und zu
 }
 
@@ -3186,7 +3186,9 @@ function firework(x,y,z){const c=pick(['#ff6b8a','#ffd24a','#6be0ff','#b38cff','
 const P={x:0,z:4,rot:PI,ch:null,vx:0,vz:0,mv:0,run:0,t:0,in:false,act:0,actT:0,tool:null,sit:null,lock:0};
 // Im Bett: barfuß und ohne Hut, Männer in Boxershorts und Unterhemd
 const bettZeug=(g,O)=>Object.assign({},O,{hat:'none',shoe:'barf'},g==='m'?{top:'unterh',bot:'boxer'}:O.top==='gala'?{top:'sweat',bot:'shorts'}:null);
-function rebuildPlayer(){if(P.ch){dyn.remove(P.ch);freeBaked(P.ch)}P.ch=fuss(buildChar(P.hoch?Object.assign({},S.look,{hair:'dutt'}):S.look,P.badz?{hat:'none',top:'badet',bot:'bade',shoe:'barf'}:P.bettz?bettZeug(S.look.g,S.outfit):P.ohneHut?Object.assign({},S.outfit,{hat:'none'}):S.outfit),.52);dyn.add(P.ch);setTool(P.tool)}
+// Schwung und Haltung gehen beim Umziehen nahtlos auf die neue Figur über
+const BEWEGT='lt px py pz sp w amp rn tu ph le leV ku kuV hu hy hyV hx hxV hz hzV'.split(' ');
+function rebuildPlayer(){const v=P.ch&&P.ch.userData;if(P.ch){dyn.remove(P.ch);freeBaked(P.ch)}P.ch=fuss(buildChar(P.hoch?Object.assign({},S.look,{hair:'dutt'}):S.look,P.badz?{hat:'none',top:'badet',bot:'bade',shoe:'barf'}:P.bettz?bettZeug(S.look.g,S.outfit):P.ohneHut?Object.assign({},S.outfit,{hat:'none'}):S.outfit),.52);if(v)for(const k of BEWEGT)if(v[k]!==undefined)P.ch.userData[k]=v[k];dyn.add(P.ch);setTool(P.tool)}
 // ---------- Werkzeuge: Beide Hände greifen wirklich zu, der Körper holt aus und schwingt mit ----------
 // Schlüsselbilder je Tätigkeit: Zeit, unteres Griffende (x,y,z), Stielrichtung, Richtung der Klinge, Griffstelle der rechten Hand, Drehung, Vorbeugen, Hocke
 const WZ={L:{axe:.05,spade:.12,net:.05,rod:.04},R:{axe:.036,spade:.028,net:.028,rod:.028},w:0,aus:[.85,.85],tief:0,vor:0,
@@ -3315,7 +3317,7 @@ function pressA(){
  if(!$('#dlg').classList.contains('hide')){dlgTap();return}
  if(uiBusy()||FEST.on&&FEST.lock||FAHRT.on||P.lock)return;
  if(FISH.ph!=='idle'){fishPress();return}
- if(P.sit){P.sit=null;return}
+ if(P.ueb&&P.ueb.auf)return;if(P.sit){aufstehen();return}
  if(P.actT>.2&&WZ[P.act]&&WZ[P.act].K)return;// erst ausschwingen
  if(DECO.on){if(DECO.id)decoPlace();else if(TGT&&TGT.kind==='pickup')decoGreif(TGT.o);return}
  const t=TGT;if(!t)return;faceTo(t);
@@ -3338,7 +3340,7 @@ function pressA(){
  else if(K==='bfly'){sfx('whoosh');swing('net',0,'net',()=>{if(!W.bflies.includes(o))return;if(rnd()<.82){const it=ITEMS[o.sp];dyn.remove(o.m);W.bflies=W.bflies.filter(b=>b!==o);setTimeout(spawnBfly,25000);give(o.sp,1,true);if(it.cat==='bug')S.stats.bugs++;sparkle(o.x,o.y,o.z,'#fff6b0',12);setTimeout(()=>{sfx('fanfare');toast(o.sp,`Du hast ${it.a} ${it.n} gefangen!`,1)},350)}else{o.flee=2;toastText('Oh, entwischt!')}})}
  else if(K==='door'){if(S.built.house)enterHouse();else dialog([L0('Dein Zelt. Gemütlich, aber ein bisschen eng. Bald wird hier ein richtiges Haus stehen!')])}
  else if(K==='kanu')S.kanu?kanuFahren():kanuSehen();
- else if(K==='laden')openLaden(o.laden);else if(K==='club')clubTuer();else if(K==='bar')openLaden('bar');else if(K==='tanz'){P.tanz=(P.tanz||0)%4+1;P.act=null;P.actT=0;setTool(null);sfx('tick')}else if(K==='sofa'){P.sit={y:.44,x:o.x,z:o.z,rot:-PI/2};sfx('pop')}else if(K==='grab')amGrab();else if(K==='zelt')S.amt?openAmt():zeltBrief();
+ else if(K==='laden')openLaden(o.laden);else if(K==='club')clubTuer();else if(K==='bar')openLaden('bar');else if(K==='tanz'){P.tanz=(P.tanz||0)%4+1;P.act=null;P.actT=0;setTool(null);sfx('tick')}else if(K==='sofa')hinein({y:.44,x:o.x,z:o.z,rot:-PI/2});else if(K==='grab')amGrab();else if(K==='zelt')S.amt?openAmt():zeltBrief();
  else if(K==='turm'){const d=new Date();dialog([L0(`Der alte Uhrenturm von ${stName()}. Es ist ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} Uhr.`)])}
  else if(K==='exit')exitHouse();
  else if(K==='raum')raumWechsel(o.d);
@@ -3363,11 +3365,57 @@ function speisen(k){if(inv(k)<1||(P.act==='essen'||P.act==='trink')&&P.actT>0)re
 // Kleine Melodien fürs Klavier
 const LIEDER=[[0,4,7,12,7,4,5,9,12,9,7],[7,9,7,4,7,9,7,4,2,5,4,2,0],[0,2,4,7,4,9,7,4,2,4,0]];
 function klimper(p){const L=pick(LIEDER);P.rot=Math.atan2(p.x-P.x,p.z-P.z);L.forEach((n,i)=>setTimeout(()=>{if(S.sfx)tone(261.6*Math.pow(2,n/12),.7,'triangle',.16);if(i%2)spark(p.x+(rnd()-.5)*.8,p.m.position.y+1.25,p.z+(rnd()-.5)*.3,pick(['#ffd45e','#f58fa8','#8fd0c0']),{vx:(rnd()-.5)*.4,vy:.7,g:-.1,drag:.5,life:1.1,s:.1})},i*230))}
+// ---------- Hinsetzen, Hinlegen und Aufstehen: hingehen, umdrehen, hinsetzen; im Bett danach Beine hoch und zurücklegen. Aufstehen läuft rückwärts ----------
+const UV=new THREE.Vector3(),winkel=a=>Math.atan2(Math.sin(a),Math.cos(a)),huegel=(p,a,m,z)=>p<m?smooth3(a,m,p):smooth3(z,m,p);
+const uebY=(x,z)=>P.in?teppY(x,z,true):gY(x,z);
+// Endlage der Hüfte im Liegen
+function uebHuefte(c,o){const h=.5*c.userData.b.scale.y*o.s;return[o.X+Math.sin(o.kipp)*h*Math.sin(o.rot),o.Y+Math.cos(o.kipp)*h,o.Zz+Math.sin(o.kipp)*h*Math.cos(o.rot)]}
+// Freier Platz zum Hinstellen: am Stuhl am liebsten vorn, sonst daneben; am Bett an einer der langen Seiten
+function uebPlatz(o,ax,az){const N=netz(0),m=o.m,q=o.q;let best=null,bw=1e9;const nimm=(x,z,E,w)=>{w+=Math.hypot(x-ax,z-az)*.3;if(w<bw&&begeh(N,...zelle(N,x,z))){bw=w;best={Z:[x,z],E}}};
+ if(!o.lieg){for(const [d,w] of[[0,0],[PI/2,.45],[-PI/2,.45],[PI,.9]])for(let t=.3;t<=1;t+=.1)nimm(o.x+Math.sin(o.rot+d)*t,o.z+Math.cos(o.rot+d)*t,null,w+t);return best||{Z:[ax,az],E:null}}
+ const M=m?masse(m.o.id,m.o.r):[-.5,.5,-.5,.5,.5],mx=m?m.x:o.x,mz=m?m.z:o.z;let nah=null,nd=1e9;
+ for(const s of[1,-1]){const a=o.rot+s*PI/2,sx=Math.round(Math.sin(a)),sz=Math.round(Math.cos(a)),aus=sx?(sx>0?M[1]:-M[0])-(o.x-mx)*sx:(sz>0?M[3]:-M[2])-(o.z-mz)*sz,e=Math.max(0,aus-.15),E={x:o.H[0]+(sx?o.x-o.H[0]+sx*e:0),z:o.H[2]+(sz?o.z-o.H[2]+sz*e:0),rot:a,y:o.yS},fx=Math.sin(o.rot),fz=Math.cos(o.rot);
+  const d=Math.hypot(E.x-ax,E.z-az);if(d<nd){nd=d;nah=E}
+  for(const v of[0,.2,-.2,.4])for(let t=.3;t<=1;t+=.1)nimm(E.x+sx*t+fx*v,E.z+sz*t+fz*v,E,t+Math.abs(v)*.8+(e>.7?.8:0))}
+ return best||{Z:[ax,az],E:nah}}
+function uebNeu(q,c,x,z){const lieg=!!(q.lie||q.hl),b=P.in?0:hAt(q.x,q.z),o={q,m:q.m,lieg,x:q.x,z:q.z,rot:q.rot,b,s:1};
+ if(!lieg)o.yS=b+q.y-(q.steh?.43:.385);else if(q.hl){const r=c.rotation.y,p=c.position.clone(),k=c.rotation.x,s=c.scale.x;lehnPos(c,q,b);o.X=c.position.x;o.Y=c.position.y;o.Zz=c.position.z;o.kipp=c.rotation.x;o.s=c.scale.x;c.position.copy(p);c.rotation.y=r;c.rotation.x=k;c.scale.setScalar(s);o.yS=b+(q.bad?.2:.19)}
+ else{const f=q.f||LIEG.fuss;o.X=q.x+Math.sin(q.rot)*f;o.Zz=q.z+Math.cos(q.rot)*f;o.Y=b+LIEG.y;o.kipp=LIEG.kipp-PI/2;o.s=LIEG.s;o.yS=b+LIEG.y-.5}
+ if(lieg)o.H=uebHuefte(c,o);Object.assign(o,uebPlatz(o,x,z));o.y0=uebY(...o.Z);o.r0=o.E?o.E.rot:o.rot;return o}
+// Gewichte für Sitz- und Liegehaltung, vor animChar
+function uebGewicht(u,o,p){const a=o.lieg?clamp(p/.42,0,1):p,b=o.lieg?clamp((p-.42)/.58,0,1):0,w=smooth3(.3,.98,b),st=o.q.steh?0:1;u.sit=4;u.hl=o.q.hl||null;u.s1=st*smooth3(.26,.74,a)*(1-w);u.k1=st*smooth3(.3,.84,a)*(1-smooth3(0,.42,b));u.s3=o.q.hl?w:0;u.s2=o.q.lie?w:0;u.hk=.62*huegel(a,0,.24,.46)}
+// Lage im Raum, nach animChar
+function uebLage(c,o,p){const u=c.userData,sc=u.b.scale.y,a=o.lieg?clamp(p/.42,0,1):p,b=o.lieg?clamp((p-.42)/.58,0,1):0,S=o.E||{x:o.x,z:o.z,rot:o.rot,y:o.yS},g=smooth3(.28,.84,a),hoch=smooth3(.2,.62,a),hk=u.hk||0,tief=sc*(.5-.235*Math.cos(hk)-.265*Math.cos(.95*hk));
+ let x=lerp(o.Z[0],S.x,g),z=lerp(o.Z[1],S.z,g),y=lerp(o.y0,S.y,hoch)-tief+.05*huegel(a,.24,.56,.9)-.012*huegel(a,.84,.92,1),r=o.r0+winkel(S.rot-o.r0)*smooth3(0,.2,a),k=0,s=1;
+ if(b>0){const w=smooth3(.3,.98,b),h=smooth3(.12,.85,b),H=.5*sc;s=lerp(1,o.s,w);k=o.kipp*w;r=S.rot+winkel(o.rot-S.rot)*smooth3(.04,.66,b);const hx=lerp(S.x,o.H[0],h),hz=lerp(S.z,o.H[2],h),hy=lerp(S.y+H,o.H[1],h)+(o.q.bad?.13:.05)*Math.sin(PI*b),v=Math.sin(k)*H*s;x=hx-v*Math.sin(r);z=hz-v*Math.cos(r);y=hy-Math.cos(k)*H*s}
+ c.rotation.order='YXZ';c.rotation.y=r;c.rotation.x=k;c.scale.setScalar(s);c.position.set(x,y,z);
+ // Oberkörper geht nach vorn mit, die Hände stützen hinten ab
+ const vor=.36*huegel(a,.04,.42,.92)*(o.q.steh?.4:1),st=.55*huegel(a,.2,.55,1)+.75*huegel(b,0,.4,.95);u.b.rotation.x+=vor;u.head.rotation.x+=-vor*.55+.3*huegel(b,.1,.5,1);u.arms.forEach((m,i)=>{m.rotation.x+=st;m.rotation.z+=(i?1:-1)*.1*st});
+ const f=c.children.find(m=>m.material===FUSSM);if(f)f.visible=!(o.lieg&&p>.3)}
+// Deine Figur
+function hinein(q){P.sit=q;P.ueb={q,ph:0,p:0,t:0,x:P.x,z:P.z};P.act=null;P.actT=0}
+function aufstehen(){const q=P.sit;if(!q)return;const U=P.ueb;P.sit=null;if(U&&U.q===q&&!U.ph){P.ueb=null;return}if(U&&U.q===q){U.auf=1;return}
+ if(q.kanu||SZ.on||!P.ch){P.ueb=null;return}const o=uebNeu(q,P.ch,P.x,P.z);P.ueb={q,ph:1,p:1,t:0,auf:1,o};P.x=o.Z[0];P.z=o.Z[1];P.ueb.x=P.x;P.ueb.z=P.z}
+const uebFunkeln=y=>{for(let i=0;i<9;i++){const a=i/9*TAU+rnd();spark(P.x+Math.sin(a)*.42,y+.25+rnd()*.7,P.z+Math.cos(a)*.42,'#fff3d8',{vx:Math.sin(a)*.3,vy:.35+rnd()*.4,vz:Math.cos(a)*.3,g:-.4,life:.5+rnd()*.3,s:.05})}};// kleines Funkeln beim Umziehen
+function uebTakt(dt,eilig){const U=P.ueb;if(!U)return;
+ if(U.auf?P.sit||P.x!==U.x||P.z!==U.z||SZ.on||NAH.on||NACHT.on||FAHRT.on:P.sit!==U.q||P.x!==U.x||P.z!==U.z){P.ueb=null;return}
+ if(!U.ph){// hingehen
+  U.t+=dt;if(!U.o){U.o=uebNeu(U.q,P.ch,P.x,P.z);const N=netz(0),[x,z]=U.o.Z;U.w=sicht(N,P.x,P.z,x,z)?[[x,z]]:(wegSuche(N,P.x,P.z,x,z)||[]).concat([[x,z]])}
+  const N=netz(0);while(U.w.length>1&&(Math.hypot(U.w[0][0]-P.x,U.w[0][1]-P.z)<.1||sicht(N,P.x,P.z,...U.w[1])))U.w.shift();
+  const [x,z]=U.w[0],dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz),q=dt*3;if(!U.steht&&(U.w.length===1&&d<=q||U.t>2.6)){U.steht=.2;if(U.t<=2.6){P.x=x;P.z=z}else{U.o.Z=[P.x,P.z];U.o.y0=uebY(P.x,P.z)}}
+  // kurz zum Stehen kommen und schon umdrehen
+  else if(U.steht){U.steht-=dt;P.mv=0;P.rot+=winkel((U.o.E?U.o.E.rot:U.o.rot)-P.rot)*Math.min(1,dt*9);if(U.steht<=0){U.o.r0=P.rot;U.ph=1;if(U.q.lie||U.q.hl||U.q.bad)uebFunkeln(U.o.y0);sfx('pop')}}
+  else{P.x+=dx/d*Math.min(d,q);P.z+=dz/d*Math.min(d,q);P.rot+=winkel(Math.atan2(dx,dz)-P.rot)*Math.min(1,dt*12);P.mv=lerp(P.mv,1,Math.min(1,dt*8));P.run=0}
+  U.x=P.x;U.z=P.z;return}
+ const D=U.o.lieg?U.auf?1.75:2.1:U.auf?.85:1.05,v=dt/D*(eilig&&U.auf?1.6:1);U.p=clamp(U.p+(U.auf?-v:v),0,1);P.mv=0;
+ if(U.auf){if(U.p<=0){P.rot=U.o.E?U.o.E.rot:U.o.rot;if(U.q.lie||U.q.hl||U.q.bad)uebFunkeln(U.o.y0);P.ueb=null}}
+ else{const S=U.o;if(U.q.bad&&!U.pl&&U.p>.6){U.pl=1;sfx('splash')}if(U.p>=1){P.rot=S.E?S.E.rot:S.rot;P.ueb=null}}}
+
 function useFurn(p){const id=p.o.id,f=FURN[id];
  /* vor gilt für die kräftigsten Beine; schmalere rutschen entsprechend weiter nach hinten */const bw=(PHYS[S.look.body]||{leg:1}).leg,lang=CL.bot[S.outfit.bot].long||CL.shoe[S.outfit.shoe].tall,zur=f.vor?(.122-(lang?.096:.072)*bw)*(f.um180?1:-1):0,[ax,az]=drehR(p.o.r,f.ab||0,(f.vor||0)+zur),ry=-p.o.r*PI/2;
  // Wanne und Hängematte: quer zum Möbel und halb aufgerichtet liegen (hl = Haltung, siehe LEHN)
- if(f.seat){const hl=f.wanne?LEHN.wanne:id==='haengematte'?Object.assign({b:[0,0]},LEHN.matte):null;P.sit={y:f.seat,x:p.x+ax,z:p.z+az,rot:ry+(hl?PI/2:f.um180?PI:0),lie:!!f.lie,hl,bad:f.wanne};if(f.lie&&f.ab){const o=(x,z)=>{const [u,v]=drehR(p.o.r,x,z);return[p.x+u,p.z+v]};P.sit.neben=o(-f.ab,0);P.sit.kante=[o(1.3,.35),o(1.3,-.2),o(.5,1.35),o(-.5,1.35),o(-1.3,.35)]}if(P.sit.lie||hl)setTool(null);sfx(f.wanne?'splash':'pop');return}
- if(id==='dusche'){const [u,v]=drehR(p.o.r,.12,.02);P.sit={y:.54,x:p.x+u,z:p.z+v,rot:ry,steh:1,bad:2};setTool(null);sfx('splash');toastText(f.tx);return}
+ if(f.seat){const hl=f.wanne?LEHN.wanne:id==='haengematte'?Object.assign({b:[0,0]},LEHN.matte):null;P.sit={y:f.seat,x:p.x+ax,z:p.z+az,rot:ry+(hl?PI/2:f.um180?PI:0),lie:!!f.lie,hl,bad:f.wanne};P.sit.m=p;if(f.lie&&f.ab){const o=(x,z)=>{const [u,v]=drehR(p.o.r,x,z);return[p.x+u,p.z+v]};P.sit.neben=o(-f.ab,0);P.sit.kante=[o(1.3,.35),o(1.3,-.2),o(.5,1.35),o(-.5,1.35),o(-1.3,.35)]}if(P.sit.lie||hl)setTool(null);hinein(P.sit);return}
+ if(id==='dusche'){const [u,v]=drehR(p.o.r,.12,.02);P.sit={y:.54,x:p.x+u,z:p.z+v,rot:ry,steh:1,bad:2,m:p};setTool(null);hinein(P.sit);toastText(f.tx);return}
  if(f.musik){S.music=S.music?0:1;save();toastText(S.music?'Klick, die Platte dreht sich und die Musik beginnt!':'Die Jukebox ist jetzt still.');return}
  if(f.klav){klimper(p);return}
  if(id==='nachttisch'){openFoto(p);return}
@@ -3863,13 +3911,14 @@ function naeher(n,d,dann){nahSein(n,'arm',dann)}
 const bettMit=n=>!!(P.in&&P.sit&&P.sit.neben&&S.zus&&S.partner===n.id&&ALTER[n.id]&&!NACHT.on);
 function bettRand(n){const N=netz(0);for(const [x,z] of P.sit&&P.sit.kante||n.bett.s.kante){const q=freiBei(N,x,z,12);if(!q)continue;const m=mitte(N,...q);if(Math.hypot(m[0]-P.x,m[1]-P.z)>.85)return m}return[n.x,n.z]}
 function bettGeh(n,dt){if(!n.bett){n.bett={s:P.sit,t:0,k:0};n.bett.z=bettRand(n);n.weg=null;n.staut=0}const b=n.bett;if(b.neu)return false;b.t+=dt;const g=geh(n,dt,b.z[0],b.z[1],1.5);if(g>0&&b.t<6&&(n.staut||0)<1.2)return g===1;
- const d=NPCDEF[n.id],G=d.L.gear||{},c=fuss(buildChar(Object.assign({},d.L,{gear:{s:G.s,w:G.w}}),bettZeug(geschl(n.id),d.O)),.52),u=c.userData,q=n.ch.userData;for(const k of['blink','gang','owl'])if(q[k]!==undefined)u[k]=q[k];c.rotation.order='YXZ';dyn.remove(n.ch);dyn.add(c);b.alt=n.ch;b.neu=n.ch=c;b.von=[n.x,n.z,n.rot];b.f=liegFuss(c);u.sit=2;const f=c.children.find(o=>o.material===FUSSM);if(f)f.visible=false;n.weg=null;sfx('pop');return false}
-function bettAuf(n){const b=n.bett;n.bett=null;if(!b.neu)return;const z=P.in&&n.drin?(n.bett=b,bettRand(n)):b.von;n.bett=null;const u=b.neu.userData,q=b.alt.userData;for(const k of['lt','owl'])if(u[k]!==undefined)q[k]=u[k];if(n.ch===b.neu){dyn.remove(b.neu);dyn.add(b.alt);n.ch=b.alt}freeBaked(b.neu);[n.x,n.z]=n.drin?z:[n.x,n.z];n.tx=n.x;n.tz=n.z;n.ch.position.set(n.x,(n.drin?0:gY(n.x,n.z)),n.z);n.ch.rotation.y=n.rot=b.von[2];n.wait=2;n.weg=null}
-function updBett(dt){for(const n of Object.values(W.npcs)){const b=n.bett;if(!b)continue;if(!bettMit(n)||b.s!==P.sit||!n.drin){bettAuf(n);continue}if(!b.neu)continue;
-  b.k=Math.min(1,b.k+dt/.9);const k=smooth3(0,1,b.k),c=n.ch,r=b.s.rot,x=b.s.neben[0]+Math.sin(r)*b.f,z=b.s.neben[1]+Math.cos(r)*b.f,dr=Math.atan2(Math.sin(r-b.von[2]),Math.cos(r-b.von[2]));
-  n.x=lerp(b.von[0],b.s.neben[0],k);n.z=lerp(b.von[1],b.s.neben[1],k);c.position.set(lerp(b.von[0],x,k),LIEG.y*k+.25*Math.sin(k*PI),lerp(b.von[1],z,k));c.rotation.y=b.von[2]+dr*k;c.rotation.x=(LIEG.kipp-PI/2)*k;c.scale.setScalar(lerp(1,LIEG.s,k));n.ch.visible=!NACHT.on;
+ const d=NPCDEF[n.id],G=d.L.gear||{},c=fuss(buildChar(Object.assign({},d.L,{gear:{s:G.s,w:G.w}}),bettZeug(geschl(n.id),d.O)),.52),u=c.userData,q=n.ch.userData;for(const k of['blink','gang','owl'])if(q[k]!==undefined)u[k]=q[k];c.rotation.order='YXZ';dyn.remove(n.ch);dyn.add(c);b.alt=n.ch;b.neu=n.ch=c;b.von=[n.x,n.z,n.rot];b.f=liegFuss(c);b.o=bettLauf(n,b);n.weg=null;sfx('pop');return false}
+const bettLauf=(n,b)=>{const o=uebNeu({lie:1,x:b.s.neben[0],z:b.s.neben[1],rot:b.s.rot,f:b.f,m:b.s.m},n.ch,n.x,n.z);o.Z=[n.x,n.z];o.y0=uebY(n.x,n.z);o.r0=n.rot;return o};
+function bettAuf(n){const b=n.bett;n.bett=null;if(!b.neu)return;const z=b.fertig?b.von:P.in&&n.drin?(n.bett=b,bettRand(n)):b.von;n.bett=null;const u=b.neu.userData,q=b.alt.userData;for(const k of['lt','owl'])if(u[k]!==undefined)q[k]=u[k];if(n.ch===b.neu){dyn.remove(b.neu);dyn.add(b.alt);n.ch=b.alt}freeBaked(b.neu);[n.x,n.z]=n.drin?z:[n.x,n.z];n.tx=n.x;n.tz=n.z;n.ch.position.set(n.x,(n.drin?0:gY(n.x,n.z)),n.z);n.ch.rotation.y=n.rot=b.von[2];n.wait=2;n.weg=null}
+function updBett(dt){for(const n of Object.values(W.npcs)){const b=n.bett;if(!b)continue;if(b.auf||!bettMit(n)||b.s!==P.sit||!n.drin){if(!b.neu||!P.in||!n.drin||NAH.on||SZ.on||NACHT.on){bettAuf(n);continue}if(!b.auf){b.auf=1;[n.x,n.z]=b.o.Z;b.von=[n.x,n.z,b.o.E?b.o.E.rot:n.rot]}b.k-=dt/1.75;if(b.k<=0){b.fertig=1;bettAuf(n);continue}n.x=b.von[0];n.z=b.von[1];n.wait=.5;uebGewicht(n.ch.userData,b.o,b.k);uebLage(n.ch,b.o,b.k);n.ch.visible=true;continue}if(!b.neu)continue;
+  b.k=Math.min(1,b.k+dt/2.1);const c=n.ch,k=smooth3(.42,1,b.k);n.x=lerp(b.von[0],b.s.neben[0],k);n.z=lerp(b.von[1],b.s.neben[1],k);
+  if(b.k<1){uebGewicht(c.userData,b.o,b.k);uebLage(c,b.o,b.k)}else{const r=b.s.rot;c.userData.sit=2;c.position.set(b.s.neben[0]+Math.sin(r)*b.f,LIEG.y,b.s.neben[1]+Math.cos(r)*b.f);c.rotation.y=r;c.rotation.x=LIEG.kipp-PI/2;c.scale.setScalar(LIEG.s)}n.ch.visible=!NACHT.on;
   // einander zugewandt, Hand in Hand
-  const w=smooth3(.7,1,b.k)*(b.w=Math.min(1,(b.w||0)+(b.k>=1?dt*1.2:0)));if(w>0&&P.ch){const h=NV[0],A=[P.ch,c];A.forEach((m,i)=>{m.userData.head.rotation.y=(i?-.32:.32)*w;m.updateMatrixWorld(true)});h.set(b.s.neben[0],0,b.s.neben[1]);const p=NV[1].set(P.ch.position.x,0,P.ch.position.z),q=NV[2].set(c.position.x,0,c.position.z);p.add(q).multiplyScalar(.5);
+  const w=smooth3(.7,1,b.k)*(b.w=Math.min(1,(b.w||0)+(b.k>=1?dt*1.2:0)));if(w>0&&P.ch&&!P.ueb){const h=NV[0],A=[P.ch,c];A.forEach((m,i)=>{m.userData.head.rotation.y=(i?-.32:.32)*w;m.updateMatrixWorld(true)});h.set(b.s.neben[0],0,b.s.neben[1]);const p=NV[1].set(P.ch.position.x,0,P.ch.position.z),q=NV[2].set(c.position.x,0,c.position.z);p.add(q).multiplyScalar(.5);
    const y=(P.ch.localToWorld(q.set(0,.67,.05)).y);p.set((P.ch.localToWorld(q.set(0,.67,0)).x+0)/2,0,q.z/2);c.localToWorld(q.set(0,.67,0));p.x+=q.x/2;p.z+=q.z/2;p.y=y+.03;
    A.forEach((m,i)=>{h.copy(p);m.userData.b.worldToLocal(h);greif(m.userData,i?0:1,h,w)})}}}
 function zusammenLegen(n){const p=W.placed.find(q=>q.where!=='out'&&FURN[q.o.id]&&FURN[q.o.id].lie&&FURN[q.o.id].ab);if(!p)return sag(n.id,'Dafür bräuchten wir ein Doppelbett in diesem Raum.');n.talk=0;useFurn(p)}
@@ -4737,20 +4786,21 @@ function update(dt){{const st=imSt()||!!GM.warm;if(stadt.visible!==st||world.vis
  // Spieler
  if(GM.mode==='play'&&P.ch){let ix=IN.x,iy=IN.y,im=IN.m;if(keys.KeyA||keys.ArrowLeft)ix=-1;if(keys.KeyD||keys.ArrowRight)ix=1;if(keys.KeyW||keys.ArrowUp)iy=-1;if(keys.KeyS||keys.ArrowDown)iy=1;if(movingKeys()){im=keys.ShiftLeft||keys.ShiftRight?1:.7;KEYH.lauf+=dt;const l=Math.hypot(ix,iy)||1;ix/=l;iy/=l}
   if(uiBusy()||P.lock||FAHRT.on||NACHT.on||HOCH.on&&!HOCH.t||(P.act==='stroke'||P.act==='koch'||P.act==='essen'||P.act==='trink')&&P.actT>0||P.actT>.2&&WZ[P.act]&&WZ[P.act].K)im=0;
-  if(P.sit&&im>.2)P.sit=null;
+  if(P.sit&&im>.2)aufstehen();
+  {const e=im>.2;if(P.ueb)im=0;uebTakt(dt,e)}
   if(im>.15&&!P.sit){const run=im>.9;const sp=P.v=lerp(Math.max(P.v||0,.9),(run?6.2:3.6)*Math.min(1,im*1.2),1-Math.exp(-dt*(run?7:11)));const cy=Math.cos(CAMR.yaw),sy=Math.sin(CAMR.yaw);const a=Math.atan2(ix*cy+iy*sy,-ix*sy+iy*cy);let dr=a-P.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.rot+=dr*Math.min(1,dt*12);
    const ddx=Math.sin(a)*sp*dt,ddz=Math.cos(a)*sp*dt;const r=collide(P.x+ddx,P.z+ddz)||collide(P.x+ddx,P.z)||collide(P.x,P.z+ddz),vx=P.x,vz=P.z;if(r){P.x=r[0];P.z=r[1]}const geht=Math.hypot(P.x-vx,P.z-vz)>.2*sp*dt;P.steckt=geht?0:(P.steckt||0)+dt;if(P.steckt>.4)platzDa(dt,a);P.mv=lerp(P.mv,P.steckt>.12?0:1,dt*8);P.run=run;if(run&&!P.steckt&&!P.in&&rnd()<dt*12)bits(P.x,hAt(P.x,P.z)+.05,P.z,edge(P.x,P.z)<2.6?'#f2dfae':'#d3dc8a',1,{sp:.3,sy:0,up:1,g:-1,life:.4,s:.8});if(P.in||rnd()<dt*4){}
    }
-  else{P.mv=lerp(P.mv,0,dt*10);P.v=0}
+  else if(!P.ueb||P.ueb.ph){P.mv=lerp(P.mv,0,dt*10);P.v=0}
   // Im Bett bleibt der Hut am Haken
   // In Wanne, Dusche und Hängematte: Hut ab, lange Haare hochgesteckt, im Bad mit Badesachen
-  {const o=!!(P.sit&&(P.sit.lie||P.sit.hl||P.sit.bad)&&S.outfit.hat!=='none'),bz=!!(P.sit&&P.sit.bad),bt=!!(P.sit&&P.sit.lie),h=!!(P.sit&&(P.sit.hl||P.sit.bad)&&['lang','wellen','surfer','mittel','locs','zopf','flecht','zoepfe'].includes(S.look.hair));if(o!==!!P.ohneHut||h!==!!P.hoch||bz!==!!P.badz||bt!==!!P.bettz){P.ohneHut=o;P.badz=bz;P.bettz=bt;P.hoch=h;rebuildPlayer()}}
-  const y=P.in?0:gY(P.x,P.z);P.ch.position.set(P.x,y+(P.sit?0:teppY(P.x,P.z,P.in)),P.z);P.ch.rotation.y=P.rot;P.ch.userData.sit=P.sit&&!P.sit.steh?(P.sit.hl?3:P.sit.lie?2:1):0;P.ch.userData.hl=P.sit&&P.sit.hl;P.ch.userData.ruhe=P.tanz||P.tool||P.actT>0||FISH.ph!=='idle'||P.lock;animChar(P.ch,t,P.mv>.3,P.run);
+  {const U=P.ueb,SQ=U?U.ph?U.q:null:P.sit,o=!!(SQ&&(SQ.lie||SQ.hl||SQ.bad)&&S.outfit.hat!=='none'),bz=!!(SQ&&SQ.bad),bt=!!(SQ&&SQ.lie),h=!!(SQ&&(SQ.hl||SQ.bad)&&['lang','wellen','surfer','mittel','locs','zopf','flecht','zoepfe'].includes(S.look.hair));if(o!==!!P.ohneHut||h!==!!P.hoch||bz!==!!P.badz||bt!==!!P.bettz){P.ohneHut=o;P.badz=bz;P.bettz=bt;P.hoch=h;rebuildPlayer()}}
+  const y=P.in?0:gY(P.x,P.z);P.ch.position.set(P.x,y+(P.sit?0:teppY(P.x,P.z,P.in)),P.z);P.ch.rotation.y=P.rot;P.ch.userData.sit=P.sit&&!P.sit.steh?(P.sit.hl?3:P.sit.lie?2:1):0;P.ch.userData.hl=P.sit&&P.sit.hl;P.ch.userData.ruhe=P.tanz||P.tool||P.actT>0||FISH.ph!=='idle'||P.lock;if(P.ueb){if(P.ueb.ph)uebGewicht(P.ch.userData,P.ueb.o,P.ueb.p);else P.ch.userData.sit=0}animChar(P.ch,t,P.mv>.3,P.run);
   // Schritt genau dann, wenn in der Laufbewegung ein Fuß aufsetzt
   {const u=P.ch.userData,k=Math.floor(u.ph/PI+.5)%16;if(k!==P.fuss){if(P.fuss!==undefined&&u.amp>.4&&P.mv>.3&&!P.sit&&!P.steckt)fussTritt(bodenArt(P.x,P.z),P.run,k&1);P.fuss=k}}
   const u=P.ch.userData;
   // Sitzen und Liegen: erst zur Möbelrichtung drehen, dann nach hinten kippen (YXZ). Im Bett: Füße am Fußende, Kopf auf dem Kissen
-  {const l=!!(P.sit&&P.sit.lie),c=P.ch,b=P.in||!P.sit?0:hAt(P.sit.x,P.sit.z);c.rotation.order='YXZ';c.rotation.x=l?LIEG.kipp-PI/2:0;c.scale.setScalar(l?LIEG.s:1);const f=c.children.find(o=>o.material===FUSSM);if(f)f.visible=!l&&!(P.sit&&P.sit.hl);
+  if(P.ueb&&P.ueb.ph)uebLage(P.ch,P.ueb.o,P.ueb.p);else if(P.ueb){P.ch.rotation.x=0;P.ch.scale.setScalar(1);P.ch.position.y=uebY(P.x,P.z)}else{const l=!!(P.sit&&P.sit.lie),c=P.ch,b=P.in||!P.sit?0:hAt(P.sit.x,P.sit.z);c.rotation.order='YXZ';c.rotation.x=l?LIEG.kipp-PI/2:0;c.scale.setScalar(l?LIEG.s:1);const f=c.children.find(o=>o.material===FUSSM);if(f)f.visible=!l&&!(P.sit&&P.sit.hl);
    if(P.sit&&P.sit.hl){if(P.sit.hl.b&&P.sit.fuer!==c){P.sit.fuer=c;P.sit.passt=hmPasst(c,P.sit,b)}lehnPos(c,P.sit,b)}else if(P.sit){const r=c.rotation.y=P.sit.rot,o=l?P.sit.f||(P.sit.f=liegFuss(c)):0;c.position.set(P.sit.x+Math.sin(r)*o,b+(l?LIEG.y:P.sit.y-(P.sit.steh?.43:.385)),P.sit.z+Math.cos(r)*o)}}
   if(P.actT>0){P.actT-=dt;const k=1-P.actT/P.actD,s=Math.sin(k*PI);
    // beim Ausholen so nah herangehen, dass die Klinge auch trifft
@@ -4770,7 +4820,7 @@ function update(dt){{const st=imSt()||!!GM.warm;if(stadt.visible!==st||world.vis
  // NPCs
  for(const n of Object.values(W.npcs)){if((n.x<-200)!==imSt()&&!n.drin){n.ch.visible=false;if(n.ch.userData.owl)n.ch.userData.owl.visible=false;n.off=1;continue}if(n.off){n.off=0;if(n.ch.userData.owl)n.ch.userData.owl.visible=true}n.t+=dt;const d=NPCDEF[n.id];let mv=false,run=false;const dp=Math.hypot(P.x-n.x,P.z-n.z);
   if(n.talk>0)n.talk-=dt;
-  if(n.club)mv=clubGast(n,dt);else if(drinnen(n,dt))mv=bettMit(n)?bettGeh(n,dt):lebDrin(n,dt);
+  if(n.club)mv=clubGast(n,dt);else if(drinnen(n,dt))mv=n.bett&&n.bett.auf?false:bettMit(n)?bettGeh(n,dt):lebDrin(n,dt);
   else if(n.schau){drehZu(n,Math.atan2(n.schau[0]-n.x,n.schau[1]-n.z),1-Math.exp(-dt*3))}
   else if(P.in||NPCDEF[n.id].fixed&&!n.fest&&!n.heim){if(d.fixed){n.x=d.fixed[0];n.z=d.fixed[1]}if(dp<5&&!P.in)drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),Math.min(1,dt*5));else if(d.ry!==undefined)drehZu(n,d.ry,Math.min(1,dt*2))}
   else if(n.fest){// zum Lichterfest: den richtigen Weg über die Brücke nehmen
@@ -5051,7 +5101,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
   ms=Math.min(ms,PC?200:100);for(let n=Math.ceil(ms/50-.01),i=0;i<n;i++)update(ms/n/1000);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={NACHT,jackNacht,jackDate,jackTanz,clubZeit,imClub,TB,CB,tanzMit,NAHQ:()=>NAH,trinken,erwischt,konzert,jackReden,SZ,AU,FAHRT,kanuFahren,bootOrt,STORY,sturmSzene,abschiedSzene,amtSzene,hafenSzene,openAmt,completeStep,dialog,DLG,refreshBuildings,talkNPC,POS,openLaden,STLAD,NPCDEF,FURN,CL,ITEMS,thumb,stadtTaufen,stName,ortQ:()=>[PIER,STPIER],zoomSet:z=>{zoom=zoomT=z},CAMR,stadt,ST,FAHRT,kanuFahren,stadtBauen,stPf,STB,imSt,camSnapJetzt:()=>{camSnap=1},codeLesen,saveCode,openImport,startFest,FEST,dlgTap,openMap,riffTun,talkNPC,stefReden,stefJetzt,riffNeu,RIFF,pinAlle,openFoto,mkRahmen,FOTO,updQuest,openQuests,openBoard,ensureBoard,WETT,WT,wetterSoll,kindWaechst,openFreunde,bettMit,useFurn,NAH,nahSein,boden,decoSel,enterHouse,exitHouse,masse,GITTER,LEHN,findTarget,flushSave,ferien,leerSteht,vorHaus,trennen,HAUS:()=>FHAUS,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={UEBQ:()=>P.ueb,hinein,aufstehen,NACHT,jackNacht,jackDate,jackTanz,clubZeit,imClub,TB,CB,tanzMit,NAHQ:()=>NAH,trinken,erwischt,konzert,jackReden,SZ,AU,FAHRT,kanuFahren,bootOrt,STORY,sturmSzene,abschiedSzene,amtSzene,hafenSzene,openAmt,completeStep,dialog,DLG,refreshBuildings,talkNPC,POS,openLaden,STLAD,NPCDEF,FURN,CL,ITEMS,thumb,stadtTaufen,stName,ortQ:()=>[PIER,STPIER],zoomSet:z=>{zoom=zoomT=z},CAMR,stadt,ST,FAHRT,kanuFahren,stadtBauen,stPf,STB,imSt,camSnapJetzt:()=>{camSnap=1},codeLesen,saveCode,openImport,startFest,FEST,dlgTap,openMap,riffTun,talkNPC,stefReden,stefJetzt,riffNeu,RIFF,pinAlle,openFoto,mkRahmen,FOTO,updQuest,openQuests,openBoard,ensureBoard,WETT,WT,wetterSoll,kindWaechst,openFreunde,bettMit,useFurn,NAH,nahSein,boden,decoSel,enterHouse,exitHouse,masse,GITTER,LEHN,findTarget,flushSave,ferien,leerSteht,vorHaus,trennen,HAUS:()=>FHAUS,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
