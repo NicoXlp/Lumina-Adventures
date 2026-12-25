@@ -145,6 +145,10 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 #money b{font:800 19px/1 'Baloo 2',sans-serif}
 #phoneBtn{position:absolute;right:calc(12px + var(--sar));top:calc(8px + var(--sat));width:58px;height:58px;border-radius:50%;background:var(--wood);box-shadow:var(--woodS);display:grid;place-items:center}
 #phoneBtn svg{width:30px;height:30px}
+#mpK{position:absolute;right:calc(12px + var(--sar));top:calc(86px + var(--sat));width:50px;height:50px;border-radius:50%;background:#5a9fd0;border:3px solid #fff0d4;box-shadow:0 4px 0 #3b7299;display:grid;place-items:center;pointer-events:auto}#mpK.hide{display:none}#mpK.zu{background:#a99c88;box-shadow:0 4px 0 #857a68}#mpK svg{width:27px;height:27px}#mpK u{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;padding:0 4px;border-radius:99px;background:#e8433f;border:2px solid #fff6e4;color:#fff;font:800 12px/17px 'Baloo 2',sans-serif;text-decoration:none;text-align:center}#mpK u:empty{display:none}
+#mpN{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.mpl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;will-change:transform}.mpl b{font:800 14px/1 'Baloo 2',sans-serif;color:#5a3018;background:#fff6e4e8;border:2px solid #b8683a;border-radius:99px;padding:4px 10px 3px;white-space:nowrap}.mpl span{max-width:210px;font:700 14px/1.25 Nunito,sans-serif;color:#5a3018;background:#fffdf6;border:2px solid #ecca98;border-radius:16px;padding:7px 12px;text-align:center;overflow-wrap:anywhere;box-shadow:0 4px 10px rgba(80,50,10,.18)}.mpl span:empty{display:none}.mpl.ich{z-index:2}
+#mpF{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);z-index:58;background:var(--cream);border:4px solid #b8683a;border-radius:24px;padding:12px 16px 14px;box-shadow:0 10px 26px rgba(60,30,10,.35);text-align:center;color:var(--ink);font-weight:700;max-width:calc(100% - 24px)}#mpF p{margin:0}#mpF .akt{justify-content:center;flex-wrap:nowrap}#mpF.hide{display:none}
+.mpc{text-align:center}.mpc>b{display:block;font:800 34px/1.2 'Baloo 2',sans-serif;letter-spacing:3px;-webkit-user-select:all;user-select:all}.mpc .akt{justify-content:center}
 #phoneBtn .dot{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:#ff4f6d;border:3px solid #fff}
 #quest{position:absolute;left:calc(12px + var(--sal));top:calc(62px + var(--sat));max-width:min(290px,60cqw);background:rgba(255,246,228,.93);border:3px solid #b8683a;border-radius:18px 22px 17px 21px;padding:7px 13px 8px;box-shadow:0 3px 0 #8a4f29,0 8px 18px rgba(80,35,10,.2)}
 #quest small{display:block;font-size:11.5px;color:var(--teal);font-weight:900;letter-spacing:.02em}
@@ -175,11 +179,14 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 <div id="hud" class="hide">
   <div id="tl"><div class="pill" id="clock"><b id="ctime">12:00</b><span id="cdate"></span></div><div class="pill" id="money"><i class="coin"></i><b id="mval">0</b></div></div>
   <button id="phoneBtn" aria-label="Muschelfon öffnen"><svg viewBox="0 0 24 24" fill="#ffd9b8" stroke="#fff3d8" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.5c5 2.2 7.5 6 7.5 10.5 0 4.4-3.3 8.3-7.5 8.5-4.2-.2-7.5-4.1-7.5-8.5C4.5 8.5 7 4.7 12 2.5z"/><path d="M12 6v14M12 11l-3-2.5M12 15l3.2-2.8" fill="none" stroke="#c9683f" stroke-width="1.8" stroke-linecap="round"/></svg><i class="dot hide" id="pdot"></i></button>
+  <button id="mpK" class="hide" aria-label="Besuch"><svg viewBox="0 0 24 24" fill="none" stroke="#fff3d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.500c.4-4 2.700-6 6-6s5.600 2 6 6"/><circle cx="16.800" cy="9.200" r="2.500"/><path d="M17 14c2.600 0 4.200 1.700 4.600 4.700"/></svg><u></u></button>
   <div id="quest"></div>
   <div id="joy"><div id="knob"></div></div>
   <div id="keys"><span><kbd>W A S D</kbd>Laufen</span><span><kbd>Umschalt</kbd>Rennen</span><span><kbd>Leertaste</kbd>Aktion</span><span><kbd>Maus ziehen</kbd>Umsehen</span><span><kbd>Mausrad</kbd>Zoomen</span><span><kbd>Tab</kbd>Muschelfon</span><span><kbd>F1</kbd>Alle Tasten</span></div>
   <div id="actWrap"><div id="actLbl"></div><button id="btnA" aria-label="Aktion">A</button></div>
 </div>
+<div id="mpN"></div>
+<div id="mpF" class="hide"></div>
 <div id="toasts"></div>
 <div id="bang" class="hide">!</div>
 
@@ -359,7 +366,7 @@ textarea.code{max-width:100%;width:100%;font:600 13px/1.18 ui-monospace,Menlo,mo
 </style>
 <style>
 /* PC: Maus und Tastatur statt Joystick */
-.pc #hud>*,.pc #dlg,.pc #deco,.pc #toasts,.pc .sh-in,.pc #tBtns{zoom:var(--ui,1)}
+.pc #hud>*,.pc #dlg,.pc #deco,.pc #toasts,.pc #mpF,.pc .sh-in,.pc #tBtns{zoom:var(--ui,1)}
 .pc #joy{display:none}.pc.finger #joy{display:block}.pc.finger #keys{display:none}
 .pc #touch{cursor:grab}.pc #touch.zieh{cursor:grabbing}
 .pc button,.pc [data-i],.pc .chip,.pc #quest{cursor:pointer}

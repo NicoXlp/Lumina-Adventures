@@ -22,6 +22,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Dein Haustier](#dein-haustier)
 - [Läden und Taler](#läden-und-taler)
 - [Das Muschelfon](#das-muschelfon)
+- [Multiplayer](#multiplayer)
 - [Tag und Nacht](#tag-und-nacht)
 - [Jahreszeiten und Wetter](#jahreszeiten-und-wetter)
 - [Spielstand und Einstellungen](#spielstand-und-einstellungen)
@@ -363,6 +364,17 @@ Dein Handy auf der Insel:
 | Optionen | Grafik, Ton und Spielstand |
 | Hilfe | Steuerung und Tipps |
 
+## Multiplayer
+
+Im Muschelfon öffnet „Multiplayer“ die eigene Insel oder bringt dich zu Freunden. Beide müssen dafür gerade spielen.
+
+- **Besuch empfangen:** „Insel öffnen“ erzeugt einen Insel-Code zum Verschicken. Bis zu drei Freunde können gleichzeitig kommen, und bei jedem entscheidest du selbst, ob du aufmachst. Der Code gilt, bis du die Insel schließt oder das Spiel neu lädst.
+- **Freunde besuchen:** Code eingeben, anklopfen, los. Deine Figur, deine Kleidung und dein Haustier kommen mit, dein eigener Spielstand bleibt währenddessen unberührt.
+- **Helfen:** Besucher können sammeln, Bäume schütteln, angeln, gießen, ernten und Holz hacken. Alles landet im Rucksack des Gastgebers, und der Besuch bekommt dafür bis zu 500 Taler am Tag. Bäume fällen geht nur, wenn der Gastgeber zustimmt. Umbauen oder mitnehmen kann ein Besuch nichts.
+- **Reden und Gesten:** kurze Nachrichten als Sprechblase, dazu Winken, Tanzen, Hüpfen und Herzen.
+
+**Datenschutz:** Die Geräte sind nie direkt miteinander verbunden, deshalb sieht kein Spieler die Internetadresse des anderen. Alle Nachrichten laufen verschlüsselt (AES-GCM, Schlüssel aus dem Insel-Code) über einen kostenlosen öffentlichen Nachrichtendienst (EMQX, ersatzweise HiveMQ). Der Dienst selbst kann die Inhalte nicht lesen, kennt aber wie jeder Internetdienst die Adressen der verbundenen Geräte. Weil er öffentlich und kostenlos ist, kann er auch einmal ausfallen. Gib den Code nur Menschen, denen du vertraust.
+
 ## Tag und Nacht
 Auf Lumina ist es immer so spät wie bei dir. Morgens, mittags und abends ändern sich Himmel, Wolken und Licht. Nachts steht der Mond am Himmel. Nachts funkeln Sterne und Glühwürmchen, Laternen und Fenster leuchten, und der reparierte Leuchtturm strahlt warm über die Insel.
 
@@ -391,7 +403,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - Reines HTML und JavaScript, keine Build-Schritte
 - 3D mit three.js r128 (MIT-Lizenz, siehe `LICENSE-three.txt`)
 - Schriften Baloo 2 und M PLUS Rounded 1c liegen im Projekt (SIL Open Font License, siehe `fonts/LICENSE-fonts.txt`)
-- Beim Spielen wird nichts von fremden Servern geladen
+- Beim Spielen wird nichts von fremden Servern geladen; nur für den Multiplayer verbindet sich das Spiel mit einem Nachrichtendienst (siehe [Multiplayer](#multiplayer))
 - Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso die Musik und die meisten Geräusche
 - Die Schritte auf Stein, Wiese und Holz sind echte Aufnahmen
 
