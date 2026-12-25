@@ -226,6 +226,8 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 
 **Eine Nacht mit Jack** kostet 500 Taler. Die Nacht selbst wird nur angedeutet. Bist du in einer Beziehung, ist das ein Seitensprung: Nach dem ersten und zweiten Mal wird dein Schatz misstrauisch und eure Liebe sinkt. Nach dem dritten Mal trennt sich dein Schatz enttäuscht von dir. Seid ihr verheiratet, lasst ihr euch scheiden. Deine Kinder bleiben bei dir.
 
+**Zu dritt mit Jack:** Du kannst deinen Schatz auch vorher fragen und die Nacht zu dritt verbringen, im Club oder bei euch zu Hause. Dein Schatz sagt nur Ja, wenn eure Liebe auf der höchsten Stufe ist. Dann ist es kein Seitensprung, und auch diese Nacht wird nur angedeutet.
+
 ## Das Amtszelt
 Im Lauf der Geschichte übernimmst du das Amt von Holm. Sein Zelt am Hauptplatz wird zum Amtszelt. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
 
