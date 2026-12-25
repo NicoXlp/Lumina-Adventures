@@ -3,6 +3,7 @@
 'use strict';
 // ================= Helfer =================
 const $=s=>document.querySelector(s);
+Math.hypot=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c);// die eingebaute Fassung ist um ein Vielfaches langsamer; hier reichen zwei oder drei Werte
 const TAU=Math.PI*2,PI=Math.PI;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -399,7 +400,10 @@ const PATHS=[
 const PBOX=PATHS.map(p=>[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))]);
 const pathD=(x,z)=>{if(x<-200)return Math.max(0,1.1-stPf(x,z));let d=9;PATHS.forEach((p,i)=>{const b=PBOX[i];if(Math.max(b[0]-x,x-b[1],b[2]-z,z-b[3])<d)d=Math.min(d,polyD(x,z,p))});return d};
 function n2(x,z){return Math.sin(x*.35+Math.cos(z*.27))*.5+Math.sin(z*.31+x*.13)*.5}
-function hAt(x,z){if(x<-200)return stH(x,z);const e=edgeI(x,z);const pf=sstep(5,8,Math.hypot(x,z+1.5))*sstep(.6,2,pathD(x,z));let h;const nz=n2(x,z)*.07*pf;if(e>3.4)h=LAND+nz;else{const k=cliffK(Math.atan2(z,x)),t=clamp(e/3.4,0,1),bh=e>0?.04+(LAND-.04)*t*t*(3-2*t)+(t>.8?nz*(t-.8)*5:0):Math.max(-2.6,.04+e*.42),ch=e>.6?LAND+nz*sstep(.6,1.6,e):e>.12?lerp(-.7,LAND,(e-.12)/.48):Math.max(-2.6,-.7+(e-.12)*.6);h=lerp(bh,ch,k)}
+// Figuren und Tiere fragen dieselbe Stelle immer wieder ab: letzte Ergebnisse merken
+const HM=new Float64Array(6144).fill(NaN);
+function hAt(x,z){const i=((x*7919+z*104729)*64&2047)*3;if(HM[i]===x&&HM[i+1]===z)return HM[i+2];const h=hNeu(x,z);HM[i]=x;HM[i+1]=z;return HM[i+2]=h}
+function hNeu(x,z){if(x<-200)return stH(x,z);const e=edgeI(x,z);const pf=sstep(5,8,Math.hypot(x,z+1.5))*sstep(.6,2,pathD(x,z));let h;const nz=n2(x,z)*.07*pf;if(e>3.4)h=LAND+nz;else{const k=cliffK(Math.atan2(z,x)),t=clamp(e/3.4,0,1),bh=e>0?.04+(LAND-.04)*t*t*(3-2*t)+(t>.8?nz*(t-.8)*5:0):Math.max(-2.6,.04+e*.42),ch=e>.6?LAND+nz*sstep(.6,1.6,e):e>.12?lerp(-.7,LAND,(e-.12)/.48):Math.max(-2.6,-.7+(e-.12)*.6);h=lerp(bh,ch,k)}
  const er=riverE(x,z);if(er<.08){const hr=er>-.22?lerp(h,-.95,sstep(.08,-.22,er)):Math.max(-1.25,-.95+(er+.22)*.25);if(hr<h)h=hr}
  if(e>1.5)h+=platH(x,z);return h}// der Plateaurand reicht im Osten bis nah an die Küste
 const PLAT={x:14,z:13.6},RAMPU=(()=>{const l=Math.hypot(-1,-.15);return[-1/l,-.15/l]})();
@@ -433,6 +437,27 @@ const RX=400,RZ=0;// Innenraum
 // ================= Renderer & Szene =================
 const cv=$('#gl');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+// ---------- Speicher sparen ----------
+// iPad und iPhone beenden Seiten, die zu viel Speicher belegen. Zwei Wege, ohne dass sich am Bild etwas ändert:
+// 1. teilen: Gebäude mit gleicher Form legen Punkte, Richtungen und Dreiecke nur einmal ab.
+// 2. frei: Liegt eine feste Form auf der Grafikkarte, wird die zweite Kopie im Arbeitsspeicher aufgegeben. Braucht sie doch noch jemand, kommt sie von dort zurück.
+const SPAR={gl:R.getContext(),wem:new WeakMap(),reg:new Map(),neu:null,
+ an(){const T=this,gl=T.gl;if(!gl.getBufferSubData)return;const cb=gl.createBuffer,db=gl.deleteBuffer;gl.createBuffer=function(){return T.neu=cb.call(gl)};
+  gl.deleteBuffer=function(b){const a=b&&T.wem.get(b);if(a&&a._gl===b){if(a._weg)a.array;a._gl=null}return db.call(gl,b)};
+  const f=function(){this._gl=T.neu;T.wem.set(T.neu,this)};Object.defineProperty(THREE.BufferAttribute.prototype,'onUploadCallback',{get:()=>f,set(){}})},
+ weg(a){const gl=this.gl,A=a.array,Art=A.constructor,n=A.length;a._weg=true;Object.defineProperty(a,'array',{configurable:true,enumerable:true,
+  get(){const B=new Art(n);if(!gl.isContextLost()&&a._gl){gl.bindBuffer(gl.COPY_READ_BUFFER,a._gl);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,B);gl.bindBuffer(gl.COPY_READ_BUFFER,null)}this.array=B;return B},
+  set(v){a._weg=false;a._halt=(a._halt|0)+1;Object.defineProperty(a,'array',{configurable:true,enumerable:true,writable:true,value:v})}})},
+ frei(w){let n=0;const pr=a=>{if(a&&a._gl&&!a._weg&&!(a._halt>5)&&/* ständig gebrauchte bleiben hier */!a.isInterleavedBufferAttribute&&a.version===0&&a.usage===THREE.StaticDrawUsage&&a.array.byteLength>16e3){n+=a.array.byteLength;this.weg(a)}};
+  w.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.basis||o.geometry;if(g.lod===undefined||g.fein)return;/* Figuren und Tiere verformen sich, ihre Punkte bleiben greifbar */const q=LOD.Q.get(g.index||g.attributes.position);if(q&&!q.r)return;/* wird noch vereinfacht */for(const k in g.attributes)pr(g.attributes[k]);pr(g.index);for(const l of g.lod||[])pr(l.index)});return n},
+ schl(k,A){const I=new Int32Array(A.buffer,A.byteOffset,A.byteLength>>2);let a=5381,b=52711;for(let i=0;i<I.length;i++){a=Math.imul(a^I[i],16777619);b=Math.imul(b,31)+I[i]|0;a^=a>>>15}return k+A.constructor.name+A.length+':'+a+':'+b},
+ teilen(w){if(!TOUCH||typeof WeakRef!=='function')return;w.traverse(o=>{const g=o.isMesh&&o.geometry;if(!g||g.basis||g.lod!==undefined||g.fein||g.teilt||g.groups.length||!g.index)return;g.teilt=true;
+   const hol=(k,a)=>{if(!a||a.isInterleavedBufferAttribute||a.version||a.array.byteLength<2e4||a.array.byteLength%4)return a;const s=this.schl(k,a.array),q=this.reg.get(s),b=q&&q.deref();if(b&&!b.version&&b.itemSize===a.itemSize&&b.normalized===a.normalized){if(b!==a)b.teil++;return b}a.teil=1;this.reg.set(s,new WeakRef(a));return a};
+   for(const k in g.attributes){const a=g.attributes[k],b=hol(k,a);if(b!==a)g.setAttribute(k,b)}
+   const P=g.attributes.position,N=g.attributes.normal;if(P.teil&&N&&N.teil){P.nr=P.nr||++this.nr;N.nr=N.nr||++this.nr;const I=hol('i'+P.nr+'_'+N.nr+'_',g.index);if(I!==g.index)g.setIndex(I)}})},nr:0,
+ // Vor dem Wegwerfen: Was andere noch brauchen, bleibt liegen
+ los(g){if(!g.teilt)return;const L=[g,...(g.lod||[]).filter(l=>l!==g)];for(const k in g.attributes){const a=g.attributes[k];if(a.teil&&--a.teil>0)for(const l of L)l.deleteAttribute(k)}if(g.index&&g.index.teil&&--g.index.teil>0)g.setIndex(null)}};
+if(TOUCH){SPAR.an();setInterval(()=>{if(BOOT.ok&&!document.hidden&&!R.getContext().isContextLost())SPAR.frei(scene)},9000)}
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.94;
 {const rb=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,o,q){(g.basis||g).oben=true;rb.call(R,c,s,g,m,o,q)}}
 R.debug.checkShaderErrors=false;// Prüfen hält das Laden an
@@ -1387,7 +1412,7 @@ function bake(g,roh){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().i
  {const a=[...B].filter(([,b])=>b.l),q=a.find(([,b])=>b.mat.side===THREE.DoubleSide&&!b.fest),z=a.find(([,b])=>b.mat.side===THREE.FrontSide&&!b.fest);if(q&&z&&q[1].i.length+z[1].i.length<9e4){const A=q[1],E=z[1],n=A.p.length/3;for(const k of['p','n','u','c','l'])for(const v of E[k])A[k].push(v);for(const v of E.i)A.i.push(v+n);A.cast=A.cast||E.cast;B.delete(z[0])}}
  B.forEach(b=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));q.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));if(b.l)q.setAttribute('lage',new THREE.BufferAttribute(new Uint8Array(b.l),4));q.setIndex(b.i);if(b.fest)q.lod=null;/* gemusterter Stoff: immer dieselbe Fassung */const m=mesh(q,b.mat,0,0,0,b.cast);m.userData.baked=1;g.add(m)});
  rest.forEach(o=>g.add(o));return g}
-const freeBaked=g=>g.traverse(o=>{if(o.userData.baked)(o.geometry.basis||o.geometry).dispose()});
+const freeBaked=g=>g.traverse(o=>{if(o.userData.baked){const q=o.geometry.basis||o.geometry;SPAR.los(q);q.dispose()}});
 const BK={};
 // einmal bauen, danach nur noch Kopien mit gemeinsamer Geometrie
 function baked(key,build){if(!BK[key]){const g=new THREE.Group();build(g);bake(g);BK[key]=g}const o=new THREE.Group();BK[key].children.forEach(c=>{const m=c.clone();m.userData={};o.add(m)});return o}
@@ -2715,7 +2740,7 @@ function staticCol(){col=col.filter(c=>!c.b);
 // Der Briefkasten gehört zum Haus: neben dem Weg, notfalls auf einem freien Platz daneben
 let POSTP=null;function postPlatz(){const [x,z]=POS.house,c=Math.cos(.16),s=Math.sin(.16);for(const [a,b] of[[1.2,2.55],[-1.25,2.95],[2.1,3.05],[-2.1,3.1],[1.3,3.5]]){const X=x+a*c+b*s,Z=z-a*s+b*c;if(!W.placed.some(p=>p.where==='out'&&Math.abs(p.x-X)<p.w/2+.3&&Math.abs(p.z-Z)<p.d/2+.3)&&!col.some(q=>!q.b&&Math.hypot(q.x-X,q.z-Z)<q.r+.35)&&!S.outdoor.some(o=>cellsFor(o.x,o.z,FURN[o.id].fp,o.r).c.some(q=>Math.hypot(q[0]-X,q[1]-Z)<.75)))return[X,Z]}return null}
 function putHome(){for(const k of['home','post'])if(W.bld[k]){world.remove(W.bld[k]);freeBaked(W.bld[k]);delete W.bld[k]}W.smoke=W.smoke.filter(q=>q[3]!=='home');bldPut('home',S.built.house?mkHaus():mkTent('#e06a3c','#fff0d4'),POS.house[0],POS.house[1],.16);POSTP=S.built.house?postPlatz():null;if(POSTP)bldPut('post',mkPost(S.haus.post),POSTP[0],POSTP[1],.16);staticCol()}
-const bldPut=(k,o,x,z,ry=0)=>{o.position.set(x,k==='board'?PLATZ:hAt(x,z),z);o.rotation.y=ry;world.add(o);W.bld[k]=o;if(o.userData.smoke)W.smoke.push([x+o.userData.smoke[0]*Math.cos(ry)+o.userData.smoke[2]*Math.sin(ry),o.position.y+o.userData.smoke[1],z-o.userData.smoke[0]*Math.sin(ry)+o.userData.smoke[2]*Math.cos(ry),k])};
+const bldPut=(k,o,x,z,ry=0)=>{o.position.set(x,k==='board'?PLATZ:hAt(x,z),z);o.rotation.y=ry;SPAR.teilen(o);world.add(o);W.bld[k]=o;if(o.userData.smoke)W.smoke.push([x+o.userData.smoke[0]*Math.cos(ry)+o.userData.smoke[2]*Math.sin(ry),o.position.y+o.userData.smoke[1],z-o.userData.smoke[0]*Math.sin(ry)+o.userData.smoke[2]*Math.cos(ry),k])};
 function refreshBuildings(){
  for(const k in W.bld){world.remove(W.bld[k]);freeBaked(W.bld[k])}W.bld={};W.smoke=[];
  const put=bldPut;
@@ -5388,7 +5413,7 @@ const fps=()=>S&&S.fps===30||TAKT.halb?30:60;// Bildrate aus den Optionen; schaf
 const TAKT={K:PC?[1,.85,.72,.6,.5,.42]:[1,.85,.72,.6],i:0,b:[],weg:40,ref:0,gut:0,warte:90,fest:false,soll:-1,halb:false,lang:0,sum:0,m:0,zeit:0,eng:0,unten:0,seit:1e9,K0:'mobileCrossing.takt',uhr:0,flott:0,ab:0,pause:6e4,mL:0,probe:false};
 // Grafikkarte am PC: 0 stark oder unbekannt, 1 eingebaut im Prozessor, 2 gar keine (der Browser rechnet alles selbst)
 const GRAFIK={n:'',art:0},OHNEKARTE='<b>Dein Browser nutzt die Grafikkarte nicht.</b> Darum ruckelt das Spiel. Schalte in den Browser-Einstellungen unter „System“ die <b>Grafik- bzw. Hardwarebeschleunigung</b> ein und starte den Browser neu.';if(PC)try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');GRAFIK.n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'');GRAFIK.art=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GRAFIK.n)?2:/intel(?!.*\barc\b)|radeon(\(tm\))? (vega|r\d|graphics)|mali|adreno|powervr/i.test(GRAFIK.n)?1:0}catch(e){}
-try{const [q,i,h]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.h0=h&&Math.abs(Date.now()-h)<12e5;TAKT.i0=clamp(+i||0,0,TAKT.K.length-1)}catch(e){} // zuletzt passende Schärfe: spart das Umschalten nach jedem Start
+try{const [q,i,h]=(localStorage.getItem(TAKT.K0)||'').split(':');TAKT.q0=q;TAKT.h0=h&&Math.abs(Date.now()-h)<12e5;TAKT.i0=clamp(+i||0,0,5)}catch(e){} // zuletzt passende Schärfe: spart das Umschalten nach jedem Start
 function taktNeu(){Object.assign(TAKT,{i:0,weg:40,ref:0,gut:0,warte:90,eng:0,unten:0,seit:1e9,fest:false,soll:-1,halb:false,probe:false,pause:6e4,lang:0,sum:0});TAKT.b.length=0;taktMerk()}
 function taktMerk(){try{localStorage.setItem(TAKT.K0,qNow()+':'+TAKT.i+(TAKT.halb?':'+Date.now():''))}catch(e){}}
 const zoomt=()=>ptrs.size>1||camEilt;// Umschalten kostet kurz Zeit, deshalb nie mitten im Zoomen
@@ -5414,12 +5439,14 @@ function takt(ms){const T=TAKT;if(T.fest)return;
    if(!gedrosselt()&&T.uhr-T.ab>T.pause&&P.mv<.3){T.halb=false;T.probe=true;T.weg=4;return}
    if(!gedrosselt()&&T.i&&T.mL*(T.K[T.i-1]/T.K[L])**2>29)return}
   if(T.i>T.unten&&++T.gut>=T.warte&&m<Z*1.08&&P.mv<.3){if(!T.halb)T.warte=Math.min(T.warte*2,600);T.seit=0;taktSetz(T.i-1)}}}
-function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow();LOD.px=q==='akku'?1.2:[.54,.8,1.25,1.8][Math.min(3,TAKT.i)];
+// iPad: Der große Bildschirm hätte bei gleicher Schärfe doppelt so viele Bildpunkte wie ein iPhone. Er bekommt ein eigenes Maß und feinere Stufen, die alle wirken
+const gross=()=>{if(PC)return false;const [w,h]=viewSize();return w*h>5.5e5},STUFEN={ultra:[1,.9,.8,.71,.63,.56],hoch:[1,.9,.8,.7],akku:[1,.9,.8]},KLEIN=TAKT.K;
+function applyQ(){const dpr=window.devicePixelRatio||1;const q=qNow(),G=gross();TAKT.K=G?STUFEN[q]:KLEIN;TAKT.i=Math.min(TAKT.i,TAKT.K.length-1);LOD.px=(G?1.6:1)*(q==='akku'?1.2:[.54,.8,1.25,1.8][Math.min(3,TAKT.i)]);
  // Große Bildschirme: feste Obergrenze an Bildpunkten, sonst wären es in 4K fünfmal so viele wie am Handy
  if(PC){const [w,h]=viewSize();R.setPixelRatio(Math.min(dpr,2,Math.sqrt((q==='ultra'?5.2e6:q==='hoch'?2.4e6:1e6)/(w*h||1)))*TAKT.K[TAKT.i]);onResize();return}
  // iPhone: Mit Kantenglättung sind 2,5 Bildpunkte je Punkt nicht von 3 zu unterscheiden, sparen aber ein Drittel der Arbeit
- // iPad: Der große Bildschirm hätte mehr als doppelt so viele Bildpunkte wie ein iPhone. Mit Kantenglättung reicht etwas weniger, dafür läuft es ruhig
- const [w,h]=viewSize(),g=Math.sqrt((q==='ultra'?4.2e6:2.6e6)/(w*h||1));R.setPixelRatio(q==='akku'?Math.min(dpr,1.25):Math.max(Math.min(dpr,q==='ultra'?2.5:2,g)*TAKT.K[TAKT.i],Math.min(dpr,1.25)));onResize()}
+ const [w,h]=viewSize(),g=Math.sqrt((q==='ultra'?3.3e6:q==='hoch'?2.2e6:1.5e6)/(w*h||1));if(G){R.setPixelRatio(Math.max(Math.min(dpr,g)*TAKT.K[TAKT.i],1));onResize();return}
+ R.setPixelRatio(q==='akku'?Math.min(dpr,1.25):Math.max(Math.min(dpr,q==='ultra'?2.5:2)*TAKT.K[TAKT.i],Math.min(dpr,1.25)));onResize()}
 let lastW=0,lastH=0,lvhP=null;const RS={w:0,h:0,r:0};// zuletzt gesetzte Bildgröße: gleiche Größe nicht noch einmal setzen, das leert das Bild
 // iOS-Fehler: Web-Apps vom Home-Bildschirm bekommen ein zu kurzes Fenster; der Streifen darunter wird mit den Farben des angrenzenden Bildrands gefüllt
 const SF={t:0,f:-1e5,busy:false};
@@ -5554,7 +5581,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
  await step(.05);applyQ();await step(.1);spawnNature();baumStand();await step(.2);refreshBuildings();await step(.25);raumAuf('eg');refreshPlaced();staticColPlaced();refreshRoom();if(S.pos[0]<-200&&!S.kanu)S.pos=[0,4];if(S.kanu){stadtBauen();GM.warm=1}rebuildPlayer();ensureBoard();for(let i=0;i<8;i++)spawnBfly();respawn();
  if(Math.hypot(S.pos[0],S.pos[1]-BRUNNEN.z)<BRUNNEN.r+.4)S.pos=[0,4];P.ch.position.set(S.pos[0],gY(S.pos[0],S.pos[1]),S.pos[1]);await step(.3);
  // Erstes Bild schon hinter dem Dreh-Hinweis zeichnen, damit nach dem Drehen nichts mehr laden muss
- update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
+ SPAR.teilen(world);SPAR.teilen(stadt);update(.016);await buildPrograms();await warmUp();onResize();R.render(scene,cam);strip();await gpuDone();
  LOD.alles(scene);GM.warm=0;if(PC){const iv=setInterval(()=>{if(KEYH.lauf>6){$('#keys').classList.add('weg');clearInterval(iv)}},500)}
  let last=performance.now(),faellig=0,roh=last;if(TAKT.q0===qNow()&&TAKT.i0)TAKT.i=TAKT.i0;else if(GRAFIK.art&&TAKT.q0!==qNow())TAKT.i=GRAFIK.art===2?TAKT.K.length-1:2;if(TAKT.h0&&TAKT.q0===qNow()&&S&&S.fps!==30){TAKT.halb=true;TAKT.warte=4;TAKT.mL=24}if(TAKT.i)applyQ();
  // Bilder im festen Takt von 30 oder 60 je Sekunde. Kleine Schwankungen der Zeitmessung werden geglättet, damit Bewegungen gleichmäßig laufen
@@ -5564,7 +5591,7 @@ async function boot(data){if(started)return;started=true;safeMark(SAFE.n+1);orie
   ms=Math.min(ms,PC?200:100);for(let n=Math.ceil(ms/50-.01),i=0;i<n;i++)update(ms/n/1000);R.render(scene,cam);stripFill(now)};requestAnimationFrame(loop);
  titleButtons();BOOT.ok=true;MP.gast?mpAnkunft():mpWieder();$('#oops').classList.add('hide');setTimeout(()=>{if(!R.getContext().isContextLost())safeOk()},8000);
  // Debug-Zugriff für Tests
- window.__mc={MP,mpPost,openBesuch,mpOeffnen,mpSuchen,mpHeim,mpCodeLesen,mpRein,umfallen,openAtelier,openDesign,openMalen,dsCode,dsLesen,dsAn,dsBild,DSSTK,dsNeuId,nachtFrage,clubNacht,trioTreff,beiJack,AB,abDecke,DUO,chance,aktionen,bez,wieder,exVon,beziehungEnde,abendLos,UEBQ:()=>P.ueb,hinein,aufstehen,NACHT,jackNacht,jackDate,jackTanz,clubZeit,imClub,TB,CB,tanzMit,NAHQ:()=>NAH,trinken,erwischt,konzert,jackReden,SZ,AU,FAHRT,kanuFahren,bootOrt,STORY,sturmSzene,abschiedSzene,amtSzene,hafenSzene,openAmt,completeStep,dialog,DLG,refreshBuildings,talkNPC,POS,openLaden,STLAD,NPCDEF,FURN,CL,ITEMS,thumb,stadtTaufen,stName,ortQ:()=>[PIER,STPIER],zoomSet:z=>{zoom=zoomT=z},CAMR,stadt,ST,FAHRT,kanuFahren,stadtBauen,stPf,STB,imSt,camSnapJetzt:()=>{camSnap=1},codeLesen,saveCode,openImport,startFest,FEST,dlgTap,openMap,riffTun,talkNPC,stefReden,stefJetzt,riffNeu,RIFF,pinAlle,openFoto,mkRahmen,FOTO,updQuest,openQuests,openBoard,ensureBoard,WETT,WT,wetterSoll,kindWaechst,openFreunde,bettMit,useFurn,NAH,nahSein,boden,decoSel,enterHouse,exitHouse,masse,GITTER,LEHN,findTarget,flushSave,ferien,leerSteht,vorHaus,trennen,HAUS:()=>FHAUS,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
+ window.__mc={TAKT,SPAR,MP,mpPost,openBesuch,mpOeffnen,mpSuchen,mpHeim,mpCodeLesen,mpRein,umfallen,openAtelier,openDesign,openMalen,dsCode,dsLesen,dsAn,dsBild,DSSTK,dsNeuId,nachtFrage,clubNacht,trioTreff,beiJack,AB,abDecke,DUO,chance,aktionen,bez,wieder,exVon,beziehungEnde,abendLos,UEBQ:()=>P.ueb,hinein,aufstehen,NACHT,jackNacht,jackDate,jackTanz,clubZeit,imClub,TB,CB,tanzMit,NAHQ:()=>NAH,trinken,erwischt,konzert,jackReden,SZ,AU,FAHRT,kanuFahren,bootOrt,STORY,sturmSzene,abschiedSzene,amtSzene,hafenSzene,openAmt,completeStep,dialog,DLG,refreshBuildings,talkNPC,POS,openLaden,STLAD,NPCDEF,FURN,CL,ITEMS,thumb,stadtTaufen,stName,ortQ:()=>[PIER,STPIER],zoomSet:z=>{zoom=zoomT=z},CAMR,stadt,ST,FAHRT,kanuFahren,stadtBauen,stPf,STB,imSt,camSnapJetzt:()=>{camSnap=1},codeLesen,saveCode,openImport,startFest,FEST,dlgTap,openMap,riffTun,talkNPC,stefReden,stefJetzt,riffNeu,RIFF,pinAlle,openFoto,mkRahmen,FOTO,updQuest,openQuests,openBoard,ensureBoard,WETT,WT,wetterSoll,kindWaechst,openFreunde,bettMit,useFurn,NAH,nahSein,boden,decoSel,enterHouse,exitHouse,masse,GITTER,LEHN,findTarget,flushSave,ferien,leerSteht,vorHaus,trennen,HAUS:()=>FHAUS,rebuildPlayer,spawnBfly,openMuster,fundTun,coleReden,coleJetzt,fundNeu,WZ,swing,setTool,fishCast,fishEnd,openHaus,ausbauen,raumWechsel,raumAuf,RAKT:()=>RAKT,RAUM:()=>RAUM,mkHaus,mkPost,mkTuer,dachSlope,mkLuke,hausProbe,putHome,POSTP:()=>POSTP,tueren,openKueche,kochen,speisen,ernten,thumb,useFurn,GEM,mkBeet,mkSpeise,mkFurn,mkSaat,mkStumpf,mkKeim,mkSonne,mkLavendel,mkFlor,mkTool,faellen,stumpfWeg,updSaat,pflanzOk,pflanzen,keimSehen,openFlor,netzNeu,IN,TRITT,bodenArt,fussTritt,schrittKlang,AU,auInit,TRITTB,wandTiefe,anDieWand,eng,netz,begeh,zelle,kopfR,abstand,meldungen,wegSuche,sicht,feld,form,placed:()=>W.placed,DECO,updDeco,collideT:collide,GRAFIK,taktNeu,taktJetzt,LOD,fps,openSettings,SICHT,gY,aufP,aufS,aufWand,AUFWEG,bez,plusF,plusL,openFreunde,openProfil,aktionen,passt,openOris,kinderwunsch,updFamilie,hochzeit,nacht,NACHT,HOCH,geburt,heimNeu,refreshNPCs,wohnt,DLG,dlgTap,schritt:update,mkLog,mkFruit,mkFish,mkBfly,mkShell,mkFurn,LICHT,updLicht,camT,updAmbient,TAKT,takt,taktRoh,applyQ,cam,R,flyOwl,hAt,pathD,scene,animChar,buildPet,buildOwlPet,animPet,animOwl,pressTarget:()=>TGT,collide,walkE,onBridge,edge,PIER:()=>PIER,FISHT:()=>TGT,isPaused:()=>PAUSED,refreshBuildings,refreshPlaced,staticColPlaced,CAMR,refreshPets,shoot,buildChar,V3,openSalon,hairThumb,addHair,NPCDEF,S:()=>S,P,W,GM,FISH,FEST,decoPlace,openBoard,pressA,openPhone,openShop,openWardrobe,openQuests,openMap,openInv,decoStart,thumb,give,enterHouse,exitHouse,startFest,talkNPC,STORY};
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(d=>boot(d&&d.v===1?d:null));else boot(null);
