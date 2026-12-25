@@ -13,6 +13,8 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Steuerung](#steuerung)
 - [Was du auf der Insel machen kannst](#was-du-auf-der-insel-machen-kannst)
 - [Die Geschichte](#die-geschichte)
+- [Das Festland](#das-festland)
+- [Das Amtszelt](#das-amtszelt)
 - [Die Bewohner](#die-bewohner)
 - [Freundschaft, Liebe und Familie](#freundschaft-liebe-und-familie)
 - [Haus und Deko](#haus-und-deko)
@@ -163,7 +165,7 @@ Alles, was du schon einmal gefangen hast, steht in deiner **Sammlung**.
 - **Nachbarn:** Auch Dawson, Mira, Bruno und Pip bitten dich im Gespräch ab und zu um etwas.
 
 ## Die Geschichte
-Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles heran. Dein aktueller Auftrag steht immer auf dem Bildschirm.
+Die Hauptgeschichte hat 23 Kapitel und führt dich nach und nach an alles heran. Dein aktueller Auftrag steht immer auf dem Bildschirm.
 
 <details>
 <summary><b>Alle Kapitel anzeigen (verrät die Handlung)</b></summary>
@@ -179,9 +181,36 @@ Die Hauptgeschichte hat zehn Kapitel und führt dich nach und nach an alles hera
 | 7. Ein Willkommensgruß | Mira 5 Blumen bringen | Strohhut, Bruno zieht ein |
 | 8. Das alte Leuchtfeuer | 20 Stein, 10 Holz und 5 Muscheln bringen | der Leuchtturm leuchtet wieder |
 | 9. Das Lichterfest | Mit Holm das Fest starten | Feuerwerk, Festkrone, Festgewand, Sternlaterne, Flechtzopf, 3.000 Taler, Pip zieht ein |
-| 10. Freies Inselleben | Spiel weiter, so lange du magst | – |
+| 10. Ein Licht in der Ferne | Holms altes Kanu am Steg ansehen | 400 Taler |
+| 11. Das Leck im Kanu | Bruno 20 Holz und 6 Unkraut bringen | 500 Taler |
+| 12. Ein neuer Anstrich | Mira 8 Blumen und 4 Muscheln bringen | 500 Taler |
+| 13. Leinen los! | 5 Früchte und 2 Fische oder Meerestiere als Proviant dabeihaben | 600 Taler, das Kanu fährt zum Festland |
+| 14. Ein Brief für Jonna | Zum Festland fahren und Jonna Holms Brief bringen | 800 Taler |
+| 15. Vier Türen, vier Namen | Edda, Valentin, Rosalie und Theo kennenlernen | 600 Taler, 2 Fischbrötchen |
+| 16. Tische für alle | Edda 25 Holz und 10 Stein bringen | 700 Taler, Schaukelstuhl |
+| 17. Der Duft von früher | Rosalie 6 Weizen und 4 Äpfel bringen | 700 Taler, Gebäck |
+| 18. Die Lampe im Hafen | Dreimal am Hafen angeln | 900 Taler, Laternen-Trio |
+| 19. Die Nacht des Sturms | Holm 10 Holz und 5 Stein bringen | Holm rettet Jonna und stirbt dabei |
+| 20. Abschied von Holm | Bruno 10 Stein und 10 Blumen bringen | Holms Grab links neben dem Leuchtturm |
+| 21. Das leere Zelt | In Holms Zelt nachsehen | Du übernimmst Holms Amt: 2.000 Taler, Holms Mütze, das Amtszelt |
+| 22. Lichter auf dem Wasser | Mit Jonna das Hafenfest feiern | 5.000 Taler, Buddelschiff, weiße Kapitänsmütze |
+| 23. Freies Inselleben | Spiel weiter, so lange du magst | – |
 
 </details>
+
+## Das Festland
+Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wieder zurück. Dein Haustier fährt mit. Drüben liegt eine kleine Hafenstadt mit Marktplatz, Uhrturm, Hafen und eigener Karte. Ihren Namen suchst du selbst aus.
+
+| Laden | Wer dort arbeitet | Was es dort gibt |
+|---|---|---|
+| **Eichenherz** | Edda | Möbel |
+| **Nadel & Faden** | Valentin | Kleidung und Hüte |
+| **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
+| **Fundgrube** | Theo | Deko und besondere Stücke |
+| **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
+
+## Das Amtszelt
+Im Lauf der Geschichte übernimmst du das Amt von Holm. Sein Zelt am Hauptplatz wird zum Amtszelt. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
 
 ## Die Bewohner
 
@@ -231,7 +260,7 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 ## Haus und Deko
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
-- **78 Möbel und Deko-Objekte** für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
+- **94 Möbel und Deko-Objekte**, 16 davon nur auf dem Festland, für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
 - **24 Tapeten und 20 Böden** zur Auswahl mit Vorschau, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, in der Wanne baden, duschen, in der Hängematte entspannen, Klavier spielen, an Radio und Jukebox die Musik an- und ausschalten, sich an der Kommode umziehen
 - **Paarfoto für den Nachttisch:** Nachttisch antippen und ein Foto von dir und deinem Lieblingsmenschen aufstellen, mit Rahmen in Gold, Rosa, Himmelblau oder Mintgrün
@@ -293,6 +322,7 @@ Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
 
 - **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Meerestiere, Insekten und Früchte auf einmal.
 - **Salon Alma:** Frisuren und Trendfarben. An deinen ersten Spieltagen kommen neue Frisuren dazu, die letzte am 7. Tag. Es zählt jeder Tag, an dem du das Spiel öffnest.
+- **Läden auf dem Festland:** Möbel, Mode, Leckereien, Deko und ein Fischmarkt. Mehr dazu unter [Das Festland](#das-festland).
 - **Miras Pflanzenladen:** Samen für Bäume, Blumen, Obst und Gemüse. Er öffnet neben Miras Haus, sobald Mira eingezogen ist.
 
 ## Das Muschelfon
