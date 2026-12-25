@@ -2527,7 +2527,7 @@ function mkBoat(farbe='#c4472c',unten='#8f2f20'){const g=new THREE.Group(),LZ=1.
  pad(.14,.4,.05,PI/2-.03,.1,.3);pad(-.19,.235,.08,PI/2,0,-.06);
  // Aufgerolltes Tau im Bug
  for(let i=0;i<3;i++){const P=[];for(let k=0;k<12;k++){const a=k/12*TAU;P.push(V3(Math.cos(a)*(.1-i*.008),0,Math.sin(a)*(.1-i*.008)))}g.add(mesh(geo('tau'+i,()=>seilGeo(P,V3(0,1,0),.017,44,9,true)),T('#dcb87c','weave',{side:THREE.DoubleSide}),.02,.21+i*.028,1.12))}
- const B=bake(g),lo=bake(PG);B.add(lo);B.userData.lose=lo;return B}
+ const B=bake(g),lo=bake(PG);B.add(lo);B.userData.lose=lo;/* im Kanu bleibt kein Schnee liegen */ohneSchnee(B);return B}
 // Rammpfahl: leicht unregelmäßig, an der Wasserlinie dunkel und bemoost
 function pfahl(g,x,z,top,bot,r){const nass=C('#4a4a2c'),moos=C('#8d9a4c'),tr=C('#ffffff');g.add(mesh(gridGeo(20,14,(u,v,k)=>{const a=v*-TAU,y=u<.04?top:u<.1?top-.025:lerp(top-.025,bot,(u-.1)/.9),q=(u<.04?u/.04*.8:1)*r*(1+.03*Math.sin(a*2+x*5+z)+.025*Math.sin(y*5+a+z*3))*(1+.1*smooth3(top,bot,y)),w=.03*Math.sin(a*3+z*7);k.copy(tr);if(u<.05)k.setRGB(1.25,1.2,1.1);k.lerp(moos,smooth3(-.5,-.82,y+w)*.75).lerp(nass,smooth3(-.8,-.95,y+w)*.85);return[Math.cos(a)*q,y,-Math.sin(a)*q]}),woodM('#8a5230'),x,0,z))}
 // Steg mit Lichterkette, Laternen und Kanu
