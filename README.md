@@ -396,7 +396,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - **Übertragen:** Muschelfon → Optionen → **Spielstand kopieren**. Am neuen Ort **Spielstand einfügen** wählen, auf der Startseite oder in den Optionen. Statt des Codes geht auch eine Datei (**Als Datei sichern** und **Datei öffnen**). Der Code ersetzt den Spielstand, der dort liegt.
 - **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
 - **Grafik:** Ultra, Hoch oder Akku sparen. Auf Ultra und Hoch passt sich die Schärfe von selbst an, wenn das Gerät nicht mehr hinterherkommt. Ruckelt es trotzdem, wähle eine niedrigere Stufe.
-- **Bildrate:** 30 oder 60 Bilder pro Sekunde (fps). 60 ist am flüssigsten, 30 schont Akku und Wärme.
+- **Bildrate:** 30 oder 60 Bilder pro Sekunde (fps). 60 ist am flüssigsten, 30 schont Akku und Wärme. Im Stromsparmodus begrenzt das iPhone selbst auf 30; das Spiel erkennt das und bleibt dabei scharf.
 - **Ton:** Musik und Geräusche einzeln an- und ausschalten. Schritte klingen je nach Untergrund anders, zum Beispiel auf Wiese, Stein, Holz oder Sand.
 - **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
