@@ -282,10 +282,11 @@ Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreu
 ## Haus und Deko
 Sobald dein Haus steht, kannst du es betreten und einrichten. Drinnen lässt sich die Kamera rundherum um 360 Grad drehen. Auch die Insel selbst darfst du schmücken. Herzstück ist der gepflasterte Hauptplatz mit Brunnen und Lichterketten vor Holms Zelt.
 
-- **94 Möbel und Deko-Objekte**, 16 davon nur auf dem Festland, für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
+- **95 Möbel und Deko-Objekte**, 16 davon nur auf dem Festland, für Schlafzimmer, Bad, Küche, Wohnzimmer und Garten, in den Stilen Landhaus, Modern, Royal, Boho, Retro und Maritim
 - **24 Tapeten und 20 Böden** zur Auswahl mit Vorschau, kostenlos und jederzeit wechselbar
 - **Möbel zum Benutzen:** auf Stühle, Sofa und Bank setzen, ins Bett legen, in der Wanne baden, duschen, in der Hängematte entspannen, Klavier spielen, an Radio und Jukebox die Musik an- und ausschalten, sich an der Kommode umziehen
 - **Paarfoto für den Nachttisch:** Nachttisch antippen und ein Foto von dir und deinem Lieblingsmenschen aufstellen, mit Rahmen in Gold, Rosa, Himmelblau oder Mintgrün
+- **Plastikgurke:** kleine Deko aus Kikis Laden, auf einem Beistelltisch oder zusammen mit dem Foto auf dem Nachttisch
 
 ### Deko-Modus
 Du öffnest ihn im Muschelfon unter „Deko“. Wähle ein Objekt und zieh es mit dem Finger oder der Maus an seinen Platz.
