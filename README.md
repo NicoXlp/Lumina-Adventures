@@ -205,11 +205,13 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | Laden | Wer dort arbeitet | Was es dort gibt |
 |---|---|---|
 | **Eichenherz** | Edda | Möbel |
-| **Nadel & Faden** | Valentin | Kleidung und Hüte |
+| **Nadel & Faden** | Valentin | Kleidung und Hüte, Design-Atelier für eigene Muster |
 | **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
+
+**Design-Atelier:** Bei Valentin malst du eigene Muster auf 32 × 32 Feldern in 32 Farben. Daraus näht Valentin Kleidung (T-Shirt, Pulli, Kleid, Hose, kurze Hose, Rock, Kappe, Mütze, Kopftuch) und Möbel (Teppich, Bild, Fahne, Sitzkissen). In deine Mappe passen 24 Designs. Jedes lässt sich als Code (beginnt mit „LA1-“) verschicken und bei Valentin einlösen.
 
 **Jack** ist 34 und Barkeeper in der Blauen Stunde. Du erkennst ihn am weißen Cowboyhut, am Vollbart und daran, dass er nie ein Hemd trägt. Tagsüber steht er vor dem Club, nachts tanzt er drinnen an der Stange.
 
