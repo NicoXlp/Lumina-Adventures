@@ -370,7 +370,7 @@ const stEdge=(x,z)=>stS(x-STX)-z;
 const STB={turm:[0,-9.9,0],moebel:[-6.5,-9.3,.3],mode:[6.5,-9.3,-.3],cafe:[-11,-2.7,.85],kram:[11,-2.7,-.85],kiosk:[8.2,6.5,0],w1:[-11.2,5,0],club:[13.6,4.9,0],w3:[-16.2,-9,.4],w4:[16.2,-9,-.4],w5:[-18.6,1.2,1],w6:[19,.2,-1]};
 const STWEGE=(()=>{const vor=(k,d)=>{const [u,z,a]=STB[k];return[u+Math.sin(a)*d,z+Math.cos(a)*d]},L=[];for(const k of['turm','moebel','mode','cafe','kram'])L.push([vor(k,2),[0,0],1.25]);
  for(const s of[-1,1])L.push([[s*4,1],[s*9.5,1.9],1.05],[[s*9.5,1.9],[s*15.6,2.3],1]);
- L.push([vor('w1',2),[-11.2,9],.9],[vor('club',2),[13.6,8.3],1.75],[vor('w5',2.2),[-15.6,2.3],.9],[vor('w6',2.2),[15.6,2.3],.9]);
+ L.push([vor('w1',2),[-11.2,9],.9],/* vor dem Club: der Busch links steht frei im Gras, die Ecke zum Kai läuft schräg aus */[[13.75,6.9],[13.75,8.3],1.46],[[13.4,8.15],[12.2,9.4],1.1],[vor('w5',2.2),[-15.6,2.3],.9],[vor('w6',2.2),[15.6,2.3],.9]);
  for(const [k,s] of[['w3',-1],['w4',1]])L.push([vor(k,2),[s*14.9,-4.4],.85],[[s*14.9,-4.4],[s*15.2,2.3],.85]);L.push([[0,0],[0,10],1.5],[[8.2,7],[8.2,9.5],1.7]);return L})();
 // Abstand zum Rand des Pflasters, innen positiv
 function stPf(x,z){const u=x-STX;let d=Math.max(STR-Math.hypot(u,z),Math.min(lerp(14.8,STK+.3,sstep(8.7,9.9,z))-Math.abs(u),z-8.2,z>11.2&&Math.abs(u)>STK-.1?-1:9));for(const [a,b,w] of STWEGE){const q=w-segD(u,z,a[0],a[1],b[0],b[1]);if(q>d)d=q}return d}
@@ -2791,6 +2791,7 @@ function stPflaster(){const r=mulberry(77),pts=[],G=new Map(),ze=(a,b)=>Math.flo
  // Laternen stehen zwischen den Platten in der Erde, nicht darin
  const LF=[...[-9,-4.4,4.4,11].map(u=>[u,8.75,.27]),...Object.entries(STB).filter(([k])=>k!=='turm'&&k!=='kiosk').map(([,[u,z,a]])=>[u-.8*Math.cos(a)+1.98*Math.sin(a),z+.8*Math.sin(a)+1.98*Math.cos(a),.2])];
  for(const p of pts){if(p[2])continue;let Q=[];for(let i=0;i<10;i++){const a=-i/10*TAU;Q.push([p[0]+Math.cos(a)*.62,p[1]+Math.sin(a)*.62])}nah(p[0],p[1],q=>{if(q!==p&&Q.length>2){const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);if(l<1.3)Q=cut(Q,dx/l,dz/l,(p[0]+q[0])/2*dx/l+(p[1]+q[1])/2*dz/l-.022)}return false});if(Q.length>2)Q=cut(Q,0,1,11.02);for(const [u,z,R] of LF){const dx=u-p[0],dz=z-p[1],l=Math.hypot(dx,dz);if(Q.length>2&&l<R+.66)Q=l<.12?[]:cut(Q,dx/l,dz/l,(u*dx+z*dz)/l-R)}if(Q.length>2&&Math.abs(Q.reduce((a,q,i)=>{const w=Q[(i+1)%Q.length];return a+q[0]*w[1]-w[0]*q[1]},0))<.07)continue;
+  {/* keine schmalen Splitter neben den Laternen */let A=0,U=0;Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length];A+=a[0]*b[1]-b[0]*a[1];U+=Math.hypot(a[0]-b[0],a[1]-b[1])});if(Math.abs(A)*TAU/(U*U)<.64)continue}
   Q=Q.filter((a,i)=>{const b=Q[(i+1)%Q.length];return Math.hypot(a[0]-b[0],a[1]-b[1])>.03});if(Q.length<3||Q.some(a=>stH(STX+a[0],a[1])<PLATZ-.11))continue;const k=Math.floor((p[0]+20)/13.4)+','+Math.floor((p[1]+9)/10);{const k=Math.floor(p[0]/1.4)+','+Math.floor(p[1]/1.4);STEINE.has(k)?STEINE.get(k).push(Q):STEINE.set(k,[Q])}let D=K.get(k);if(!D)K.set(k,D=steinNeu());steinIn(D,Q,-.05,(r()-.5)*.01,pick(STEINF,r),r)}
  for(const D of K.values()){const m=mesh(steinGeo(D),ROCKH,STX,PLATZ,0,false);m.geometry.lod=null;stadt.add(m)}
  // Kaimauer: vier Steinlagen, obenauf breite Deckplatten; an den Enden schließen Ecksteine sie ab
