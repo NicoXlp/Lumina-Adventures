@@ -44,6 +44,9 @@ html.tall #turn{display:flex}
 html.tall,html.tall body{background:#f08f7c}
 /* Sobald das Layout quer ist, verschwindet der Hinweis im selben Bild, ohne auf JavaScript zu warten */
 @media (orientation:landscape){html.tall #turn{display:none}html.tall{background:var(--rand,#f9b294) var(--strip,none)}html.tall body{background:var(--rand,#f9b294)}}
+/* iPad-App: iPadOS meldet das Fenster um die Statusleiste zu kurz. Die Seite selbst wird dann so hoch wie der Bildschirm, damit das Spiel bis ganz unten reicht */
+html.lang,html.lang body{height:var(--hoch);overflow:visible}
+html.lang #stage{position:absolute}
 #probe{position:fixed;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:-1}
 #turn .tl{width:min(78vw,46vh,440px);height:auto;filter:drop-shadow(0 16px 22px rgba(120,55,20,.28));animation:bobL 5s ease-in-out infinite;will-change:transform}
 #turn .ph{position:relative;width:min(52vw,26vh,230px);aspect-ratio:188/160}
@@ -104,6 +107,7 @@ function orientReset(){ORI.force=false;ORI.t=0;if(ORI.set){ORI.set=false;ORI.cw=
 function measureStage(){const pb=document.getElementById('probe'),vv=window.visualViewport,wide=isWide(),[L,K]=scrDim();let w=pb.offsetWidth,h=pb.offsetHeight,fix=false;
  // Hinter dem Dreh-Hinweis bleibt die Spielfläche in Querformat-Größe stehen, dann muss beim Drehen nichts neu aufgebaut werden
  if(!wide&&fullTall())return VIEW.w>VIEW.h?{w:VIEW.w,h:VIEW.h,fix:true}:{w:L,h:K,fix:true};
+ {const k=zuKurz();if(k)return{w,h:k,fix:true}}
  // Layout widerspricht der Ausrichtung: Bildschirmmaße nehmen
  if(!PC&&wide&&(w<h||(TOUCH&&(Math.abs(w-K)<3||(Math.abs(w-L)<3&&h>K+2))))){w=L;h=K;fix=true}
  // iOS-Web-App mit zu kurzem Fenster: etwas größere sichtbare Höhe übernehmen, aber nie veraltete Maße
@@ -114,11 +118,9 @@ function geradeRuecken(){const a=document.activeElement,st=document.getElementBy
  for(const e of[document.documentElement,document.body,st])if(e.scrollTop||e.scrollLeft){e.scrollTop=0;e.scrollLeft=0}
  const v=window.visualViewport;let y=0;if(TOUCH&&v&&Math.abs(v.scale-1)<.01&&v.offsetTop>.5&&v.offsetTop<120){scrollTo(0,0);y=Math.round(v.offsetTop)}
  const t=y?y+'px':'';if(st.style.top!==t)st.style.top=t}
-// iPad-App mit zu kurzem Fenster: Eine kleine Änderung an den Seitenangaben bringt iPadOS dazu, die Größe neu zu berechnen
-const NEUM={n:0,t:0};
-function fensterNeu(){const [L,K]=scrDim(),d=K-document.documentElement.clientHeight;if(!TOUCH||K<700||ORI.set||NEUM.n>2||Date.now()-NEUM.t<2500||!mqWide()||d<=12||d>120||Math.abs(document.documentElement.clientWidth-L)>2||!(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches))return;
- NEUM.n++;NEUM.t=Date.now();VP.content=VP0.replace('viewport-fit=cover','viewport-fit=auto');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!ORI.set)VP.content=VP0}))}
-function layoutStage(){const st=document.getElementById('stage'),m=measureStage();VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':'';
+// iPad-App mit zu kurzem Fenster: Höhe des ganzen Bildschirms, sonst 0
+function zuKurz(){const e=document.documentElement,[L,K]=scrDim(),d=K-e.clientHeight;return TOUCH&&K>=700&&!ORI.set&&mqWide()&&d>12&&d<=60&&Math.abs(e.clientWidth-L)<=2&&(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)?K:0}
+function layoutStage(){const st=document.getElementById('stage'),m=measureStage(),e=document.documentElement,k=zuKurz();if(k)e.style.setProperty('--hoch',k+'px');e.classList.toggle('lang',!!k);VIEW.w=m.w;VIEW.h=m.h;st.style.width=m.fix?m.w+'px':'';st.style.height=m.fix?m.h+'px':'';
  // Am PC wachsen Anzeigen und Fenster mit dem Bildschirm mit
  if(PC)st.style.setProperty('--ui',Math.max(.8,Math.min(2.2,VIEW.h/860,VIEW.w/1050)).toFixed(3))}
 function turnNow(){orientFix();layoutStage()}
