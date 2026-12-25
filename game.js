@@ -363,16 +363,16 @@ function edge(x,z){return Math.min(edgeI(x,z),riverE(x,z))}
 // ================= Festland =================
 // Die Hafenstadt liegt weit weg von der Insel bei x = -400 (u = x + 400). Alles mit x < -200 gehört zu ihr: Küste im Süden, Hügel und Wald ringsum.
 const STX=-400,STK=13.2,STR=6.2;let STPIER=null;// halbe Länge der Kaimauer, Halbmesser des Marktplatzes, Steg
-const stQ=u=>1-sstep(STK,STK+.9,Math.abs(u)),stS=u=>11.6+sstep(STK+.6,STK+5,Math.abs(u))*(1.1+.9*Math.sin(u*.3+1)+.5*Math.sin(u*.71));
+const stQ=u=>1-sstep(STK+.1,STK+2.6,Math.abs(u)),stS=u=>11.6+sstep(STK+.6,STK+5,Math.abs(u))*(1.1+.9*Math.sin(u*.3+1)+.5*Math.sin(u*.71));
 const stEdge=(x,z)=>stS(x-STX)-z;
 // Standorte [u, z, Drehung]: vorn die Läden rund um den Markt, dahinter Wohnhäuser
 const STB={turm:[0,-9.9,0],moebel:[-6.5,-9.3,.3],mode:[6.5,-9.3,-.3],cafe:[-11,-2.7,.85],kram:[11,-2.7,-.85],kiosk:[8.2,6.5,0],w1:[-11.2,5,0],w2:[13.6,4.9,0],w3:[-16.2,-9,.4],w4:[16.2,-9,-.4],w5:[-18.6,1.2,1],w6:[19,.2,-1]};
 const STWEGE=(()=>{const vor=(k,d)=>{const [u,z,a]=STB[k];return[u+Math.sin(a)*d,z+Math.cos(a)*d]},L=[];for(const k of['turm','moebel','mode','cafe','kram'])L.push([vor(k,2),[0,0],1.25]);
  for(const s of[-1,1])L.push([[s*4,1],[s*9.5,1.9],1.05],[[s*9.5,1.9],[s*15.6,2.3],1]);
- L.push([vor('w1',2),[-11.2,9],.9],[vor('w2',2),[13.6,9],.9],[vor('w5',2.2),[-15.6,2.3],.9],[vor('w6',2.2),[15.6,2.3],.9]);
+ L.push([vor('w1',2),[-11.2,9],.9],[vor('w2',2),[13.6,8.3],.9],[vor('w5',2.2),[-15.6,2.3],.9],[vor('w6',2.2),[15.6,2.3],.9]);
  for(const [k,s] of[['w3',-1],['w4',1]])L.push([vor(k,2),[s*14.9,-4.4],.85],[[s*14.9,-4.4],[s*15.2,2.3],.85]);L.push([[0,0],[0,10],1.5],[[8.2,7],[8.2,9.5],1.7]);return L})();
 // Abstand zum Rand des Pflasters, innen positiv
-function stPf(x,z){const u=x-STX;let d=Math.max(STR-Math.hypot(u,z),Math.min(14.8-Math.abs(u),z-8.2,z>11.2&&Math.abs(u)>STK-.1?-1:9));for(const [a,b,w] of STWEGE){const q=w-segD(u,z,a[0],a[1],b[0],b[1]);if(q>d)d=q}return d}
+function stPf(x,z){const u=x-STX;let d=Math.max(STR-Math.hypot(u,z),Math.min(lerp(14.8,STK+.3,sstep(8.7,9.9,z))-Math.abs(u),z-8.2,z>11.2&&Math.abs(u)>STK-.1?-1:9));for(const [a,b,w] of STWEGE){const q=w-segD(u,z,a[0],a[1],b[0],b[1]);if(q>d)d=q}return d}
 function stH(x,z){const u=x-STX,e=stEdge(x,z),nz=n2(x,z)*.07*sstep(.3,-1.4,stPf(x,z));let h;if(e>3.4)h=LAND+nz;else{const t=clamp(e/3.4,0,1),bh=e>0?.04+(LAND-.04)*t*t*(3-2*t)+(t>.8?nz*(t-.8)*5:0):Math.max(-2.6,.04+e*.42),ch=e>.12?lerp(-.7,LAND,clamp((e-.12)/.3,0,1)):Math.max(-2.6,-.7+(e-.12)*.6);h=lerp(bh,ch,stQ(u))}
  const m=Math.max(Math.abs(u)-21.5,-13.6-z);return m>0?h+7.5*sstep(0,17,m)*sstep(2,11,e)*(1+.16*Math.sin(u*.23+z*.17)+.1*Math.sin(u*.51-z*.33)):h}
 const stGeh=(x,z)=>{const u=x-STX,q=stQ(u);return Math.min(stEdge(x,z)-lerp(-.1,.72,q),21.2-Math.abs(u),z+13.4)};
@@ -2718,7 +2718,7 @@ function stBoden(){// feines Netz in der Stadt, grobes in den Hügeln
  const p=new Float32Array(N*3),uv=new Float32Array(N*2),col=new Float32Array(N*3),sa=new Float32Array(N),c=new THREE.Color(),gc=new THREE.Color(),gA=C('#7ba532'),gB=C('#5f8f2a'),gC=C('#9db63c'),sand=C('#f8dcaa'),wet=C('#dcb57e'),deep=C('#8f9a72'),fuge=C('#8a7347'),cl=C('#7d6350');
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,u=X[i],z=Z[j],x=STX+u,h=stH(x,z),e=stEdge(x,z),q=stQ(u),n=n2(x*1.9,z*1.9)+Math.sin(x*3.1)*Math.cos(z*2.7)*.25,pf=stPf(x,z);p[k*3]=u;p[k*3+1]=h;p[k*3+2]=z;uv[k*2]=u/74;uv[k*2+1]=-z/74;
   gc.copy(gA).lerp(n>0?gC:gB,Math.min(1,Math.abs(n)*.9));if(e>.6)c.copy(sand);else if(e>-.4)c.copy(wet).lerp(sand,e+.4);else c.copy(deep).lerp(wet,clamp(1+(e+.4)/4,0,1));
-  const wi=Math.max(sstep(.45,1,Math.max(0,(e+n*.12-1.2)/1.85)),e>.3?q:0);c.lerp(gc,wi);sa[k]=1-wi;if(q>.4&&e<.45){c.copy(cl);sa[k]=1}const f=sstep(-.2,.04,pf+n*.05);if(f>0){c.lerp(fuge,f);sa[k]=Math.max(sa[k],f)}col.set([c.r,c.g,c.b],k*3)}
+  const wi=Math.max(sstep(.45,1,Math.max(0,(e+n*.12-1.2)/1.85)),e>.3?1-sstep(STK-.3,STK+.1,Math.abs(u)):0);c.lerp(gc,wi);sa[k]=1-wi;if(q>.4&&e<.45){c.copy(cl);sa[k]=1}const f=sstep(-.2,.04,pf+n*.05);if(f>0){c.lerp(fuge,f);sa[k]=Math.max(sa[k],f)}col.set([c.r,c.g,c.b],k*3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('sa',new THREE.BufferAttribute(sa,1));
  const I=[],K=new Map(),SX=17,SZ=16;for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+nx,k=Math.floor((X[i]+50)/SX)+','+Math.floor((Z[j]+54)/SZ);let e=K.get(k);if(!e)K.set(k,e=[]);e.push(a,b,a+1,b,b+1,a+1);I.push(a,b,a+1,b,b+1,a+1)}
  g.setIndex(I);g.computeVertexNormals();for(const e of K.values()){const t=new THREE.BufferGeometry();for(const n of['position','normal','uv','color','sa'])t.setAttribute(n,g.attributes[n]);t.setIndex(e);const b=new THREE.Box3(),v=V3(0,0,0);for(const i of e)b.expandByPoint(v.fromBufferAttribute(g.attributes.position,i));b.translate(V3(STX,0,0));t.kasten=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());t.boundingSphere.center.x-=STX;t.lod=null;const m=new THREE.Mesh(t,BODEN.mat);m.position.x=STX;m.receiveShadow=true;m.renderOrder=500;THREE.Group.prototype.add.call(stadt,m)}
@@ -2733,12 +2733,14 @@ function stPflaster(){const r=mulberry(77),pts=[],G=new Map(),ze=(a,b)=>Math.flo
  for(let t=0;t<52000;t++){const x=-19+r()*38,z=-9+r()*20.6,d=stPf(STX+x,z);if(d<-.75||Math.hypot(x,z)<RB+.05||z>10.95||nah(x,z,p=>Math.hypot(p[0]-x,p[1]-z)<.52))continue;setz(x,z,d<.12)}
  const cut=(P,nx,nz,d)=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],u=a[0]*nx+a[1]*nz-d,v=b[0]*nx+b[1]*nz-d;if(u<=0)o.push(a);if(u<0&&v>0||u>0&&v<0){const k=u/(u-v);o.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k])}});return o},K=new Map();
  for(const p of pts){if(p[2])continue;let Q=[];for(let i=0;i<10;i++){const a=-i/10*TAU;Q.push([p[0]+Math.cos(a)*.62,p[1]+Math.sin(a)*.62])}nah(p[0],p[1],q=>{if(q!==p&&Q.length>2){const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);if(l<1.3)Q=cut(Q,dx/l,dz/l,(p[0]+q[0])/2*dx/l+(p[1]+q[1])/2*dz/l-.022)}return false});if(Q.length>2)Q=cut(Q,0,1,11.02);
-  Q=Q.filter((a,i)=>{const b=Q[(i+1)%Q.length];return Math.hypot(a[0]-b[0],a[1]-b[1])>.03});if(Q.length<3)continue;const k=Math.floor((p[0]+20)/13.4)+','+Math.floor((p[1]+9)/10);let D=K.get(k);if(!D)K.set(k,D=steinNeu());steinIn(D,Q,-.05,(r()-.5)*.01,pick(STEINF,r),r)}
+  Q=Q.filter((a,i)=>{const b=Q[(i+1)%Q.length];return Math.hypot(a[0]-b[0],a[1]-b[1])>.03});if(Q.length<3||Q.some(a=>stH(STX+a[0],a[1])<PLATZ-.11))continue;const k=Math.floor((p[0]+20)/13.4)+','+Math.floor((p[1]+9)/10);let D=K.get(k);if(!D)K.set(k,D=steinNeu());steinIn(D,Q,-.05,(r()-.5)*.01,pick(STEINF,r),r)}
  for(const D of K.values()){const m=mesh(steinGeo(D),ROCKH,STX,PLATZ,0,false);m.geometry.lod=null;stadt.add(m)}
  // Kaimauer: vier Steinlagen, obenauf breite Deckplatten; an den Enden schließen Ecksteine sie ab
  const g=new THREE.Group(),MF=['#c9ae8a','#b99a78','#d8bd96','#c4a586','#a98c70'].map(c=>T(c,'clay')),frei=u=>Math.abs(u)>1.02,n=44,b=STK*2/n;for(let i=0;i<n;i++){const u=-STK+(i+.5)*b;if(frei(u))g.add(mesh(rbox(b-.02,.2,.68,.045),T(i%3?'#e2cda8':'#d8bd96','clay'),u,PLATZ-.08,11.35));}
- for(let l=0;l<5;l++)for(let i=0;i<=n;i++){const u=-STK+(i+(l%2?.5:0))*b;if(u>STK)continue;g.add(mesh(rbox(b-.025,.3,.3,.06),MF[(i*7+l*3)%5],clamp(u,-STK+.1,STK-.1),PLATZ-.34-l*.31,11.5+(i%3)*.012))}
- for(const s of[-1,1])for(let l=0;l<4;l++)g.add(mesh(rbox(.3,.3,.56,.06),MF[(l*3+1)%5],s*(STK-.13),PLATZ-.34-l*.31,11.36));
+ for(let l=0;l<5;l++)for(let i=0;i<=n;i++){const u=-STK+(i+(l%2?.5:0))*b;if(Math.abs(u)>STK-b/2+.01)continue;g.add(mesh(rbox(b-.025,.3,.3,.06),MF[(i*7+l*3)%5],u,PLATZ-.34-l*.31,11.5+(i%3)*.012))}
+ // Fester Kern hinter den Steinen: durch Fugen und unter den Deckplatten ist nirgends ein Hohlraum zu sehen
+ g.add(mesh(rbox(STK*2-.08,1.7,.5,.02),T('#8f765c','clay'),0,PLATZ-.98,11.33));
+ for(const s of[-1,1])for(let l=0;l<5;l++)for(const q of[0,1])g.add(mesh(rbox(.5,.305,(l+q)%2?.24:.4,.045),MF[(l*3+q*2+1)%5],s*(STK-.27),PLATZ-.325-l*.308,q?(l%2?11.26:11.18):(l%2?11.52:11.52)));
  // Poller mit Tau
  for(const u of[-11.2,-6.6,-2.6,2.6,6.6,11.2]){g.add(mesh(cyl(.1,.14,.42,16),M('#4c4a52',{roughness:.55}),u,PLATZ+.2,11.2));g.add(mesh(cyl(.17,.15,.09,16),M('#4c4a52',{roughness:.55}),u,PLATZ+.43,11.2));for(let i=0;i<2;i++){const t=mesh(tor(.135,.024,TAU,8,20),T('#dcb87c','weave'),u,PLATZ+.14+i*.045,11.2);t.rotation.x=PI/2;g.add(t)}col.push({x:STX+u,z:11.2,r:.17})}
  g.position.x=STX;stadt.add(bake(g))}
@@ -2783,7 +2785,7 @@ function kanuFahren(){const hin=!imSt();setTool(null);P.sit=null;fade(()=>{stadt
 function fahrtTeil(st,an,ende){Object.assign(FAHRT,{on:true,t:0,an,st,b:st?ST.boot:BOAT,ende,halt:0});CAMR.yaw=CAMR.yawT=an?.35:-.35;CAMR.pitch=CAMR.pitchT=.62;camSnap=1;bootRuhe();updFahrt(0)}
 function updFahrt(dt){const F=FAHRT;if(!F.on)return;if(!F.halt)F.t+=dt;const k=Math.min(1,F.t/F.d),[x,z]=fahrtOrt(F.st,F.an,k),[x1,z1]=fahrtOrt(F.st,F.an,Math.min(1,k+.02)),b=F.b;if(k<.98){const a=Math.atan2(x1-x,z1-z);F.rot=F.t<dt*1.5||F.t===0?(F.an?a:-.05):F.rot+Math.atan2(Math.sin(a-F.rot),Math.cos(a-F.rot))*Math.min(1,dt*2.5)}
  b.position.x=x;b.position.z=z;b.rotation.y=F.rot;const s=Math.sin(F.rot),c=Math.cos(F.rot);P.x=x-s*.8;P.z=z-c*.8;P.rot=F.rot;P.mv=0;P.sit={x:P.x,z:P.z,rot:F.rot,y:b.position.y+.345-hAt(P.x,P.z),kanu:1};
- F.ph+=dt*.78;const w=F.ph%1;if(w<F.w0){if(!AU.kanu)sfx('plop');for(let i=0;i<6;i++)spark(x+c*(F.seite=Math.floor(F.ph/3)%2?-1:1)*.62+s*.1,.12,z-s*F.seite*.62+c*.1,'#dff6ff',{vx:(rnd()-.5)*.8,vy:.7+rnd()*.7,vz:(rnd()-.5)*.8,g:-6,life:.5,s:.12})}F.w0=w;if(dt&&rnd()<dt*9)spark(x+s*1.6+(rnd()-.5)*.3,.08,z+c*1.6+(rnd()-.5)*.3,'#f2fffd',{vx:(rnd()-.5)*.7,vy:.15,vz:(rnd()-.5)*.7,g:-.2,life:.7,s:.16});
+ F.ph+=dt*.78;const w=F.ph%1;if(w<F.w0){kanuTon(Math.floor(F.ph/3)%2?-1:1);for(let i=0;i<6;i++)spark(x+c*(F.seite=Math.floor(F.ph/3)%2?-1:1)*.62+s*.1,.12,z-s*F.seite*.62+c*.1,'#dff6ff',{vx:(rnd()-.5)*.8,vy:.7+rnd()*.7,vz:(rnd()-.5)*.8,g:-6,life:.5,s:.12})}F.w0=w;if(dt&&rnd()<dt*9)spark(x+s*1.6+(rnd()-.5)*.3,.08,z+c*1.6+(rnd()-.5)*.3,'#f2fffd',{vx:(rnd()-.5)*.7,vy:.15,vz:(rnd()-.5)*.7,g:-.2,life:.7,s:.16});
  if(k>=1&&F.ende&&!F.halt){const f=F.ende;F.ende=null;f()}}
 const PAD={o:null,a:V3(0,0,0),b:V3(0,0,0),d:V3(0,0,0),y:V3(0,1,0),z:V3(0,0,0)};
 // Beide Hände am Paddel: vorn eintauchen, durchziehen, über dem Wasser zurück; alle drei Schläge die Seite wechseln
@@ -4344,9 +4346,9 @@ function updWetter(dt){const W0=WETT;if((W0.zeit-=dt)<=0||W0.j===undefined){W0.z
   // Regentropfen spritzen vor dir auf
   if(WT.art===1&&(WT.sp-=dt)<0){WT.sp=.05;const x=P.x+(rnd()-.5)*11,z=P.z+(rnd()-.5)*9;for(let i=0;i<2;i++)spark(x,Math.max(gY(x,z),.05)+.04,z,'#dff6ff',{vx:(rnd()-.5)*.8,vy:.8+rnd()*.5,vz:(rnd()-.5)*.8,g:-6,life:.28,s:.05})}}
  regenTon()}
-// Beim Kanufahren klingt echtes Wasser: blendet mit der Fahrt ein und aus
-function kanuTon(){const c=AU.ctx,K=AU.kanu;if(!c||!K)return;const an=S&&S.sfx&&FAHRT.on&&c.state==='running';if(an&&!K.g){const q=c.createBufferSource(),g=K.g=c.createGain();q.buffer=K.b;q.loop=true;g.gain.value=0;q.connect(g);g.connect(AU.sg);q.start();K.q=q;g.gain.setTargetAtTime(1.5,c.currentTime,.35)}else if(!an&&K.g){const g=K.g,q=K.q;K.g=K.q=null;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.3);q.stop(c.currentTime+2)}}
-function regenTon(){kanuTon();const c=AU.ctx;if(!c||!AU.noise)return;const soll=S&&S.sfx&&WT.art===1&&!NACHT.on?WETT.fall*(P.in?.03:.075):0;if(!WT.ton){if(!soll)return;const n=c.sampleRate*3,B=c.createBuffer(1,n,c.sampleRate),d=B.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=.35*(Math.random()*2-1-y);d[i]=y*1.5+(Math.random()<.0012?(Math.random()-.5)*2:0)}for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[n-2000+i]*(1-k)}
+// Beim Kanufahren klingt echtes Wasser: zu jedem Paddelschlag einer von sechs aufgenommenen Plätschern, nie zweimal derselbe
+function kanuTon(seite){const c=AU.ctx,K=AU.kanu;if(!K){sfx('plop');return}if(!S||!S.sfx||c.state!=='running')return;let i=Math.floor(Math.random()*6);if(i===K.z)i=(i+1)%6;K.z=i;const q=c.createBufferSource(),g=c.createGain();q.buffer=K.b[i];q.playbackRate.value=.94+Math.random()*.12;g.gain.value=1.5*(.85+Math.random()*.3);q.connect(g);if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=seite*.2;g.connect(p);p.connect(AU.sg)}else g.connect(AU.sg);q.start()}
+function regenTon(){const c=AU.ctx;if(!c||!AU.noise)return;const soll=S&&S.sfx&&WT.art===1&&!NACHT.on?WETT.fall*(P.in?.03:.075):0;if(!WT.ton){if(!soll)return;const n=c.sampleRate*3,B=c.createBuffer(1,n,c.sampleRate),d=B.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=.35*(Math.random()*2-1-y);d[i]=y*1.5+(Math.random()<.0012?(Math.random()-.5)*2:0)}for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[n-2000+i]*(1-k)}
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=B;s.loop=true;s.loopEnd=(n-2000)/c.sampleRate;f.type='lowpass';g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sg);s.start();WT.ton={s,f,g}}
  WT.ton.g.gain.setTargetAtTime(soll*2,c.currentTime,.6);WT.ton.f.frequency.setTargetAtTime(P.in?700:4200,c.currentTime,.3);if(!soll&&WT.ton.g.gain.value<.0005){WT.ton.s.stop();WT.ton=null}}
 
@@ -4597,7 +4599,7 @@ function schrittKlang(art,run){const b=TRITT[art],sr=AU.ctx.sampleRate,n=Math.fl
  const B=AU.ctx.createBuffer(1,n,sr);B.getChannelData(0).set(o);return B}
 const TRITTB={};
 // Auf Stein, Wiese und Holz klingen echte, aufgenommene Schritte: je sechs gleich lange Stücke in einer Datei. Bis sie geladen sind (oder falls das nicht klappt), springt der berechnete Klang ein
-function schritteLaden(){const c=AU.ctx;fetch('sounds/kanu.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(b=>{AU.kanu={b}}).catch(()=>{});for(const a of['stein','gras','holz'])fetch('sounds/'+a+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(B=>{const q=B.getChannelData(0),n=Math.floor(q.length/6),b=[];for(let i=0;i<6;i++){const t=c.createBuffer(1,n,B.sampleRate);t.getChannelData(0).set(q.subarray(i*n,i*n+n));b.push(t)}TRITTB[a+0]={b,z:-1};TRITTB[a+1]={b,z:-1};AU[a]=1}).catch(()=>{})}
+function schritteLaden(){const c=AU.ctx;for(const a of['stein','gras','holz','kanu'])fetch('sounds/'+a+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(B=>{const q=B.getChannelData(0),n=Math.floor(q.length/6),b=[];for(let i=0;i<6;i++){const t=c.createBuffer(1,n,B.sampleRate);t.getChannelData(0).set(q.subarray(i*n,i*n+n));b.push(t)}if(a==='kanu'){AU.kanu={b,z:-1};return}TRITTB[a+0]={b,z:-1};TRITTB[a+1]={b,z:-1};AU[a]=1}).catch(()=>{})}
 // Klänge nach und nach vorbereiten, damit beim Laufen nichts stockt
 function trittVor(){for(const run of[false,true])for(const a in TRITT){const k=a+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});for(let i=0;i<6;i++)if(!L.b[i]){L.b[i]=schrittKlang(a,run);setTimeout(trittVor,90);return}}}
 function fussTritt(art,run,seite){const c=AU.ctx;if(!c||!S||!S.sfx||c.state!=='running')return;const k=art+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});let i=Math.floor(Math.random()*6);if(i===L.z)i=(i+1)%6;L.z=i;const buf=L.b[i]||(L.b[i]=schrittKlang(art,run));
