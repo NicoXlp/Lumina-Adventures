@@ -209,11 +209,20 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
-| **Blaue Stunde** | Jack | Nachtclub am Hafen mit Leuchtschild und Musikbox |
+| **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
 
-**Jack** ist 34 und Barkeeper in der Blauen Stunde. Du erkennst ihn am weißen Cowboyhut, am Vollbart und daran, dass er nie ein Hemd trägt.
+**Jack** ist 34 und Barkeeper in der Blauen Stunde. Du erkennst ihn am weißen Cowboyhut, am Vollbart und daran, dass er nie ein Hemd trägt. Tagsüber steht er vor dem Club, nachts tanzt er drinnen an der Stange.
+
+**Im Nachtclub:** Von 20 bis 6 Uhr ist die Tür offen, sonst hängt dort ein Schild mit den Öffnungszeiten.
+
+- **Bar:** Es gibt sechs alkoholfreie Cocktails. Du trinkst sie sofort oder nimmst sie mit, auch als Geschenk.
+- **Tanzfläche:** Tippe auf „Tanzen“, und jeder weitere Tipp wechselt zwischen vier Tänzen. Sobald du losläufst, hörst du auf.
+- **Gäste:** Drei Leute feiern mit, vor allem alle, die gern tanzen. Auch dein Schatz kommt vorbei.
+- **Jack:** Sprich ihn an der Bühne an und wähle „Ausgehen“. Dann tanzt du mit ihm, Hand in Hand oder eng umschlungen, oder lädst ihn auf einen Cocktail aufs Sofa ein. Beides ist harmlos und zählt nicht als Seitensprung.
 
 **Jacks Geschichte:** Bei deiner ersten Ankunft in der Stadt steht Jack vor dem Club. Hinter der Bar liegt die kaputte Gitarre seines Vaters. Du bringst Edda 8 Holz und 3 Stein für die Reparatur, tauschst bei Theo 4 Muscheln gegen neue Saiten und hilfst Jack mit 8 Blumen und 6 Holz bei seiner kleinen Bühne. Nach seinem Konzert am Hafen bekommst du 1.500 Taler und Jacks Cowboyhut.
+
+**Tanzen:** Alle, die gern tanzen, legen zwischendurch von allein los, auf der Insel, in der Stadt und zu Hause. Zu zweit tanzt ihr über „Zusammen tanzen“ Hand in Hand mit einer Pirouette. Mit deinem Schatz geht das überall und auf Wunsch auch eng umschlungen.
 
 **Eine Nacht mit Jack** kostet 500 Taler. Die Nacht selbst wird nur angedeutet. Bist du in einer Beziehung, ist das ein Seitensprung: Nach dem ersten und zweiten Mal wird dein Schatz misstrauisch und eure Liebe sinkt. Nach dem dritten Mal trennt sich dein Schatz enttäuscht von dir. Seid ihr verheiratet, lasst ihr euch scheiden. Deine Kinder bleiben bei dir.
 
