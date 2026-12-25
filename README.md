@@ -229,6 +229,12 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 
 **Eine Nacht mit Jack** kostet 500 Taler. Die Nacht selbst wird nur angedeutet. Bist du in einer Beziehung, ist das ein Seitensprung: Nach dem ersten und zweiten Mal wird dein Schatz misstrauisch und eure Liebe sinkt. Nach dem dritten Mal trennt sich dein Schatz enttäuscht von dir. Seid ihr verheiratet, lasst ihr euch scheiden. Deine Kinder bleiben bei dir.
 
+**Verliebt in Jack:** Nach der ersten Nacht kannst du dich in Jack verlieben, musst es aber nicht. Flirtest du mit ihm und verbringst Zeit mit ihm, verliebt er sich irgendwann auch in dich. Erwiderst du das, nimmt er kein Geld mehr, und ihr könnt ein Paar werden, zusammenziehen und heiraten.
+
+**Flirten trotz Beziehung:** Auch wenn du einen Schatz hast, kannst du mit anderen flirten, dich verlieben und ab Liebesstufe 2 eine Nacht zusammen verbringen. Das kostet nichts, zählt aber als Seitensprung, und dann gelten dieselben Regeln wie bei Jack. Alles davon ist freiwillig, das Spiel fragt vorher nach.
+
+**Zu dritt zu Hause:** Bei der gemeinsamen Nacht könnt ihr jemanden einladen, dessen Sexualität zu euch passt. Ihr solltet mindestens Freundschaftsstufe 2 haben, und alle drei müssen es wollen. Dann ist es kein Seitensprung.
+
 **Zu dritt mit Jack:** Du kannst deinen Schatz auch vorher fragen und die Nacht zu dritt verbringen, im Club oder bei euch zu Hause. Dein Schatz sagt nur Ja, wenn eure Liebe auf der höchsten Stufe ist. Dann ist es kein Seitensprung, und auch diese Nacht wird nur angedeutet.
 
 ## Das Amtszelt
