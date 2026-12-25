@@ -209,6 +209,13 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
+| **Blaue Stunde** | Jack | Nachtclub am Hafen mit Leuchtschild und Musikbox |
+
+**Jack** ist 34 und Barkeeper in der Blauen Stunde. Du erkennst ihn am weißen Cowboyhut, am Vollbart und daran, dass er nie ein Hemd trägt.
+
+**Jacks Geschichte:** Bei deiner ersten Ankunft in der Stadt steht Jack vor dem Club. Hinter der Bar liegt die kaputte Gitarre seines Vaters. Du bringst Edda 8 Holz und 3 Stein für die Reparatur, tauschst bei Theo 4 Muscheln gegen neue Saiten und hilfst Jack mit 8 Blumen und 6 Holz bei seiner kleinen Bühne. Nach seinem Konzert am Hafen bekommst du 1.500 Taler und Jacks Cowboyhut.
+
+**Eine Nacht mit Jack** kostet 500 Taler. Die Nacht selbst wird nur angedeutet. Bist du in einer Beziehung, ist das ein Seitensprung: Nach dem ersten und zweiten Mal wird dein Schatz misstrauisch und eure Liebe sinkt. Nach dem dritten Mal trennt sich dein Schatz enttäuscht von dir. Seid ihr verheiratet, lasst ihr euch scheiden. Deine Kinder bleiben bei dir.
 
 ## Das Amtszelt
 Im Lauf der Geschichte übernimmst du das Amt von Holm. Sein Zelt am Hauptplatz wird zum Amtszelt. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
@@ -254,7 +261,7 @@ Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur an
 
 Kinder wachsen in drei echten Tagen heran: Kind, Teenager, erwachsen. Mit 18 entscheidest du, ob dein Kind bei dir wohnen bleibt oder in die weite Welt zieht. Unter „Freunde & Familie“ kannst du es jederzeit wieder nach Hause einladen.
 
-Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir.
+Du kannst jederzeit Schluss machen oder dich scheiden lassen. Die Liebe beginnt dann wieder bei null, deine Kinder bleiben bei dir. Auch dein Schatz kann gehen, wenn du mehrmals fremdgehst (siehe [Das Festland](#das-festland)).
 
 Liebe gibt es nur unter Erwachsenen. Mit Pip und deinen Kindern kannst du befreundet sein, mehr nicht.
 
