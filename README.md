@@ -258,7 +258,7 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 2. **Thema:** Jede Runde bringt ein neues Motto, zum Beispiel „Goldrausch“, „Sportskanone“ oder „Herbstspaziergang“.
 3. **Umziehen:** Du hast 90 Sekunden Zeit und bist mit „Fertig“ auch früher dran.
 4. **Laufsteg:** Alle Looks kommen nacheinander durch das Tor auf die Bühne. Dazu läuft die Laufsteg-Musik.
-5. **Sterne:** Alle geben den anderen ein bis fünf Sterne. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab.
+5. **Sterne:** Alle geben den anderen ein bis fünf Sterne. Bis zur Elimination bleibt geheim, wer hinten liegt. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab.
 6. **Finale:** Wer als Letztes übrig bleibt, gewinnt die Show.
 
 Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit 14 Plätzen dreizehn. Eine große Show dauert mindestens 20 Minuten.
