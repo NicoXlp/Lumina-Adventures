@@ -238,6 +238,12 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Flirten trotz Beziehung:** Auch wenn du einen Schatz hast, kannst du mit anderen flirten, dich verlieben und ab Liebesstufe 2 eine Nacht zusammen verbringen. Das kostet nichts, zählt aber als Seitensprung, und dann gelten dieselben Regeln wie bei Jack. Alles davon ist freiwillig, das Spiel fragt vorher nach.
 
+**Zusammen duschen:** Im Profil unter „Was möchtest du tun?“ kannst du mit deinem Schatz, mit Jack und mit allen Erwachsenen duschen, deren Sexualität zu deiner passt (ab Freundschaftsstufe 2).
+
+- **Nur duschen:** Jede Figur hat ihr eigenes kleines Erlebnis, von der Schaumschlacht bis zur Quietscheente. Das ist kein Seitensprung.
+- **Miteinander schlafen:** Der Dampf hüllt alles ein, die Szene wird nur angedeutet. Hast du einen Schatz und bist mit jemand anderem dort, zählt das als Seitensprung. Das Spiel fragt vorher nach.
+- **Preise:** Bei Jack kostet das Duschen 200 Taler, mehr kostet 500 Taler. Bei allen anderen ist es kostenlos.
+
 **Zu dritt zu Hause:** Bei der gemeinsamen Nacht könnt ihr jemanden einladen, dessen Sexualität zu euch passt. Ihr solltet mindestens Freundschaftsstufe 2 haben, und alle drei müssen es wollen. Dann ist es kein Seitensprung.
 
 **Zu dritt mit Jack:** Du kannst deinen Schatz auch vorher fragen und die Nacht zu dritt verbringen, im Club oder bei euch zu Hause. Dein Schatz sagt nur Ja, wenn eure Liebe auf der höchsten Stufe ist. Dann ist es kein Seitensprung, und auch diese Nacht wird nur angedeutet.
