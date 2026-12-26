@@ -223,6 +223,7 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 **Im Nachtclub:** Von 20 bis 6 Uhr ist die Tür offen, sonst hängt dort ein Schild mit den Öffnungszeiten.
 
 - **Bar:** Es gibt sechs alkoholfreie Cocktails. Du trinkst sie sofort oder nimmst sie mit, auch als Geschenk.
+- **Auf einen Drink einladen:** Sprich jemanden im Club an, such einen Cocktail aus und stoßt zusammen an. Jeder hat einen Lieblingsdrink, der noch mehr Freundschaft bringt. An der Bar kannst du auch eine Runde für alle ausgeben. Im Multiplayer lädst du genauso deine Freunde ein.
 - **Tanzfläche:** Tippe auf „Tanzen“, und jeder weitere Tipp wechselt zwischen vier Tänzen. Sobald du losläufst, hörst du auf.
 - **Gäste:** Drei Leute feiern mit, vor allem alle, die gern tanzen. Auch dein Schatz kommt vorbei.
 - **Jack:** Sprich ihn an der Bühne an und wähle „Ausgehen“. Dann tanzt du mit ihm, Hand in Hand oder eng umschlungen, oder lädst ihn auf einen Cocktail aufs Sofa ein. Beides ist harmlos und zählt nicht als Seitensprung.
