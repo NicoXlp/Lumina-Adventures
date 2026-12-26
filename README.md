@@ -267,7 +267,7 @@ Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit
 **Kleidung**
 - **Meine Kleidung:** deine eigenen Sachen und Designs aus dem Atelier.
 - **Ausleihen:** alles andere, kostenlos für die Dauer der Show. Dazu gehören viele Stücke, die es in keinem Laden gibt.
-- **Outfits:** 24 fertige Looks zum Antippen.
+- **Outfits:** 24 fertige Looks zum Antippen, für männliche Figuren 5 weitere mit freiem Oberkörper.
 - **Frisur, Haarfarbe und Extras:** Alles lässt sich ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
 
 **Auftritt**
@@ -385,11 +385,13 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 - 5 Hauttöne, 5 Augenformen, 6 Augenfarben, 4 Bärte und 3 Brillen
 - **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
 - **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
-- **Kleidung:** 14 Hüte, 39 Oberteile, 22 Unterteile und 18 Paar Schuhe, frei kombinierbar
+- **Kleidung:** 14 Hüte, 43 Oberteile, 22 Unterteile und 18 Paar Schuhe, frei kombinierbar
 
-Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
+Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Nur die oberkörperfreien Looks sind erwachsenen männlichen Figuren vorbehalten. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
 
-Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Haare schwingen beim Laufen mit und wehen im Wind. Die Kleidung beugt sich bei jeder Körperform mit.
+Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Haare schwingen beim Laufen mit und wehen im Wind. Die Kleidung beugt sich bei jeder Körperform mit, und Röcke und Kleider schwingen im Takt der Schritte.
+
+**Oberkörperfrei:** Männliche Figuren finden „Oberkörperfrei“ kostenlos in der Garderobe unter „Oberteile“. In Kikis Laden gibt es dazu Goldkette, Holzperlen, Hosenträger und Fliege.
 
 ## Dein Haustier
 Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fellfarbe und eigenem Namen. Dein Tier folgt dir überallhin und lässt sich gern streicheln. Dabei gehst du in die Hocke, und dein Tier freut sich mit kleinen Herzen. Du kannst es jederzeit wechseln oder ohne Haustier spielen.
