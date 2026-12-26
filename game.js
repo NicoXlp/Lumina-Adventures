@@ -5174,7 +5174,7 @@ function showPost(o,m){const H=SHOW,id=o.id,k=m.k;if(k==='gang'){const q=H.on&&m
 // Alles innerhalb der lila T-Markierung. Welche Seite zuerst kommt, wechselt je Figur und Runde und ist auf allen Geräten gleich. Bei mehr als sechs Personen etwas kürzer gehalten
 const sTempo=q=>lerp(SGANG[sStil(q)].v,1.9,.5);
 function sBahn(q){const k=sKurz(),L=[],G=SGANG[sStil(q)];let h=SHOW.r|0;for(const c of String(q.id))h=(h*31+c.charCodeAt(0))%9973;const m=((h>>2)+(SHOW.r|0))%2?1:-1,v=sTempo(q)*(k?.84:.7);let t=0,a=[G.w*2.2,-9.67],vor=0;
- const geh=(x,z,v)=>{const b=[x,z],d=Math.hypot(x-a[0],z-a[1])/v;L.push({t,d,a,b});t+=d;a=b},pose=(d,p)=>{L.push({t,d,a,b:a,p});t+=d};geh(0,-9.67,2.6);pose(1.1,1);/* von der Seite vor den Vorhang, ganz kurz in die Kamera schauen, dann durch das Tor */geh(0,-7.4,2.1);vor=t;
+ const geh=(x,z,v)=>{const b=[x,z],d=Math.hypot(x-a[0],z-a[1])/v;L.push({t,d,a,b});t+=d;a=b},pose=(d,p)=>{L.push({t,d,a,b:a,p});t+=d};geh(0,-9.67,2.6);pose(1.6,1);/* von der Seite vor den Vorhang, Blick in die Kamera mit kurzer Pose, dann durch das Tor */geh(0,-7.4,2.1);vor=t;
  geh(0,-2.9,v);geh(5*m,-2.9,v);pose(k?1.9:2.8,3);geh(-5*m,-2.9,v);pose(k?1.9:2.8,4);geh(0,-2.7,v);pose(k?3.4:4.6,5);return{L,t,vor}}
 const SBL=[[-5.25,-6.5],[5.3,-6.5],[5.12,-7.5],[-5.12,-7.5],[5.1,-6.2],[-5.1,-6.2],[5.48,-7.1],[-5.48,-7.1],[-4.75,-7.9],[4.8,-7.7],[1.6,-8.1],[-1.6,-8.1],[3.34,-8.1],[-3.34,-8.1]];
 // Selbst laufen: die ganze Bühne ist frei, an der Kante und an den Lampen ist Schluss
@@ -5187,7 +5187,7 @@ function sFreiLauf(q,dt){const H=SHOW,g=q.g;let x=IN.x,y=IN.y,m=IN.m;if(keys.Key
 function sAuftritt(q,dt,t){const H=SHOW,T=H.t,ich=q.id===H.ich,g=q.g||(q.g={x:SGANG[sStil(q)].w*2.2,z:-9.67,rot:-SGANG[sStil(q)].w*1.3,ziel:0,mv:0,k:0,pk:0,po:q.po,dr:0}),G=SGANG[sStil(q)];if(!H.bahn)H.bahn=sBahn(q);
  if(ich){sFreiLauf(q,dt);if(g.frei&&MP.rolle&&(g.sz=(g.sz||0)-dt)<0){g.sz=.16;const j=[g.x,g.z,g.ziel].map(v=>Math.round(v*100)/100),n=JSON.stringify([j,g.mv,g.pk,g.po]);if(n!==g.alt||(g.nr=(g.nr||0)+1)>5){g.alt=n;g.nr=0;sSende('gang',{r:H.r,x:j[0],z:j[1],w:j[2],m:g.mv,q:g.pk,po:g.po})}}}
  if(g.netz){const e=1-Math.exp(-dt*7),N=g.netz;sRand(N);g.x+=(N.x-g.x)*e;g.z+=(N.z-g.z)*e;g.ziel=N.w;g.mv=N.m;g.pk=N.q;g.po=N.po}
- else if(!g.frei){const L=H.bahn.L,s=L.find(s=>T<s.t+s.d)||L[L.length-1],k=clamp((T-s.t)/s.d,0,1);g.x=lerp(s.a[0],s.b[0],k);g.z=lerp(s.a[1],s.b[1],k);if(s.p){g.mv=0;g.ziel=-s.b[0]*.07;const o=Object.keys(SPOSE);g.po=s.p===5||s.p===2?q.po:o[(o.indexOf(q.po)+s.p-2)%3];g.pk=s.p>1&&(k<.86||s.p===5)?1:0;g.dr=s.p===5?TAU*smooth3(.34,.72,k)*G.w:0;if(s.p===5&&k>.3&&k<.74)g.pk=0}else{g.mv=1;g.pk=0;g.dr=0;const w=Math.atan2(s.b[0]-s.a[0],s.b[1]-s.a[1]);g.ziel=Math.abs(w)>1.7?w:w*.86}}
+ else if(!g.frei){const L=H.bahn.L,s=L.find(s=>T<s.t+s.d)||L[L.length-1],k=clamp((T-s.t)/s.d,0,1);g.x=lerp(s.a[0],s.b[0],k);g.z=lerp(s.a[1],s.b[1],k);if(s.p){g.mv=0;g.ziel=-s.b[0]*.07;const o=Object.keys(SPOSE);g.po=s.p===5||s.p===1?q.po:o[(o.indexOf(q.po)+s.p-2)%3];g.pk=s.p===1?+(k>.1&&k<.82):k<.86||s.p===5?1:0;g.dr=s.p===5?TAU*smooth3(.34,.72,k)*G.w:0;if(s.p===5&&k>.3&&k<.74)g.pk=0}else{g.mv=1;g.pk=0;g.dr=0;const w=Math.atan2(s.b[0]-s.a[0],s.b[1]-s.a[1]);g.ziel=Math.abs(w)>1.7?w:w*.86}}
  g.rot+=winkel(g.ziel-g.rot)*(1-Math.exp(-dt*9));g.k=lerp(g.k,g.pk&&!g.mv?1:0,1-Math.exp(-dt*9));g.gk=lerp(g.gk||0,g.mv?1:0,1-Math.exp(-dt*7));
  return sFigTakt(q,g.x,g.z,g.rot+(g.dr||0),!!g.mv,t,g.k,g)}
 // ---------- Jeder Augenblick ----------
