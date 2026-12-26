@@ -1570,18 +1570,14 @@ function weihBaum(){const o=baked('weihnacht',g=>{const r=mulberry(24);let nr=0;
 const NFARB=['#ffcf4a','#ff5f9e','#2fc6cf','#9a62e6','#e6ecf6'];
 // Luftschlange: gekringeltes Papierband, das nach unten hängt
 const kringel=(L,R,n,w=0)=>{const P=[];for(let i=0;i<=n*9;i++){const t=i/(n*9),a=w+t*n*TAU,q=R*Math.min(1,.25+t*2.2);P.push(V3(Math.cos(a)*q,-L*t,Math.sin(a)*q))}const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),n*12,.02,4);return g};
-function silvBaum(){return baked('silvester',g=>{const r=mulberry(27);let nr=0;
+function silvBaum(){return baked('silvester',g=>{const r=mulberry(27);
  [[1.42,1.15,1.95,11],[1.2,1.05,2.45,10],[.98,.95,2.93,9],[.76,.85,3.37,8],[.54,.74,3.78,7],[.31,.6,4.16,5]].forEach(([R,h,y,n],i)=>{
   const P=(an,t,d=0)=>{const L=Math.pow(Math.abs(Math.cos(an*n/2)),.6),q=R*(.05+.95*Math.pow(t,1.3))*(1+.2*(L-.55)*t)+d*.75,a=an-i*.7;return V3(Math.cos(a)*q,y-h*t-h*.26*t*t*(L-.4)+d*.65,Math.sin(a)*q)};
   if(!i)return;// Die unterste Reihe bleibt ganz frei
-  // Goldenes und silbernes Band in sanften Bögen um jede Etage, darauf kleine Lichter
-  const gold=i%2,B=[],N=[0,11,9,7,6,4][i];for(let k=0;k<=72;k++)B.push(P(k/72*TAU,.5+.09*Math.sin(k/72*TAU*N),.06));
-  weihTeil(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(B),96,.026-.002*i,5),gold?'#ffc53a':'#dfe6f2',0,0,0,.2,0);
-  for(let k=0;k<N;k++){const a=(k+.25)/N*TAU,p=P(a,.59,.085);weihTeil(g,sph(.045,8,6).clone(),'#ffd98a',p.x,p.y,p.z,1,r())}
-  // Zweigspitzen: abwechselnd ein kleiner Ballon und ein Paar Luftschlangen (über der freien Reihe nur Ballons)
-  if(i<5)for(let k=i%2,m=0;k<n-(n%2);k+=2,m++){const p=P(k/n*TAU,1),l=Math.hypot(p.x,p.z),x=p.x/l,z=p.z/l,c=NFARB[nr++%5];
-   if(i===1||m%2===0){const R=.125-.012*i,X=p.x+x*.05,Z=p.z+z*.05,b=weihTeil(g,sph(R,14,11).clone(),c,X,p.y+R*1.05,Z,.12,r());b.scale.y=1.18;weihTeil(g,cone(R*.24,R*.36,7).clone(),c,X,p.y-R*.18,Z,.12,0)}
-   else for(const q of[-1,1])weihTeil(g,kringel(q>0?.3:.22,.042,q>0?3:2,q),q>0?c:NFARB[(nr+1)%5],p.x+x*.09-z*q*.05,p.y+.02,p.z+z*.09+x*q*.05,.22,.3)}});
+  // Punkt auf der wirklichen, eckigen Oberfläche des Zweigs (gleiches Raster wie tierGeo), d: Abstand davon
+  const Q=(an,t,d=0)=>{const u=Math.min(5.9999,t*.86*7),j=Math.floor(u),A=an/TAU*n*8,q=Math.floor(A),e=(x,y)=>P(x/(n*8)*TAU,Math.min(1,y/7/.86)),z=(x)=>e(x,j).lerp(e(x,j+1),u-j),w=z(q).lerp(z(q+1),A-q);if(d){const a=e(q,j),b=e(q+1,j+1),c=e(q+1,j),f=e(q,j+1),m=b.sub(a).cross(f.sub(c));if(m.x*w.x+m.z*w.z<0)m.negate();w.addScaledVector(m.normalize(),d)}return w};
+  // Nur Lichter: Sie sitzen direkt auf den Zweigen, abwechselnd etwas höher und tiefer
+  const N=[0,2,2,2,2,1][i]*n;for(let k=0;k<N;k++){const p=Q((k+.25)/N*TAU,k%2?.84:.64,.02);weihTeil(g,sph(.042,9,7).clone(),k%3?'#ffd27a':'#fff0cf',p.x,p.y,p.z,1,r())}});
  // Spitze: ein kleines Feuerwerk aus goldenen Strahlen
  for(let i=0;i<22;i++){const y=1-i/21*1.55,a=i*2.4,q=Math.sqrt(Math.max(0,1-y*y)),d=V3(Math.cos(a)*q,y,Math.sin(a)*q),l=.3+.1*(i%3),m=weihTeil(g,new THREE.CylinderGeometry(.006,.011,l,5),'#ffcf4a',d.x*l/2,4.32+d.y*l/2,d.z*l/2,.7,i/22);m.quaternion.setFromUnitVectors(V3(0,1,0),d);weihTeil(g,sph(.03,8,6).clone(),i%2?'#ff7fb0':'#fff0c0',d.x*l,4.32+d.y*l,d.z*l,1,i/22)}
  weihTeil(g,cyl(.03,.07,.26,10).clone(),'#f0b93a',0,4.17,0,.3,.1)})}
