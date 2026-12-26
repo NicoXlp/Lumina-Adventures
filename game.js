@@ -5066,7 +5066,7 @@ const THEMA=[
  ['Regenbogenparade','Je bunter, desto besser',{hat:'none flower bandpi kapgold muetzp',top:'regenk regenp hawaii herzp teem',bot:'regenr hosew jeansh hosep',shoe:'sneakp sneakl sneakr stiefw sneaker'}],
  ['Goldrausch','Heute darf alles glänzen',{hat:'none kapgold zylw',top:'paillg sakkog nietg paills sakkos paillt',bot:'glitzg glitzs hosek lederho',shoe:'goldl ballg sneakg silbl balls'}]
 ].map(([n,h,k])=>({n,h,k:Object.fromEntries(Object.entries(k).map(([a,b])=>[a,b.split(' ')]))}));
-const SMAX=14,SPREIS=10000,sTal=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),SDAU={thema:5,stylen:90,lauf:21,wert:5.6,sieg:90},sKurz=()=>SHOW.ord.length>6,// Laufstile: Tempo, Hüftschwung, Federn, Neigung, Handhaltung im Gehen, Drehungen. Jeder Look bringt seinen Stil mit, umstellen geht unter „Auftritt“
+const SMAX=14,SPREIS=10000,sTal=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),SDAU={thema:5,stylen:90,wert:5.6,sieg:90},sKurz=()=>SHOW.ord.length>6,// Laufstile: Tempo, Hüftschwung, Federn, Neigung, Handhaltung im Gehen, Drehungen. Jeder Look bringt seinen Stil mit, umstellen geht unter „Auftritt“
 SGANG={elegant:{n:'Elegant',v:1.9,h:.075,f:0,a:'huefte',w:1},cool:{n:'Cool',v:1.75,h:.03,f:0,s:.05,a:'',w:-1},sport:{n:'Sportlich',v:2.5,h:.02,f:.045,a:'',w:1},glamour:{n:'Glamour',v:1.8,h:.06,f:0,a:'winken',w:-1},frech:{n:'Frech',v:2.2,h:.05,f:.03,a:'beide',w:1},gala:{n:'Klassisch',v:1.95,h:.035,f:0,a:'',w:-1}},
 SPOSE={huefte:'Klassisch',beide:'Selbstbewusst',winken:'Winken',kuss:'Kusshand',sieger:'Siegerpose',tanz:'Tanzen'};
 const sIch=()=>MP.rolle?MP.ich:'ich',sFuehrt=()=>SHOW.leit===SHOW.ich,sSp=id=>SHOW.sp.find(q=>q.id===id),sDrin=()=>SHOW.sp.filter(q=>!q.raus),sSende=(k,o,an)=>{if(MP.rolle&&MP.leute.size)mpSende('show',Object.assign({k,s:SHOW.s},o),an)};
@@ -5164,20 +5164,19 @@ function showPost(o,m){const H=SHOW,id=o.id,k=m.k;if(k==='gang'){const q=H.on&&m
  if(k==='stern'&&(m.r|0)===H.r&&m.w!==id&&sSp(String(m.w))){const n=mpZahl(m.n,0,5)|0;if(n){const w=String(m.w);(H.st[w]=H.st[w]||{})[id]=n}return}
  if(k==='weg')return sFehlt(id)}
 // ---------- Laufsteg ----------
-// Seitlich hinter der Rückwand hervor, zügig durch das Tor und dann über das ganze T: den Steg nach vorne, auf dem Querbalken bis an beide Enden, mal auch den Steg zurück.
-// Wege in Metern (Seite, Tiefe, Pose in Sekunden), alle innerhalb der lila T-Markierung; Weg und Seite wechseln je Figur und Runde und sind auf allen Geräten gleich
-const SWEG=[[[0,-2.8,.9],[5,-2.9,1],[-5,-2.9,1],[0,-2.7,2.4]],[[0,-3.1],[5,-3,.7],[-5,-2.7,.7],[0,-3],[0,-6.2],[0,-2.7,2.2]],[[0,-2.7,.7],[0,-5.6],[0,-3],[5,-2.9,.7],[-5,-2.7,.6],[0,-2.7,2]]],
- SWEGK=[[[0,-2.9],[5,-2.8,.6],[-5,-2.8,1.8]],[[0,-2.6,.6],[5,-2.9],[-5,-2.7,1.8]],[[0,-2.9],[5,-2.9,.6],[-5,-2.9],[-1.5,-2.7,1.8]]];
-function sBahn(q){const G=SGANG[sStil(q)],k=sKurz(),L=[];let h=SHOW.r|0;for(const c of String(q.id))h=(h*31+c.charCodeAt(0))%9973;const W=(k?SWEGK:SWEG)[h%3],m=((h>>2)+(SHOW.r|0))%2?1:-1,v=G.v*(k?1.4:1.25);let t=0,a=[G.w*2.2,-9.67],n=2,vor=0;
- const geh=(x,z,v)=>{const b=[x,z],d=Math.hypot(x-a[0],z-a[1])/v;L.push({t,d,a,b});t+=d;a=b};geh(0,-9.67,G.v*1.5);geh(0,-7.4,G.v*1.5);vor=t;
- W.forEach(([x,z,p],i)=>{geh(x*m,z,v);if(p){L.push({t,d:p,a,b:a,p:i===W.length-1?5:n++});t+=p}});return{L,t,vor}}
+// Seitlich hinter der Rückwand hervor, durch das Tor und in Ruhe den Steg nach vorne, an beide Enden vom Querbalken mit je einer Pose und zurück in die Mitte für Drehung und letzte Pose.
+// Alles innerhalb der lila T-Markierung. Welche Seite zuerst kommt, wechselt je Figur und Runde und ist auf allen Geräten gleich. Bei mehr als sechs Personen etwas kürzer gehalten
+const sTempo=q=>lerp(SGANG[sStil(q)].v,1.9,.5);
+function sBahn(q){const k=sKurz(),L=[],G=SGANG[sStil(q)];let h=SHOW.r|0;for(const c of String(q.id))h=(h*31+c.charCodeAt(0))%9973;const m=((h>>2)+(SHOW.r|0))%2?1:-1,v=sTempo(q)*(k?.84:.7);let t=0,a=[G.w*2.2,-9.67],vor=0;
+ const geh=(x,z,v)=>{const b=[x,z],d=Math.hypot(x-a[0],z-a[1])/v;L.push({t,d,a,b});t+=d;a=b},pose=(d,p)=>{L.push({t,d,a,b:a,p});t+=d};geh(0,-9.67,2.6);geh(0,-7.4,2.1);vor=t;
+ geh(0,-2.9,v);geh(5*m,-2.9,v);pose(k?1.9:2.8,3);geh(-5*m,-2.9,v);pose(k?1.9:2.8,4);geh(0,-2.7,v);pose(k?3.4:4.6,5);return{L,t,vor}}
 const SBL=[[-5.25,-6.5],[5.3,-6.5],[5.12,-7.5],[-5.12,-7.5],[5.1,-6.2],[-5.1,-6.2],[5.48,-7.1],[-5.48,-7.1],[-4.75,-7.9],[4.8,-7.7],[1.6,-8.1],[-1.6,-8.1],[3.34,-8.1],[-3.34,-8.1]];
 // Selbst laufen: die ganze Bühne ist frei, an der Kante und an den Lampen ist Schluss
 const sTor=()=>{const s=SHOW.bahn&&SHOW.bahn.L[1];return!!s&&SHOW.t>s.t+s.d*.3};// sobald man im Tor steht, darf man selbst steuern
 // Nur auf der lila T-Markierung: Steg vom Tor nach vorne und Querbalken an der Kante, mit etwas Abstand zu den Linien. Wer darüber hinaus will, gleitet an der Linie entlang
 const sRand=g=>{const x=clamp(g.x,-5.15,5.15),z=clamp(g.z,-7.72,STU.z0-.5);if(z>=-3.55||Math.abs(x)<=.85){g.x=x;g.z=z}else if(Math.abs(x)-.85<-3.55-z){g.x=clamp(x,-.85,.85);g.z=z}else{g.x=x;g.z=-3.55}};
 function sFreiLauf(q,dt){const H=SHOW,g=q.g;let x=IN.x,y=IN.y,m=IN.m;if(keys.KeyA||keys.ArrowLeft)x=-1;if(keys.KeyD||keys.ArrowRight)x=1;if(keys.KeyW||keys.ArrowUp)y=-1;if(keys.KeyS||keys.ArrowDown)y=1;if(movingKeys()){m=1;const l=Math.hypot(x,y)||1;x/=l;y/=l}
- if(m>.2&&sTor())g.frei=1;if(!g.frei)return;if(g.z<-7.72){/* noch im Tor: weiter nach vorne, erst dahinter ist nach allen Seiten Platz */g.z+=SGANG[sStil(q)].v*1.5*dt;g.x=clamp(g.x+x*dt,-.4,.4);g.ziel=0;g.mv=1;g.pk=0;return}if(m>.2){const v=SGANG[sStil(q)].v*1.25*Math.min(1,m*1.1)*dt;g.x+=x*v;g.z+=y*v;g.ziel=Math.atan2(x,y);g.mv=1;g.pk=0}else g.mv=0;
+ if(m>.2&&sTor())g.frei=1;if(!g.frei)return;if(g.z<-7.72){/* noch im Tor: weiter nach vorne, erst dahinter ist nach allen Seiten Platz */g.z+=2.1*dt;g.x=clamp(g.x+x*dt,-.4,.4);g.ziel=0;g.mv=1;g.pk=0;return}if(m>.2){const v=sTempo(q)*.85*Math.min(1,m*1.1)*dt;g.x+=x*v;g.z+=y*v;g.ziel=Math.atan2(x,y);g.mv=1;g.pk=0}else g.mv=0;
  for(const [a,b] of SBL){const dx=g.x-a,dz=g.z-b,d=Math.hypot(dx,dz);if(d<.5&&d>0){g.x=a+dx/d*.5;g.z=b+dz/d*.5}}sRand(g);if(!g.mv&&!g.pk)g.pk=1}
 function sAuftritt(q,dt,t){const H=SHOW,T=H.t,ich=q.id===H.ich,g=q.g||(q.g={x:SGANG[sStil(q)].w*2.2,z:-9.67,rot:-SGANG[sStil(q)].w*1.3,ziel:0,mv:0,k:0,pk:0,po:q.po,dr:0}),G=SGANG[sStil(q)];if(!H.bahn)H.bahn=sBahn(q);
  if(ich){sFreiLauf(q,dt);if(g.frei&&MP.rolle&&(g.sz=(g.sz||0)-dt)<0){g.sz=.16;const j=[g.x,g.z,g.ziel].map(v=>Math.round(v*100)/100),n=JSON.stringify([j,g.mv,g.pk,g.po]);if(n!==g.alt||(g.nr=(g.nr||0)+1)>5){g.alt=n;g.nr=0;sSende('gang',{r:H.r,x:j[0],z:j[1],w:j[2],m:g.mv,q:g.pk,po:g.po})}}}
@@ -5200,7 +5199,7 @@ function updShow(dt,t){const H=SHOW;if(STU.req)STU.req.visible=!H.on;if(!H.on)re
  else if(H.ph==='lauf'){const q=sSp(H.ord[H.i]);if(q){const c=sAuftritt(q,dt,t),g=q.g,x=g.x,z=g.z,vor=T<H.bahn.vor&&!g.frei;kam([x*.55+(vor?s*.9:Math.sin((T-4)*.4)*.9),v+1.05,Math.max(z+5.4,-1.6)],[x*.8,v+.62,z]);
    if(!vor&&g.pk&&(H.bl=(H.bl||0)-dt)<0){H.bl=.16+rnd()*.4;const a=(rnd()<.5?-1:1)*(1.6+rnd()*2.4);spark(RX+x+a,v+.2+rnd()*1.2,RZ-1.2,'#ffffff',{life:.16,s:.9+rnd()*.6})}}
   if(sFuehrt()){const id=H.ord[H.i],st=H.st[id];if(T>(sKurz()?3.4:6.5)&&!H.bots){H.bots=1;for(const b of H.sp)if(b.bot&&b.id!==id&&q)st[b.id]=clamp(Math.round(1.7+3*sPasst(q.o,H.th)+rnd()*1.3-.35),1,5)}
-   const alle=H.sp.every(p=>p.bot||p.fort||p.id===id||st[p.id]);const ende=q&&q.g&&H.bahn?H.bahn.t+.4:0;if(T>(sKurz()?15:SDAU.lauf)||T>ende&&(alle&&!(q&&q.g&&q.g.frei)||!q||q.fort)){H.bots=0;sLauf(H.i+1)}}}
+   const alle=H.sp.every(p=>p.bot||p.fort||p.id===id||st[p.id]);const ende=q&&q.g&&H.bahn?H.bahn.t+.4:0;if(T>(q&&H.bahn?H.bahn.t+4:30)||T>ende&&(alle&&!(q&&q.g&&q.g.frei)||!q||q.fort)){H.bots=0;sLauf(H.i+1)}}}
  else if(H.ph==='wert'){const n=H.erg.length,A=H.ab,W=T-SDAU.wert,R=1+sReihe(n).z,br=sReihe(n).b*2+1.5,weg=sSp(H.weg);H.erg.forEach((e,i)=>{const q=sSp(e[0]);if(!q)return;const [x,z]=sPlatz(i);
    if(q!==weg)sFigTakt(q,x,z,W>0&&W<A.t?clamp((0-x)*.16,-.35,.35):0,false,t,Math.min(1,Math.max(0,T-4.2)*2),W>.4?{po:i%2?'winken':q.po,gk:0}:null,i>5);
    else if(W>A.t){if(q.c)q.c.visible=false;if(q.spg)q.spg.visible=false}
