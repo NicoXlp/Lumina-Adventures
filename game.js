@@ -4441,7 +4441,7 @@ function badBau(TL){const g=new THREE.Group(),b=new THREE.Group(),add=(m,...a)=>
  add(rbox(8.4,.1,8.4,.02),M('#c99a66',{roughness:.7}),0,-.06,0);for(let i=-9;i<=9;i++)add(rbox(.014,.006,8.2,.002),M('#8a5f38'),i*.45,-.008,0,false);
  add(rbox(8.4,3.6,.1,.02),fuge,0,1.8,-2.35,false);for(let j=0;j<12;j++)for(let i=0;i<28;i++)add(rbox(.285,.285,.03,.01),F[Math.floor(r()*3)],-4.05+i*.3,.17+j*.3,-2.29,false);
  for(const s of[-1,1])add(rbox(.1,3.6,8,.02),M('#efe4d2'),s*4.15,1.8,1.6,false);
- // Bodenebene Dusche für zwei mit Holzrost und Glaswand
+ // Bodenebene Dusche für zwei mit Holzrost
  add(rbox(2.7,.08,1.5,.03),M('#f6f3ec',{roughness:.3}),0,.03,-1.52);for(let i=0;i<17;i++)add(rbox(.12,.02,1.36,.008),holz,-1.2+i*.15,.082,-1.52,false);
  for(const x of[-.52,.52]){add(cyl(.018,.018,.62,12),ms,x,2.42,-1.96,false);b.children[b.children.length-1].rotation.x=PI/2;add(cyl(.24,.24,.03,32),ms,x,2.36,-1.62,false);add(cyl(.022,.022,.08,10),ms,x,2.4,-1.64,false)}
  add(cyl(.05,.05,.06,18),ms,0,1.25,-2.24,false);b.children[b.children.length-1].rotation.x=PI/2;add(rbox(.03,.16,.03,.01),ms,0,1.2,-2.2,false);
@@ -4451,7 +4451,6 @@ function badBau(TL){const g=new THREE.Group(),b=new THREE.Group(),add=(m,...a)=>
  add(cyl(.24,.24,.05,28),holz,-2.35,.46,-1.5);for(let i=0;i<3;i++){const a=i/3*TAU;add(cyl(.02,.025,.45,8),holz,-2.35+Math.cos(a)*.16,.22,-1.5+Math.sin(a)*.16)}
  for(const [i,c] of['#9fd0c4','#fff3e2','#f2b8a0'].entries())add(rbox(.34,.07,.26,.03),T(c,'weave'),-2.35,.52+i*.072,-1.5);
  g.add(bake(b));for(const x of[-3.2,3.6]){const q=mkFurn('monstera',{});q.position.set(x,0,-1.7);g.add(q)}
- const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),new THREE.MeshStandardMaterial({color:C('#dff3ef'),transparent:true,opacity:.24,roughness:.1,side:THREE.DoubleSide,depthWrite:false}));gl.position.set(1.37,1.12,-1.52);gl.rotation.y=PI/2;g.add(gl);
  return{g,w:[],d:TL,fest:new THREE.Group()}}
 function duFigur(L,O,g){const m=g==='m',G=L.gear||{},lang=['lang','wellen','surfer','mittel','locs','zopf','flecht','zoepfe'].includes(L.hair);return fuss(buildChar(Object.assign({},L,{gear:Object.assign(m?{ohne:2,duscht:1}:{},{s:G.s,w:G.w})},lang?{hair:'dutt'}:null),{hat:'none',top:m?'tee':'badet',bot:'bade',shoe:'barf'}),.52)}
 // Schaum auf dem Kopf (Haube) oder am Kinn (Bart), wächst Flocke für Flocke
