@@ -273,7 +273,7 @@ Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit
 **Auftritt**
 - **Laufstil:** Elegant, Cool, Sportlich, Glamour, Frech oder Klassisch.
 - **Pose:** Klassisch, Selbstbewusst, Winken, Kusshand, Siegerpose oder Tanzen.
-- **Selbst laufen:** Sobald du den Steuerkreis oder die Tasten benutzt, läufst du frei über die ganze Bühne.
+- **Selbst laufen:** Sobald du den Steuerkreis oder die Tasten benutzt, läufst du frei über das lila T auf der Bühne. Sonst läuft deine Figur von selbst: posiert links und rechts und kommt für die letzte Pose zurück in die Mitte.
 
 **Preisgeld**
 
