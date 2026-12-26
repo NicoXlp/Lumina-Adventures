@@ -312,6 +312,8 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 
 **Freundschaft** wächst, wenn du mit den Bewohnern plauderst, Aufgaben erledigst, ihnen Essen gibst, etwas schenkst oder etwas mit ihnen unternimmst. Es gibt fünf Stufen, und mit den Stufen erfährst du mehr über sie. Jeder Bewohner hat Bedürfnisse (Hunger, Gesellschaft, Spaß) und eigene, zufällige Vorlieben: Lieblingsthema, liebste Beschäftigung, Lieblingsgeschenke und etwas, das er nicht mag.
 
+**Kleidung geben:** Allen Figuren, auch den Leuten aus der Hafenstadt und euren Kindern, kannst du Hüte, Oberteile, Unterteile und Schuhe aus deiner Garderobe geben. Sie ziehen die Sachen sofort an und behalten sie in ihrem eigenen Schrank. Dort wählst du jederzeit aus, was sie tragen, wechselst zurück zu ihrem eigenen Stil oder nimmst ein Stück wieder zurück.
+
 **Sexualität:** Es gibt Hetero, Schwul, Lesbisch und Bisexuell. Deine eigene wählst du beim Erstellen deiner Figur und kannst sie in der Garderobe ändern. Die Auswahl richtet sich nach dem Geschlecht. Die der Bewohner legst du ebenfalls selbst fest: im Profil einer Person oder für alle zusammen im Muschelfon unter „Freunde“. Ausgelost wird nichts. Dawson ist von Anfang an schwul eingestellt, auch das kannst du ändern. In einer Beziehung geht nur, was zu euch passt.
 
 | Ab wann | Was möglich ist |
