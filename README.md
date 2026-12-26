@@ -384,7 +384,7 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 - **6 Körperformen:** Schlank, Dünn, Trainiert, Normal, Curvy und Chubby
 - 5 Hauttöne, 5 Augenformen, 6 Augenfarben, 4 Bärte und 3 Brillen
 - **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
-- **14 Haarfarben:** 8 klassische und 6 Trendfarben aus dem Salon
+- **15 Haarfarben:** 9 klassische und 6 Trendfarben aus dem Salon
 - **Kleidung:** 14 Hüte, 43 Oberteile, 22 Unterteile und 18 Paar Schuhe, frei kombinierbar
 
 Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Nur die oberkörperfreien Looks sind erwachsenen männlichen Figuren vorbehalten. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
