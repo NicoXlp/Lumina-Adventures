@@ -452,7 +452,7 @@ Auf Lumina ist dieselbe Jahreszeit wie im Kalender. Alle zwei Stunden kann sich 
 | Herbst (September bis November) | Buntes Laub, fallende Blätter, Regen und manchmal Nebel. |
 
 ### Silvester
-- Vom 27. Dezember bis 6. Januar hängen Luftschlangen, Wimpel, Ballons, goldene und silberne Lichter und die neue Jahreszahl auf der Insel und in der Hafenstadt.
+- Vom 27. Dezember bis 6. Januar hängen Luftschlangen, Wimpel, Ballons, goldene und silberne Lichter und die neue Jahreszahl aus Folienballons an Schnüren auf der Insel und in der Hafenstadt.
 - Am 31. Dezember zählt oben eine Uhr bis zum neuen Jahr. Ab 18 Uhr steigen vereinzelt Raketen auf.
 - Um 23:50 Uhr kommen die Bewohner auf dem Platz zusammen, auf der Insel und in der Hafenstadt.
 - Die letzten zehn Sekunden werden groß heruntergezählt. Um Punkt 00:00 Uhr beginnt das große Feuerwerk mit der Jahreszahl am Himmel. Es wird bis 1 Uhr langsam weniger.
