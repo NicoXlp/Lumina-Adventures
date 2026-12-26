@@ -262,6 +262,10 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 6. **Finale:** Wer als Letztes übrig bleibt, gewinnt die Show.
 7. **Rangliste:** Am Ende der Show stehen alle Plätze fest, dazu die Sterne im Schnitt aller Runden.
 
+**All Stars**
+
+Vor dem Start wählst du zwischen „Klassisch“ und „All Stars“. Bei All Stars entscheiden nicht die wenigsten Sterne, wer gehen muss: Wer die Runde gewinnt, sieht die unteren drei und schickt eine Person davon nach Hause. Wie viele Sterne die drei haben, bleibt bis dahin geheim. Gewinnst du selbst, hast du 25 Sekunden Zeit zum Antippen, sonst trifft es die Person mit den wenigsten Sternen. Bewohner entscheiden selbst, im Multiplayer wählen deine Freunde. Sind nur noch drei übrig, wird aus den unteren zwei gewählt, und im Finale zu zweit zählen allein die Sterne.
+
 Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit 14 Plätzen dreizehn. Eine große Show dauert mindestens 20 Minuten.
 
 **Kleidung**
