@@ -446,10 +446,18 @@ Auf Lumina ist dieselbe Jahreszeit wie im Kalender. Alle zwei Stunden kann sich 
 
 | Jahreszeit | So sieht es aus |
 |---|---|
-| Winter (Dezember bis Februar) | Schnee auf Wiese, Bäumen und Dächern, oft schneit es. Alle Tannen sind Weihnachtsbäume, und am Hauptplatz hängt eine bunte Weihnachtslichterkette. |
+| Winter (Dezember bis Februar) | Schnee auf Wiese, Bäumen und Dächern, oft schneit es. Vom 1. bis 26. Dezember sind alle Tannen Weihnachtsbäume, und am Hauptplatz hängt eine bunte Weihnachtslichterkette. Vom 27. Dezember bis 6. Januar ist alles für Silvester geschmückt. |
 | Frühling (März bis Mai) | Viele Bäume blühen rosa, Blütenblätter schweben durch die Luft, dazwischen kurze Regenschauer. |
 | Sommer (Juni bis August) | Meist Sonne und blauer Himmel, selten ein Sommerregen. |
 | Herbst (September bis November) | Buntes Laub, fallende Blätter, Regen und manchmal Nebel. |
+
+### Silvester
+- Vom 27. Dezember bis 6. Januar hängen Luftschlangen, Wimpel, Ballons, goldene und silberne Lichter und die neue Jahreszahl auf der Insel und in der Hafenstadt.
+- Am 31. Dezember zählt oben eine Uhr bis zum neuen Jahr. Ab 18 Uhr steigen vereinzelt Raketen auf.
+- Um 23:50 Uhr kommen die Bewohner auf dem Platz zusammen, auf der Insel und in der Hafenstadt.
+- Die letzten zehn Sekunden werden groß heruntergezählt. Um Punkt 00:00 Uhr beginnt das große Feuerwerk mit der Jahreszahl am Himmel. Es wird bis 1 Uhr langsam weniger.
+- Am 1. Januar wünscht dir jede Person einmal ein frohes neues Jahr.
+- Es gilt die Uhr deines Geräts.
 
 In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 

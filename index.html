@@ -166,6 +166,12 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 #btnA{width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#f08a55,#d5592f);border:5px solid #fff0d4;box-shadow:0 5px 0 #a8442a,0 12px 22px rgba(80,35,10,.3);color:#fff3d8;text-shadow:0 2px 0 #96381c;font:800 38px/1 'Baloo 2',sans-serif;padding-top:4px}
 #btnA:active{transform:translateY(3px);box-shadow:0 2px 0 #a8442a,0 6px 14px rgba(80,35,10,.25)}
 #btnA.dim{opacity:.62}
+#njU{font:800 14px/1 'Baloo 2',sans-serif;color:#7a4a08;background:linear-gradient(180deg,#ffe9a8,#ffcf5c);white-space:nowrap;font-variant-numeric:tabular-nums}
+#njG{position:fixed;left:0;right:0;top:30%;z-index:28;text-align:center;pointer-events:none}
+#njG b{display:inline-block;font:800 min(26vh,150px)/1 'Baloo 2',sans-serif;color:#ffd65a;-webkit-text-stroke:3px #7a3f12;paint-order:stroke fill;text-shadow:0 4px 0 #a85a1c,0 8px 22px rgba(60,20,40,.45);animation:njz .9s ease-out both}
+#njG.jahr{top:auto;bottom:calc(14px + var(--sab))}#njG.jahr b{font-size:min(13vh,6.6vw,76px);animation:njj .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes njz{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:.15}}
+@keyframes njj{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 #toasts{position:fixed;left:50%;top:calc(14px + var(--sat));transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:30}
 .toast{border:3px solid #cf8650;display:flex;align-items:center;gap:8px;max-width:100%;line-height:1.16;background:rgba(255,250,240,.96);border-radius:22px;padding:5px 15px 5px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:15px;animation:tin .3s ease-out}
 .toast img{width:34px;height:34px;flex:none}
@@ -177,7 +183,7 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 <canvas id="gl"></canvas>
 <div id="touch"></div>
 <div id="hud" class="hide">
-  <div id="tl"><div class="pill" id="clock"><b id="ctime">12:00</b><span id="cdate"></span></div><div class="pill" id="money"><i class="coin"></i><b id="mval">0</b></div></div>
+  <div id="tl"><div class="pill" id="clock"><b id="ctime">12:00</b><span id="cdate"></span></div><div class="pill" id="money"><i class="coin"></i><b id="mval">0</b></div><div class="pill hide" id="njU"></div></div>
   <button id="phoneBtn" aria-label="Muschelfon öffnen"><svg viewBox="0 0 24 24" fill="#ffd9b8" stroke="#fff3d8" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.5c5 2.2 7.5 6 7.5 10.5 0 4.4-3.3 8.3-7.5 8.5-4.2-.2-7.5-4.1-7.5-8.5C4.5 8.5 7 4.7 12 2.5z"/><path d="M12 6v14M12 11l-3-2.5M12 15l3.2-2.8" fill="none" stroke="#c9683f" stroke-width="1.8" stroke-linecap="round"/></svg><i class="dot hide" id="pdot"></i></button>
   <button id="mpK" class="hide" aria-label="Besuch"><svg viewBox="0 0 24 24" fill="none" stroke="#fff3d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.500c.4-4 2.700-6 6-6s5.600 2 6 6"/><circle cx="16.800" cy="9.200" r="2.500"/><path d="M17 14c2.600 0 4.200 1.700 4.600 4.700"/></svg><u></u></button>
   <div id="quest"></div>
@@ -187,6 +193,7 @@ const iv=setInterval(()=>{if(ORI.game)clearInterval(iv);else go()},100)}
 </div>
 <div id="mpN"></div>
 <div id="mpF" class="hide"></div>
+<div id="njG" class="hide" aria-live="polite"></div>
 <div id="toasts"></div>
 <div id="bang" class="hide">!</div>
 
