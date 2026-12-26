@@ -5174,11 +5174,11 @@ function showPost(o,m){const H=SHOW,id=o.id,k=m.k;if(k==='gang'){const q=H.on&&m
 // Alles innerhalb der lila T-Markierung. Welche Seite zuerst kommt, wechselt je Figur und Runde und ist auf allen Geräten gleich. Bei mehr als sechs Personen etwas kürzer gehalten
 const sTempo=q=>lerp(SGANG[sStil(q)].v,1.9,.5);
 function sBahn(q){const k=sKurz(),L=[],G=SGANG[sStil(q)];let h=SHOW.r|0;for(const c of String(q.id))h=(h*31+c.charCodeAt(0))%9973;const m=((h>>2)+(SHOW.r|0))%2?1:-1,v=sTempo(q)*(k?.84:.7);let t=0,a=[G.w*2.2,-9.67],vor=0;
- const geh=(x,z,v)=>{const b=[x,z],d=Math.hypot(x-a[0],z-a[1])/v;L.push({t,d,a,b});t+=d;a=b},pose=(d,p)=>{L.push({t,d,a,b:a,p});t+=d};geh(0,-9.67,2.6);geh(0,-7.4,2.1);pose(1.4,1);vor=t;/* kurz vor dem lila Vorhang stehen bleiben, dann geht es los */
+ const geh=(x,z,v)=>{const b=[x,z],d=Math.hypot(x-a[0],z-a[1])/v;L.push({t,d,a,b});t+=d;a=b},pose=(d,p)=>{L.push({t,d,a,b:a,p});t+=d};geh(0,-9.67,2.6);pose(1.1,1);/* von der Seite vor den Vorhang, ganz kurz in die Kamera schauen, dann durch das Tor */geh(0,-7.4,2.1);vor=t;
  geh(0,-2.9,v);geh(5*m,-2.9,v);pose(k?1.9:2.8,3);geh(-5*m,-2.9,v);pose(k?1.9:2.8,4);geh(0,-2.7,v);pose(k?3.4:4.6,5);return{L,t,vor}}
 const SBL=[[-5.25,-6.5],[5.3,-6.5],[5.12,-7.5],[-5.12,-7.5],[5.1,-6.2],[-5.1,-6.2],[5.48,-7.1],[-5.48,-7.1],[-4.75,-7.9],[4.8,-7.7],[1.6,-8.1],[-1.6,-8.1],[3.34,-8.1],[-3.34,-8.1]];
 // Selbst laufen: die ganze Bühne ist frei, an der Kante und an den Lampen ist Schluss
-const sTor=()=>!!SHOW.bahn&&SHOW.t>=SHOW.bahn.vor;// nach dem kurzen Halt vor dem Vorhang darf man selbst steuern
+const sTor=()=>!!SHOW.bahn&&SHOW.t>=SHOW.bahn.vor;// sobald man durch das Tor ist, darf man selbst steuern
 // Nur auf der lila T-Markierung: Steg vom Tor nach vorne und Querbalken an der Kante, mit etwas Abstand zu den Linien. Wer darüber hinaus will, gleitet an der Linie entlang
 const sRand=g=>{const x=clamp(g.x,-5.15,5.15),z=clamp(g.z,-7.72,STU.z0-.5);if(z>=-3.55||Math.abs(x)<=.65){g.x=x;g.z=z}else if(Math.abs(x)-.65<-3.55-z){g.x=clamp(x,-.65,.65);g.z=z}else{g.x=x;g.z=-3.55}};
 function sFreiLauf(q,dt){const H=SHOW,g=q.g;let x=IN.x,y=IN.y,m=IN.m;if(keys.KeyA||keys.ArrowLeft)x=-1;if(keys.KeyD||keys.ArrowRight)x=1;if(keys.KeyW||keys.ArrowUp)y=-1;if(keys.KeyS||keys.ArrowDown)y=1;if(movingKeys()){m=1;const l=Math.hypot(x,y)||1;x/=l;y/=l}
