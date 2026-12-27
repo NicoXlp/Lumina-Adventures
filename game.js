@@ -6083,15 +6083,36 @@ if(rnd()<.6)spawnBfly();
 
 // ================= Audio =================
 const AU={ctx:null,next:0,beat:0,mg:null,sg:null,del:null};
+// ---------- Musik zur Tageszeit ----------
+// Stück ab Stunde (Uhr des Geräts), Datei und Lautstärke (so gemessen, dass alle vier gleich laut wirken und Schritte und Geräusche darüber hörbar bleiben). Die Dateien bleiben unverändert und werden beim Abspielen gestreamt, statt sie ganz in den Speicher zu entpacken.
+const TAGM=[[6,'morgen',.07],[12,'mittag',.077],[18,'abend',.1],[22,'nacht',.09]];
+const MUS={el:null,g:null,k:null,url:null,z:0,zt:0,lad:0,start:0,aus:0,warte:0};
+const tagStueck=()=>{const h=new Date().getHours();return TAGM.filter(q=>q[0]<=h).pop()||TAGM[3]};
+function musikBau(c){const M=MUS;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}/* Stummschalter am iPhone gilt weiter */
+ try{const e=M.el=new Audio();M.g=c.createGain();M.g.gain.value=0;c.createMediaElementSource(e).connect(M.g);M.g.connect(c.destination);
+  // Ein stiller Ton beim ersten Antippen: Danach darf das Spiel die Musik selbst starten
+  const n=800,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),t=(o,s)=>[...s].forEach((q,i)=>b[o+i]=q.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);
+  M.url=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));e.src=M.url;const p=e.play();p&&p.catch(()=>{})}catch(e){M.el=null}}
+function musikStart(){const M=MUS;if(M.start)return;M.start=1;M.el.play().then(()=>{M.start=0;M.aus=0;if(document.hidden)M.el.pause()},()=>{M.start=0;M.aus=1;M.warte=performance.now()+4000})}
+// Sagt, ob gerade ein Stück spielt oder gleich beginnt. Klappt das nicht (zum Beispiel ohne Internet), übernimmt die Musik aus dem Code.
+function tagMusik(c){const M=MUS;if(!M.el)return false;const jetzt=performance.now(),q=tagStueck(),da=M.k===q[1],will=!!(S&&S.music)&&!document.hidden&&!imClub()&&!imStudio()&&!(AU.steg&&AU.steg.g),z=will&&da&&!M.el.paused?q[2]:0;
+ if(z!==M.z){M.z=z;M.zt=jetzt;M.g.gain.cancelScheduledValues(c.currentTime);M.g.gain.setTargetAtTime(z,c.currentTime,z?.9:.45)}
+ const still=!M.z&&jetzt-M.zt>2200;
+ if(will&&!da&&!M.lad&&(still||!M.k)&&jetzt>M.warte){M.lad=1;fetch(`sounds/musik-${q[1]}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const alt=M.url;M.el.pause();M.url=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));M.el.src=M.url;M.el.loop=true;if(alt)URL.revokeObjectURL(alt);M.k=q[1];M.lad=0;M.aus=0;M.warte=0}).catch(()=>{M.lad=0;M.aus=1;M.warte=performance.now()+30000})}
+ else if(will&&da&&M.el.paused&&jetzt>M.warte)musikStart();
+ else if(!will&&M.k&&still&&!M.el.paused)M.el.pause();
+ return will&&!M.aus}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&MUS.el)MUS.el.pause()});
+for(const e of['click','touchend','keydown'])document.addEventListener(e,()=>{const M=MUS;if(M.aus&&M.el&&M.k&&M.el.paused&&S&&S.music&&!imClub()&&!imStudio())musikStart()},{passive:true});
 function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A()}catch(e){return}const c=AU.ctx;
- AU.mg=c.createGain();AU.mg.gain.value=.16;AU.sg=c.createGain();AU.sg.gain.value=.5;const comp=c.createDynamicsCompressor();AU.mg.connect(comp);AU.sg.connect(comp);comp.connect(c.destination);
+ musikBau(c);AU.mg=c.createGain();AU.mg.gain.value=.16;AU.sg=c.createGain();AU.sg.gain.value=.5;const comp=c.createDynamicsCompressor();AU.mg.connect(comp);AU.sg.connect(comp);comp.connect(c.destination);
  AU.del=c.createDelay(1);AU.del.delayTime.value=.33;const fb=c.createGain();fb.gain.value=.32;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;AU.del.connect(lp);lp.connect(fb);fb.connect(AU.del);lp.connect(AU.mg);
  AU.next=c.currentTime+.1;const buf=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;AU.noise=buf;setInterval(musicTick,100);schritteLaden();setTimeout(trittVor,300)}
 function tone(f,dur,type,vol,dest,when,att=.005){const c=AU.ctx;if(!c)return;const t=when||c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest||AU.sg);o.start(t);o.stop(t+dur+.05);return o}
 const mtf=m=>440*Math.pow(2,(m-69)/12);
 // Gezupfte Saite für Jacks Lied
 function zupfe(m){if(!S||!S.sfx)return;tone(mtf(m),1.5,'triangle',.24,null,0,.004);tone(mtf(m+12),.6,'sine',.07,null,0,.003)}
-function musicTick(){const c=AU.ctx;if(!c||!S||!S.music||GM.mode==='title'&&false)return;if(AU.steg&&AU.steg.g){AU.next=c.currentTime+.4;return}if(imClub()||imStudio())return clubMusik(c);const night=dayV<.35;while(AU.next<c.currentTime+.35){const b=AU.beat++,sp=60/(night?70:92)/2,t=AU.next;
+function musicTick(){const c=AU.ctx;if(!c||!S)return;const tm=tagMusik(c);if(!S.music)return;if(AU.steg&&AU.steg.g){AU.next=c.currentTime+.4;return}if(imClub()||imStudio())return clubMusik(c);if(tm){AU.next=c.currentTime+.4;return}const night=dayV<.35;while(AU.next<c.currentTime+.35){const b=AU.beat++,sp=60/(night?70:92)/2,t=AU.next;
  const prog=[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],ch=prog[Math.floor(b/16)%4],root=60+(night?-5:0);
  if(b%8===0){tone(mtf(root-12+ch[0]),1.6,'sine',.45,AU.mg,t,.04);tone(mtf(root+ch[1]),1.2,'triangle',.12,AU.mg,t,.08);tone(mtf(root+ch[2]),1.2,'triangle',.1,AU.mg,t,.08)}
  if(b%8===4&&!night)tone(mtf(root-12+ch[2]),.8,'sine',.3,AU.mg,t,.03);
