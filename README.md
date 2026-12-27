@@ -207,7 +207,7 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | Laden | Wer dort arbeitet | Was es dort gibt |
 |---|---|---|
 | **Eichenherz** | Edda | Möbel |
-| **Nadel & Faden** | Valentin | Kleidung und Hüte, Design-Atelier für eigene Muster |
+| **Nadel & Faden** | Valentin | alle Kleidung, Perücken und Drag, Design-Atelier für eigene Muster |
 | **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
@@ -256,8 +256,8 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 **So läuft eine Show ab**
 
 1. **Plätze wählen:** 4, 8 oder 14. Im Multiplayer bekommen alle Freunde auf der Insel eine Einladung. Freie Plätze übernehmen Bewohner und Gäste, allein geht es also auch.
-2. **Thema:** Jede Runde bringt ein neues Motto, zum Beispiel „Goldrausch“, „Sportskanone“ oder „Herbstspaziergang“.
-3. **Umziehen:** Du hast 90 Sekunden Zeit und bist mit „Fertig“ auch früher dran.
+2. **Thema:** Jede Runde bringt ein neues Motto, zum Beispiel „Goldrausch“, „Sportskanone“ oder „Herbstspaziergang“. In jeder Show ist ein Drag-Thema dabei: „Drag-Gala“, „Pink Fantasy“ oder „Diven der Nacht“.
+3. **Umziehen:** Du hast 3 Minuten Zeit und bist mit „Fertig“ auch früher dran.
 4. **Laufsteg:** Alle Looks kommen nacheinander durch das Tor auf die Bühne. Dazu läuft die Laufsteg-Musik.
 5. **Sterne:** Alle geben den anderen ein bis fünf Sterne. Bis zur Elimination bleibt geheim, wer hinten liegt. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab.
 6. **Finale:** Wer als Letztes übrig bleibt, gewinnt die Show.
@@ -272,11 +272,12 @@ Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit
 **Kleidung**
 - **Meine Kleidung:** deine eigenen Sachen und Designs aus dem Atelier.
 - **Ausleihen:** alles andere, kostenlos für die Dauer der Show. Dazu gehören viele Stücke, die es in keinem Laden gibt.
-- **Outfits:** 24 fertige Looks zum Antippen, für männliche Figuren 5 weitere mit freiem Oberkörper.
+- **Outfits:** 66 fertige Looks zum Antippen, darunter 14 für Drag samt Make-up, für männliche Figuren 5 weitere mit freiem Oberkörper. Was zum Thema passt, steht oben.
+- **Perücken und Make-up:** eigene Reiter mit 18 Perücken und dem Schminktisch.
 - **Frisur, Haarfarbe und Extras:** Alles lässt sich ausprobieren. Dein Aussehen im Spiel ändert sich dadurch nicht.
 
 **Auftritt**
-- **Laufstil:** Elegant, Cool, Sportlich, Glamour, Frech oder Klassisch.
+- **Laufstil:** Elegant, Cool, Sportlich, Glamour, Frech, Klassisch oder Drag.
 - **Pose:** Klassisch, Selbstbewusst, Winken, Kusshand, Siegerpose oder Tanzen.
 - **Selbst laufen:** Sobald du den Steuerkreis oder die Tasten benutzt, läufst du frei über das lila T auf der Bühne. Sonst läuft deine Figur von selbst: posiert links und rechts und kommt für die letzte Pose zurück in die Mitte.
 
@@ -390,9 +391,11 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 - männlich, weiblich oder divers
 - **6 Körperformen:** Schlank, Dünn, Trainiert, Normal, Curvy und Chubby
 - 5 Hauttöne, 5 Augenformen, 6 Augenfarben, 4 Bärte und 3 Brillen
-- **25 Frisuren:** 9 von Anfang an, 15 in Almas Salon, eine als Belohnung beim Lichterfest
+- **25 Frisuren:** 9 von Anfang an, 16 in Almas Salon (den Flechtzopf gibt es auch als Belohnung beim Lichterfest)
+- **18 Perücken:** bei Alma, Kiki und Valentin. Die eigene Frisur bleibt darunter erhalten
+- **Make-up:** Lidschatten, Lippen, Rouge, Wimpern und Glitzer frei mischen oder einen von 6 fertigen Looks wählen, für dich in der Garderobe und für alle erwachsenen Figuren unter „Kleidung geben“
 - **15 Haarfarben:** 9 klassische und 6 Trendfarben aus dem Salon
-- **Kleidung:** 14 Hüte, 43 Oberteile, 22 Unterteile und 18 Paar Schuhe, frei kombinierbar
+- **Kleidung:** über 260 Hüte, Oberteile, Unterteile und Paar Schuhe, frei kombinierbar. Auch alles vom Laufsteg und die Drag-Mode gibt es bei Kiki und bei Valentin
 
 Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Nur die oberkörperfreien Looks sind erwachsenen männlichen Figuren vorbehalten. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
 
@@ -407,7 +410,7 @@ Such dir einen **Hund**, eine **Katze** oder einen **Hasen** aus, mit eigener Fe
 Taler verdienst du mit Aufträgen, Wünschen und Verkäufen.
 
 - **Kikis Laden:** Möbel, Deko und Kleidung kaufen und Rohstoffe, Fänge und Möbel verkaufen. Möbel bringen die Hälfte ihres Preises. Ein Knopf verkauft alle Fische, Meerestiere, Insekten und Früchte auf einmal.
-- **Salon Alma:** Frisuren und Trendfarben. An deinen ersten Spieltagen kommen neue Frisuren dazu, die letzte am 7. Tag. Es zählt jeder Tag, an dem du das Spiel öffnest.
+- **Salon Alma:** alle Frisuren und Perücken, die es auch bei Walk of Slay gibt, dazu Trendfarben.
 - **Läden auf dem Festland:** Möbel, Mode, Leckereien, Deko und ein Fischmarkt. Mehr dazu unter [Das Festland](#das-festland).
 - **Miras Pflanzenladen:** Samen für Bäume, Blumen, Obst und Gemüse. Er öffnet neben Miras Haus, sobald Mira eingezogen ist.
 
