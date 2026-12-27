@@ -211,6 +211,7 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
+| **Kinderwunschpraxis** | Dr. Amira | Beratung, Samenspende und Adoption, Haus ganz rechts in der Stadt |
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
 | **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
 
@@ -331,7 +332,7 @@ Holm und Dawson sind von Anfang an da. Die anderen ziehen im Lauf der Geschichte
 
 Beim Umarmen und Küssen treten beide Figuren aufeinander zu. Große Hüte nehmen sie vorher ab, legen sie neben sich und setzen sie danach wieder auf. Wohnt ihr zusammen, könnt ihr gemeinsam im Doppelbett liegen.
 
-Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
+Geheiratet wird mit allen Bewohnern am Brunnen. Die gemeinsame Nacht wird nur angedeutet: Kuss, Abblende, das Haus bei Nacht mit Herzen über dem Dach. Paare mit unterschiedlichem Geschlecht können sich dabei ein Kind wünschen. Gleichgeschlechtliche Paare, die zusammenwohnen und Liebesstufe 5 haben, wählen im Gespräch „Kinderwunsch“ und entscheiden sich für eine Samenspende oder eine Adoption. Für die Samenspende geht ihr in die Kinderwunschpraxis in der Hafenstadt: Bei zwei Männern gibt dir dein Schatz zu Hause ein Glas mit, das du bei Dr. Amira abgibst. Alle anderen Paare suchen sich dort eine Spende aus. Adoptionsanträge nimmt die Praxis von allen an, auch von Alleinstehenden mit eigenem Haus. Höchstens drei Kinder sind möglich. Du gibst deinem Kind einen Namen, und es lebt bei dir.
 
 Kinder wachsen in drei echten Tagen heran: Kind, Teenager, erwachsen. Mit 18 entscheidest du, ob dein Kind bei dir wohnen bleibt oder in die weite Welt zieht. Unter „Freunde & Familie“ kannst du es jederzeit wieder nach Hause einladen.
 
