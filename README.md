@@ -220,7 +220,7 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Jack** ist 34 und Barkeeper in der Blauen Stunde. Du erkennst ihn am weißen Cowboyhut, am Vollbart und daran, dass er nie ein Hemd trägt. Tagsüber steht er vor dem Club, nachts tanzt er drinnen an der Stange.
 
-**Im Nachtclub:** Von 20 bis 6 Uhr ist die Tür offen, sonst hängt dort ein Schild mit den Öffnungszeiten.
+**Im Nachtclub:** Von 20 bis 6 Uhr ist die Tür offen, sonst hängt dort ein Schild mit den Öffnungszeiten. An der Jukebox im Club kannst du für 50 Taler ein anderes Lied spielen.
 
 - **Bar:** Es gibt sechs alkoholfreie Cocktails. Du trinkst sie sofort oder nimmst sie mit, auch als Geschenk.
 - **Auf einen Drink einladen:** Sprich jemanden im Club an, such einen Cocktail aus und stoßt zusammen an. Jeder hat einen Lieblingsdrink, der noch mehr Freundschaft bringt. An der Bar kannst du auch eine Runde für alle ausgeben. Im Multiplayer lädst du genauso deine Freunde ein.
@@ -467,7 +467,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
 - **Grafik:** Ultra, Hoch oder Akku sparen. Auf Ultra und Hoch passt sich die Schärfe von selbst an, wenn das Gerät nicht mehr hinterherkommt. Ruckelt es trotzdem, wähle eine niedrigere Stufe.
 - **Bildrate:** 30 oder 60 Bilder pro Sekunde (fps). 60 ist am flüssigsten, 30 schont Akku und Wärme. Im Stromsparmodus begrenzt das iPhone selbst auf 30; das Spiel erkennt das und bleibt dabei scharf.
-- **Ton:** Musik und Geräusche einzeln an- und ausschalten. Die Hintergrundmusik passt zur Tageszeit: ein Stück für den Morgen (6–12 Uhr), eins für Mittag und Nachmittag (12–18 Uhr), eins für den Abend (18–22 Uhr) und eins für die Nacht (22–6 Uhr). Schritte klingen je nach Untergrund anders, zum Beispiel auf Wiese, Stein, Holz oder Sand.
+- **Ton:** Musik und Geräusche einzeln an- und ausschalten. Die Hintergrundmusik passt zur Tageszeit: ein Stück für den Morgen (6–12 Uhr), eins für Mittag und Nachmittag (12–18 Uhr), eins für den Abend (18–22 Uhr) und eins für die Nacht (22–6 Uhr). Im Nachtclub laufen drei Clublieder im Wechsel, und alle tanzen im Takt dazu. Schritte klingen je nach Untergrund anders, zum Beispiel auf Wiese, Stein, Holz oder Sand.
 - **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
 ## Technik
@@ -475,7 +475,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - 3D mit three.js r128 (MIT-Lizenz, siehe `LICENSE-three.txt`)
 - Schriften Baloo 2 und M PLUS Rounded 1c liegen im Projekt (SIL Open Font License, siehe `fonts/LICENSE-fonts.txt`)
 - Beim Spielen wird nichts von fremden Servern geladen; nur für den Multiplayer verbindet sich das Spiel mit einem Nachrichtendienst (siehe [Multiplayer](#multiplayer))
-- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso die Musik im Nachtclub und die meisten Geräusche. Die Laufsteg-Musik heißt „Fashion Walk“ und ist von Jonas Blakewood
+- Landschaft, Gebäude, Möbel und Figuren entstehen im Code, ebenso die meisten Geräusche. Die Laufsteg-Musik heißt „Fashion Walk“ und ist von Jonas Blakewood
 - Die Schritte auf Stein, Wiese und Holz sind echte Aufnahmen
 
 | Datei | Inhalt |
@@ -486,7 +486,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 | `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
 | `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
 | `icons/` | Logo und App-Symbole |
-| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz, der Kanu-Sound, die Laufsteg-Musik, der Klang beim Ausscheiden und die Hintergrundmusik für Morgen, Mittag, Abend und Nacht |
+| `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz, der Kanu-Sound, die Laufsteg-Musik, der Klang beim Ausscheiden und die Musik für Morgen, Mittag, Abend, Nacht und den Nachtclub |
 | `fonts/` | Schriften |
 
 Zum Ausprobieren am Computer im Projektordner `python3 -m http.server` starten und `http://localhost:8000` öffnen. Das Fenster muss breiter als hoch sein.
