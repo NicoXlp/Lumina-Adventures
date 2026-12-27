@@ -3530,7 +3530,7 @@ function findTarget(){
  let best=null,bs=1e9;const fx=Math.sin(P.rot),fz=Math.cos(P.rot);
  const con=(o,x,z,r,kind,label)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d>r)return;const dot=d<.05?1:(dx*fx+dz*fz)/d;if(dot<0&&d>.9)return;const sc=d-dot*.7;if(sc<bs){bs=sc;best={o,kind,label}}};
  if(DECO.on){if(!DECO.id)for(const p of W.placed)if((p.where==='in')===P.in)con(p,p.x,p.z,1.5+Math.max(p.w,p.d)*.3,'pickup','Verschieben');return best}
- if(P.in){for(const d of RAKT.d)d.to==='aus'?con(null,d.wx,d.wz,1.3,'exit','Rausgehen'):con({x:d.wx,z:d.wz,d},d.wx,d.wz,1.3,'raum',d.label);if(W.pets)for(const p of W.pets)if(p.owner==='player')con(p,p.x,p.z,1.3,'pet','Streicheln');for(const n of Object.values(W.npcs))if(n.drin)n.club&&n.club.jack?con(n,RX+CB.x,RZ+CB.z+.5,1.75,'npc','Sprechen'):con(n,n.x,n.z,1.6,'npc','Sprechen');if(imStudio())con(null,RX-2.6,RZ+2.1,1.5,'show','Walk of Slay');if(imClub()){for(const o of dFreunde())con(o,o.x,o.z,1.5,'mpdrink','Einladen');con({x:RX-2.7,z:clamp(P.z,RZ-1,RZ+1.4)},RX-2.35,clamp(P.z,RZ-1,RZ+1.4),1.25,'bar','Cocktails');for(const z of[-.35,.6,1.55])con({x:RX+3.22,z:RZ+z,sofa:1},RX+2.95,RZ+z,1.05,'sofa','Hinsetzen');if(aufTF(P.x,P.z))con({},P.x+fx*1.45,P.z+fz*1.45,1.55,'tanz',P.tanz?'Tanz wechseln':'Tanzen')}for(const p of W.placed)if(p.where==='in')furnCon(p,con);return best}
+ if(P.in){for(const d of RAKT.d)d.to==='aus'?con(null,d.wx,d.wz,1.3,'exit','Rausgehen'):con({x:d.wx,z:d.wz,d},d.wx,d.wz,1.3,'raum',d.label);if(W.pets)for(const p of W.pets)if(p.owner==='player')con(p,p.x,p.z,1.3,'pet','Streicheln');for(const n of Object.values(W.npcs))if(n.drin)n.club&&n.club.jack?con(n,RX+CB.x,RZ+CB.z+.5,1.75,'npc','Sprechen'):con(n,n.x,n.z,1.6,'npc','Sprechen');if(imStudio())con(null,RX-2.6,RZ+2.1,1.5,'show','Walk of Slay');if(imClub()){for(const o of dFreunde())con(o,o.x,o.z,1.5,'mpdrink','Einladen');con({x:RX-2.7,z:clamp(P.z,RZ-1,RZ+1.4)},RX-2.35,clamp(P.z,RZ-1,RZ+1.4),1.25,'bar','Cocktails');con({x:RX+3.05,z:RZ-3},RX+2.6,RZ-2.4,1.1,'juke','Jukebox');for(const z of[-.35,.6,1.55])con({x:RX+3.22,z:RZ+z,sofa:1},RX+2.95,RZ+z,1.05,'sofa','Hinsetzen');if(aufTF(P.x,P.z))con({},P.x+fx*1.45,P.z+fz*1.45,1.55,'tanz',P.tanz?'Tanz wechseln':'Tanzen')}for(const p of W.placed)if(p.where==='in')furnCon(p,con);return best}
  for(const d of W.drops)con(d,d.x,d.z,1.15,'drop','Aufheben');if(best)return best;
  if(S.cole>1&&S.cole<5&&W.fund)con(W.fund,W.fund.x,W.fund.z,2,'fund',S.cole===4?'Tee geben':'Nachsehen');if(S.stef>1&&S.stef<5&&W.riff&&!W.riff.f)con(W.riff,W.riff.x,W.riff.z,2.3,'riff',S.stef===4?'Stefanie retten':S.stef===2?'Nachsehen':'Rufen');
  if(FAHRT.on)return null;const angeln=()=>{if(!best&&S.tools.rod&&FISH.ph==='idle'){const [ax,az]=fwd(2.6);if(edge(ax,az)<-.55&&(edge(P.x,P.z)<2.8||onBridge(P.x,P.z)))best={kind:'fish',label:'Angeln'}}return best};
@@ -3587,7 +3587,7 @@ function pressA(){
  else if(K==='bfly'){sfx('whoosh');swing('net',0,'net',()=>{if(!W.bflies.includes(o))return;if(rnd()<.82){const it=ITEMS[o.sp];dyn.remove(o.m);W.bflies=W.bflies.filter(b=>b!==o);setTimeout(spawnBfly,25000);give(o.sp,1,true);if(it.cat==='bug')S.stats.bugs++;sparkle(o.x,o.y,o.z,'#fff6b0',12);setTimeout(()=>{sfx('fanfare');toast(o.sp,`Du hast ${it.a} ${it.n} gefangen!`,1)},350)}else{o.flee=2;toastText('Oh, entwischt!')}})}
  else if(K==='door'){if(S.built.house)enterHouse();else dialog([L0('Dein Zelt. Gemütlich, aber ein bisschen eng. Bald wird hier ein richtiges Haus stehen!')])}
  else if(K==='kanu')S.kanu?kanuFahren():kanuSehen();
- else if(K==='laden')openLaden(o.laden);else if(K==='club')clubTuer();else if(K==='studio')enterHouse('studio');else if(K==='show')openSlay();else if(K==='bar')openLaden('bar');else if(K==='mpdrink')drinkFreund(o);else if(K==='tanz'){P.tanz=(P.tanz||0)%4+1;P.act=null;P.actT=0;setTool(null);sfx('tick')}else if(K==='sofa')hinein({y:.44,x:o.x,z:o.z,rot:-PI/2});else if(K==='grab')amGrab();else if(K==='zelt')S.amt?openAmt():zeltBrief();
+ else if(K==='laden')openLaden(o.laden);else if(K==='club')clubTuer();else if(K==='studio')enterHouse('studio');else if(K==='show')openSlay();else if(K==='bar')openLaden('bar');else if(K==='juke')openJuke();else if(K==='mpdrink')drinkFreund(o);else if(K==='tanz'){P.tanz=(P.tanz||0)%4+1;P.act=null;P.actT=0;setTool(null);sfx('tick')}else if(K==='sofa')hinein({y:.44,x:o.x,z:o.z,rot:-PI/2});else if(K==='grab')amGrab();else if(K==='zelt')S.amt?openAmt():zeltBrief();
  else if(K==='turm'){const d=new Date();dialog([L0(`Der alte Uhrenturm von ${stName()}. Es ist ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} Uhr.`)])}
  else if(K==='exit')exitHouse();
  else if(K==='raum')raumWechsel(o.d);
@@ -4368,7 +4368,7 @@ function chance(n){const id=n.id,N=NPCDEF[id].n,e=exVon(id);if(!e)return;(S.ex=S
 // ---------- Trennung ----------
 function beziehungEnde(id,er){const b=bez(id),mb=ferienEnde(id);(S.ex=S.ex||{})[id]={er:er?1:0,ehe:S.ehe?1:0,z:0,t:{}};S.partner=null;S.ehe=S.zus=0;S.fremd=null;if(id==='jack')delete S.jLiebe;b.l=0;b.f=Math.min(b.f,FSTUFE[3]);b.fMax=5;save();heimNeu();return mb}
 // ---------- Nachtclub von innen: Bühne mit Stange, Bar, Tanzfläche. Nur nachts geöffnet ----------
-const CB={x:0,z:-2.35,h:.26,r:1.12},TF=[-.95,2.05,-.72,2.18],TB={b:0,dt:.016,off:0},CLUB={v:-1,tiles:null,ball:null,licht:null,neon:[]},DISCO=['#ff5fae','#5fc8ff','#ffd35a','#9a6bff','#5fe0b0','#ff8a5a'],CBPS=116/60;
+const CB={x:0,z:-2.35,h:.26,r:1.12},TF=[-.95,2.05,-.72,2.18],TB={b:0,dt:.016,off:0,s:116/60},CLUB={v:-1,tiles:null,ball:null,licht:null,neon:[]},DISCO=['#ff5fae','#5fc8ff','#ffd35a','#9a6bff','#5fe0b0','#ff8a5a'],CBPS=116/60;
 const clubZeit=()=>{const h=SZ.h!==null&&SZ.h!==undefined?SZ.h:new Date().getHours();return h>=20||h<6};
 // Nachts steht Jack nicht mehr vor der Tür, sondern tanzt drinnen
 const jackWeg=()=>!SZ.on&&clubZeit();
@@ -4435,11 +4435,11 @@ function clubVoll(){clubLeer();const L=Object.values(W.npcs).filter(n=>n.id!=='j
 function clubLeer(){if(W.npcs)for(const n of Object.values(W.npcs))if(n.club){const v=n.club.v;[n.x,n.z,n.rot]=v;n.tx=v[3];n.tz=v[4];n.club=null;n.drin=false;n.ch.userData.sit=0;glasWeg(n.ch);n.wait=1}P.tanz=0}
 function glasWeg(c){const o=c.userData.b.getObjectByName('speise');if(o)o.parent.remove(o)}
 function clubGast(n,dt){const c=n.club;if(!imClub())return false;if(NAH.on&&NAH.n===n)return false;
- if(c.jack&&c.m==='stange'){const [a,d,,f]=stange(c.b),R=.59-.11*d;n.x=RX+CB.x+Math.sin(a)*R;n.z=RZ+CB.z+Math.cos(a)*R;if(n.talk>0)drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),1-Math.exp(-dt*5));else{c.b+=dt*CBPS;if((c.zu||0)<.98){drehZu(n,a+PI/2,1-Math.exp(-dt*7))}else n.rot=a+PI/2}return f===0&&n.talk<=0}
+ if(c.jack&&c.m==='stange'){const [a,d,,f]=stange(c.b),R=.59-.11*d;n.x=RX+CB.x+Math.sin(a)*R;n.z=RZ+CB.z+Math.cos(a)*R;if(n.talk>0)drehZu(n,Math.atan2(P.x-n.x,P.z-n.z),1-Math.exp(-dt*5));else{c.b+=dt*TB.s;if((c.zu||0)<.98){drehZu(n,a+PI/2,1-Math.exp(-dt*7))}else n.rot=a+PI/2}return f===0&&n.talk<=0}
  n.x=c.x;n.z=c.z;if(c.m==='sofa'){n.rot=-PI/2;return false}drehZu(n,n.talk>0?Math.atan2(P.x-n.x,P.z-n.z):c.rot,1-Math.exp(-dt*5));return false}
 // ---------- Tanzen ----------
 // Der Takt läuft mit der Clubmusik, sonst frei weiter
-function tanzTakt(dt){TB.dt=dt;TB.b+=dt*CBPS;const c=AU.ctx;if(c&&imClub()&&S.music&&c.state==='running'&&AU.next>c.currentTime-.5){let d=(AU.beat/2-(AU.next-c.currentTime)*CBPS-TB.b)%2;if(d>1)d-=2;if(d<-1)d+=2;TB.b+=d*Math.min(1,dt*2)}}
+function tanzTakt(dt){const m=clubLied();TB.s=m?m[2]/60:CBPS;TB.dt=dt;TB.b+=dt*TB.s;const c=AU.ctx;if(m){let d=((MUS.el.currentTime-.02)*TB.s-TB.b)%2;if(d>1)d-=2;if(d<-1)d+=2;TB.b+=d*Math.min(1,dt*2)}else if(c&&imClub()&&S.music&&c.state==='running'&&AU.next>c.currentTime-.5){let d=(AU.beat/2-(AU.next-c.currentTime)*CBPS-TB.b)%2;if(d>1)d-=2;if(d<-1)d+=2;TB.b+=d*Math.min(1,dt*2)}}
 // Vier Tänze: Hüfte, Arme hoch, Disco, Seitschritt mit Klatschen und Drehung. [Hocke, Neigung, Drehung, rechte Hand xyz, linke Hand xyz, Fuß r, Fuß l, seitwärts]
 function tanzArt(s,b){const n=Math.sin(PI*b),c=Math.cos(TAU*b),f=Math.max(0,n),g=Math.max(0,-n);
  if(s===0)return[.2+.11*c,.08*n,.3*n,-.1,-.17+.11*n,.25+.05*n,.1,-.17-.11*n,.25-.05*n,.35*f,.35*g,0];
@@ -4508,6 +4508,12 @@ function jackDate(n){if(!n.club)return;const id='jack';P.lock=1;let g=null;fade(
   [[P.ch,'c_blaue'],[n.ch,'c_sonne']].forEach(([c,k])=>{glasWeg(c);const o=mkSpeise(k);o.name='speise';o.scale.setScalar(.56);c.userData.b.add(o);c.userData.glas=o})});
  nachher(1100,()=>{const q=pick(JDATE),neu=bereit(id,'date',300e3);if(neu)merk(id,'date');const aus=()=>fade(()=>{glasWeg(P.ch);P.ch.userData.glas=n.ch.userData.glas=null;P.sit=null;P.lock=0;if(n.club){P.x=RX+2.55;P.z=RZ+.6;P.rot=-PI/2;jackBuehne(n);freiMachen()}CAMR.yaw=CAMR.yawT=0;camSnap=1;if(neu){plusF(id,8);if(bez(id).l>0)plusL(id,6)}});
   sfx('clink');dialog([Lw(id,q[0][0],[q[1],q[2]].map(([f,a])=>[f,()=>dialog([Lw(id,a),Lw(id,'So. Die Leute wollen ihren Tänzer zurück. Danke für den Drink, {name}. Komm bald wieder.')],aus)]))])})}
+// ---------- Jukebox im Nachtclub: gegen Taler ein anderes Lied spielen ----------
+const JUKEP=50,PLATTE=(c,d)=>`<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="34" r="27" fill="rgba(70,30,30,.18)"/><circle cx="32" cy="31" r="27" fill="#2b2230"/><g fill="none" stroke="#51435a" stroke-width="1.3"><circle cx="32" cy="31" r="23"/><circle cx="32" cy="31" r="19"/><circle cx="32" cy="31" r="15"/></g><path d="M32 31 14 13a25 25 0 0 1 11-6z" fill="#fff" opacity=".14"/><path d="M32 31 50 49a25 25 0 0 1-11 6z" fill="#fff" opacity=".1"/><circle cx="32" cy="31" r="11" fill="${c}"/><path d="M25 28a8 8 0 0 1 14 0" stroke="${d}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="31" r="2.6" fill="#fff6e0"/></svg>`;
+function openJuke(){const M=MUS,frei=!!MP.gast,an=()=>S.music&&!M.aus?M.i:-1,geht=frei||S.money>=JUKEP;let da=0;
+ openSheet('Jukebox',`${frei?'':`<div class="row" style="margin-bottom:8px"><div class="pill" style="box-shadow:none;background:var(--cream2)"><i class="coin"></i><b>${S.money.toLocaleString('de-DE')}</b></div></div>`}<p style="margin:0 4px 8px;color:var(--ink2)">Wirf ein paar Taler ein und such dir ein Lied aus.</p><div class="grid">${CLUBM.map((q,i)=>`<button class="slot ${i===an()?'on':geht?'':'lock'}" data-l="${i}" aria-label="Lied ${i+1}">${PLATTE(...[['#ff5fa8','#ffd0e4'],['#35b9c9','#d2f6fa'],['#ffb52e','#fff0c4']][i])}<span>Lied ${i+1}</span><span class="pr">${i===an()?'Läuft gerade':frei?'Gratis':`<i class="coin"></i>${JUKEP}`}</span></button>`).join('')}</div>`,b=>b.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{const i=+e.dataset.l;if(da)return;if(i===an()){toastText('Dieses Lied läuft gerade.');return}if(!frei&&S.money<JUKEP){toastText('Nicht genug Taler.');sfx('no');return}
+  // Erst laden, dann bezahlen: Ohne Internet kostet es nichts
+  da=1;fetch(`sounds/musik-${CLUBM[i][0]}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(()=>{if(!imClub())return;if(!frei){if(S.money<JUKEP)return;S.money-=JUKEP;sfx('coin')}S.music=1;M.i=i;M.flott=1;M.warte=0;updHud();save();closeSheet();sparkle(RX+2.9,1.5,RZ-2.8,'#ff8ac0',12);toastText(`Klick! Die Jukebox spielt Lied ${i+1}.`)}).catch(()=>{da=0;toastText('Dieses Lied lässt sich gerade nicht laden.');sfx('no')})}))}
 // ---------- Cocktail trinken: Glas an einem Strohhalm ----------
 function trinken(k){closeSheet();take(k);setTool(null);P.tanz=0;glasWeg(P.ch);const o=mkSpeise(k);o.name='speise';o.scale.setScalar(.56);P.ch.userData.b.add(o);swing('trink',4.2);for(const t of[1250,2500])setTimeout(()=>sfx('pop'),t);setTimeout(()=>{o.parent&&o.parent.remove(o);sparkle(P.x,(P.in?0:gY(P.x,P.z))+1.5,P.z,'#bfe6ff',8);toastText(pick(['Eiskalt und herrlich fruchtig!','Mmh! Davon könntest du die ganze Nacht trinken.','Das prickelt! Lust auf eine Runde Tanzen?']))},4200)}
 function glasHalten(u,e,w){const o=u.b.getObjectByName('speise');if(!o)return;const p=u.arms[0].position;TZv.set(lerp(p.x+.02,-.035,w),lerp(p.y-.2,p.y-.09,w),lerp(.33,.42,w));o.position.set(TZv.x,TZv.y,TZv.z);o.rotation.set(-.12*w,.4,0);u.arms[0].scale.set(1,1+.2*e,1+.2*e);TZv.x-=.055;TZv.y+=.07;TZv.z-=.02;greif(u,0,TZv,e);u.head.rotation.x=lerp(u.head.rotation.x,.13,w*e)}
@@ -5533,7 +5539,7 @@ const MPZ='npc pet tree chop rock flower weed shell drop keim bfly fish furn doo
 function mpZiel(t){if(!t)return t;if(!MPZ.includes(t.kind))return null;if(t.kind==='keim')t.label='Gießen';if(t.kind==='chop'&&woodLeft(t.o)<=0)t.label='Fällen fragen';if(t.kind==='npc'&&t.o.club&&t.o.club.jack||t.kind==='board')return null;return t}
 const mpNass=(x,z)=>{for(let i=0;i<14;i++)spark(x+(rnd()-.5)*.6,hAt(x,z)+.7+rnd()*.3,z+(rnd()-.5)*.6,'#8fd3ee',{vx:(rnd()-.5)*.3,vy:-.4,vz:(rnd()-.5)*.3,g:-5,life:.5,s:.09})};
 function mpTun(t){const K=t.kind,o=t.o;
- if(K==='bar'){drinkRunde();return true}
+ if(K==='bar'){drinkRunde();return true}if(K==='juke'){openJuke();return true}
  if(K==='npc'){o.talk=3;P.rot=Math.atan2(o.x-P.x,o.z-P.z);dialog([Lw(o.id,pick(MPG),o.club?[['Auf einen Drink einladen',()=>drinkEin(o)],['Tschüss',()=>{}]]:undefined)]);return true}
  if(K==='keim'){const p=o.pfl;swing('pick',.7);sfx('splash');mpNass(o.x,o.z);if(now()-(p.g||0)>45e3){p.g=now();mpSende('giess',{i:p.id});mpLohn(10)}else toastText('Die Erde ist noch schön feucht.');return true}
  if(K==='flower'&&o.pfl){const be=ITEMS[o.pfl.k].beet;if(be){swing('pick',.6);sfx('pick');sparkle(o.x,.5,o.z,'#ffe9a0',7);if(now()-(o.mpt||0)>3e3){o.mpt=now();mpSende('ernte',{i:o.pfl.id});mpLohn(15)}return true}mpSende('bluete',{i:o.pfl.id});return false}
@@ -6086,8 +6092,12 @@ const AU={ctx:null,next:0,beat:0,mg:null,sg:null,del:null};
 // ---------- Musik zur Tageszeit ----------
 // Stück ab Stunde (Uhr des Geräts), Datei und Lautstärke (so gemessen, dass alle vier gleich laut wirken und Schritte und Geräusche darüber hörbar bleiben). Die Dateien bleiben unverändert und werden beim Abspielen gestreamt, statt sie ganz in den Speicher zu entpacken.
 const TAGM=[[6,'morgen',.07],[12,'mittag',.077],[18,'abend',.1],[22,'nacht',.09]];
-const MUS={el:null,g:null,k:null,url:null,z:0,zt:0,lad:0,start:0,aus:0,warte:0};
-const tagStueck=()=>{const h=new Date().getHours();return TAGM.filter(q=>q[0]<=h).pop()||TAGM[3]};
+// Nachtclub: drei Lieder im Wechsel. Datei, Lautstärke, Schläge pro Minute (dazu wird getanzt) und Ende in Sekunden (danach ist nur noch Stille)
+const CLUBM=[['club-1',.047,123,125.2],['club-2',.028,134,110.3],['club-3',.062,125,125.3]];
+const MUS={i:0,flott:0,el:null,g:null,k:null,url:null,z:0,zt:0,lad:0,start:0,aus:0,warte:0};
+const tagStueck=()=>{if(imClub())return[0,...CLUBM[MUS.i]];const h=new Date().getHours();return TAGM.filter(q=>q[0]<=h).pop()||TAGM[3]};
+// Das Lied, das gerade im Club zu hören ist
+const clubLied=()=>imClub()&&MUS.el&&!MUS.el.paused&&MUS.k===CLUBM[MUS.i][0]?CLUBM[MUS.i]:null;
 function musikBau(c){const M=MUS;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}/* Stummschalter am iPhone gilt weiter */
  try{const e=M.el=new Audio();M.g=c.createGain();M.g.gain.value=0;c.createMediaElementSource(e).connect(M.g);M.g.connect(c.destination);
   // Ein stiller Ton beim ersten Antippen: Danach darf das Spiel die Musik selbst starten
@@ -6095,15 +6105,18 @@ function musikBau(c){const M=MUS;try{if(navigator.audioSession)navigator.audioSe
   M.url=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));e.src=M.url;const p=e.play();p&&p.catch(()=>{})}catch(e){M.el=null}}
 function musikStart(){const M=MUS;if(M.start)return;M.start=1;M.el.play().then(()=>{M.start=0;M.aus=0;if(document.hidden)M.el.pause()},()=>{M.start=0;M.aus=1;M.warte=performance.now()+4000})}
 // Sagt, ob gerade ein Stück spielt oder gleich beginnt. Klappt das nicht (zum Beispiel ohne Internet), übernimmt die Musik aus dem Code.
-function tagMusik(c){const M=MUS;if(!M.el)return false;const jetzt=performance.now(),q=tagStueck(),da=M.k===q[1],will=!!(S&&S.music)&&!document.hidden&&!imClub()&&!imStudio()&&!(AU.steg&&AU.steg.g),z=will&&da&&!M.el.paused?q[2]:0;
- if(z!==M.z){M.z=z;M.zt=jetzt;M.g.gain.cancelScheduledValues(c.currentTime);M.g.gain.setTargetAtTime(z,c.currentTime,z?.9:.45)}
- const still=!M.z&&jetzt-M.zt>2200;
- if(will&&!da&&!M.lad&&(still||!M.k)&&jetzt>M.warte){M.lad=1;fetch(`sounds/musik-${q[1]}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const alt=M.url;M.el.pause();M.url=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));M.el.src=M.url;M.el.loop=true;if(alt)URL.revokeObjectURL(alt);M.k=q[1];M.lad=0;M.aus=0;M.warte=0}).catch(()=>{M.lad=0;M.aus=1;M.warte=performance.now()+30000})}
+function tagMusik(c){const M=MUS;if(!M.el)return false;const L=clubLied();
+ // Lied zu Ende: das nächste. Wer den Club verlässt, hört beim nächsten Besuch das folgende Lied.
+ if(L&&(M.el.ended||M.el.currentTime>=L[3])||!imClub()&&M.k===CLUBM[M.i][0]){M.i=(M.i+1)%3;M.flott=1}else if(imClub()&&M.k&&!M.k.startsWith('club'))M.flott=1;
+ const jetzt=performance.now(),q=tagStueck(),da=M.k===q[1],will=!!(S&&S.music)&&!document.hidden&&!imStudio()&&!(AU.steg&&AU.steg.g),z=will&&da&&!M.el.paused?q[2]:0;
+ if(z!==M.z){M.z=z;M.zt=jetzt;M.g.gain.cancelScheduledValues(c.currentTime);M.g.gain.setTargetAtTime(z,c.currentTime,z?imClub()?.25:.9:M.flott?.2:.45)}
+ const still=!M.z&&jetzt-M.zt>(M.flott?1000:2200);
+ if(will&&!da&&!M.lad&&(still||!M.k)&&jetzt>M.warte){M.lad=1;fetch(`sounds/musik-${q[1]}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const alt=M.url;M.el.pause();M.url=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));M.el.src=M.url;M.el.loop=!q[3];M.flott=0;if(q[3]){const n=CLUBM[(M.i+1)%3][0];setTimeout(()=>fetch(`sounds/musik-${n}.mp3`).then(r=>r.blob()).catch(()=>{}),6000)}if(alt)URL.revokeObjectURL(alt);M.k=q[1];M.lad=0;M.aus=0;M.warte=0}).catch(()=>{M.lad=0;M.aus=1;M.warte=performance.now()+30000})}
  else if(will&&da&&M.el.paused&&jetzt>M.warte)musikStart();
  else if(!will&&M.k&&still&&!M.el.paused)M.el.pause();
  return will&&!M.aus}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MUS.el)MUS.el.pause()});
-for(const e of['click','touchend','keydown'])document.addEventListener(e,()=>{const M=MUS;if(M.aus&&M.el&&M.k&&M.el.paused&&S&&S.music&&!imClub()&&!imStudio())musikStart()},{passive:true});
+for(const e of['click','touchend','keydown'])document.addEventListener(e,()=>{const M=MUS;if(M.aus&&M.el&&M.k&&M.el.paused&&S&&S.music&&!imStudio())musikStart()},{passive:true});
 function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A()}catch(e){return}const c=AU.ctx;
  musikBau(c);AU.mg=c.createGain();AU.mg.gain.value=.16;AU.sg=c.createGain();AU.sg.gain.value=.5;const comp=c.createDynamicsCompressor();AU.mg.connect(comp);AU.sg.connect(comp);comp.connect(c.destination);
  AU.del=c.createDelay(1);AU.del.delayTime.value=.33;const fb=c.createGain();fb.gain.value=.32;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;AU.del.connect(lp);lp.connect(fb);fb.connect(AU.del);lp.connect(AU.mg);
@@ -6112,7 +6125,7 @@ function tone(f,dur,type,vol,dest,when,att=.005){const c=AU.ctx;if(!c)return;con
 const mtf=m=>440*Math.pow(2,(m-69)/12);
 // Gezupfte Saite für Jacks Lied
 function zupfe(m){if(!S||!S.sfx)return;tone(mtf(m),1.5,'triangle',.24,null,0,.004);tone(mtf(m+12),.6,'sine',.07,null,0,.003)}
-function musicTick(){const c=AU.ctx;if(!c||!S)return;const tm=tagMusik(c);if(!S.music)return;if(AU.steg&&AU.steg.g){AU.next=c.currentTime+.4;return}if(imClub()||imStudio())return clubMusik(c);if(tm){AU.next=c.currentTime+.4;return}const night=dayV<.35;while(AU.next<c.currentTime+.35){const b=AU.beat++,sp=60/(night?70:92)/2,t=AU.next;
+function musicTick(){const c=AU.ctx;if(!c||!S)return;const tm=tagMusik(c);if(!S.music)return;if(AU.steg&&AU.steg.g){AU.next=c.currentTime+.4;return}if(tm){AU.next=c.currentTime+.4;return}if(imClub()||imStudio())return clubMusik(c);const night=dayV<.35;while(AU.next<c.currentTime+.35){const b=AU.beat++,sp=60/(night?70:92)/2,t=AU.next;
  const prog=[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],ch=prog[Math.floor(b/16)%4],root=60+(night?-5:0);
  if(b%8===0){tone(mtf(root-12+ch[0]),1.6,'sine',.45,AU.mg,t,.04);tone(mtf(root+ch[1]),1.2,'triangle',.12,AU.mg,t,.08);tone(mtf(root+ch[2]),1.2,'triangle',.1,AU.mg,t,.08)}
  if(b%8===4&&!night)tone(mtf(root-12+ch[2]),.8,'sine',.3,AU.mg,t,.03);
