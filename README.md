@@ -483,7 +483,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 | `index.html` | Aufbau, Gestaltung, Startseite und Dreh-Hinweis |
 | `game.js` | das ganze Spiel |
 | `three.min.js` | 3D-Bibliothek |
-| `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen |
+| `sw.js` | Offline-Speicher; bei jeder neuen Version die Nummer in `V` erhöhen. Ist die neue Version geladen, bittet ein Hinweis im Spiel um den Neustart |
 | `manifest.webmanifest` | App-Name, Symbole und Ausrichtung |
 | `icons/` | Logo und App-Symbole |
 | `sounds/` | aufgenommene Schrittgeräusche für Stein, Wiese und Holz, der Kanu-Sound, die Laufsteg-Musik, der Klang beim Ausscheiden und die Musik für Morgen, Mittag, Abend, Nacht und den Nachtclub |

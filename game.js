@@ -3451,10 +3451,10 @@ function setTool(k){P.tool=k;const b=P.ch.userData.b,old=b.getObjectByName('tool
 function swing(type,dur=.45,tool,treffer){if(MP.leute.size)mpSende('akt',{k:type,w:tool});if(P.hit){const f=P.hit;P.hit=null;f()}const W=WZ[type];P.act=type;P.actT=P.actD=W&&W.K?W.d:dur;P.hit=treffer||null;P.ran=null;if(tool)setTool(tool)}
 // Hand (0 rechts, 1 links) an einen Punkt im Körperraum führen: Schulter zeigt hin, der Ellbogen beugt sich passend; w = wie stark
 const IKv=[V3(0,0,0),V3(0,0,0),V3(0,0,0)],IKq=new THREE.Quaternion(),IKr=new THREE.Quaternion(),IKm=new THREE.Matrix4();
-function greif(u,i,z,w){const a=u.arms[i],[d,h]=IKv,A=.185,B=.212,s=a.scale.y;d.copy(z).sub(a.position);const L=clamp(d.length()/s,.13,A+B-.012),e=clamp(Math.acos(clamp((L*L-A*A-B*B)/(2*A*B),-1,1))-.142,0,2.45),c=Math.cos(e),n=Math.sin(e),k0=a.rig?a.rig.k:0,W=WZ.aus;
+function greif(u,i,z,w,ruhig){const a=u.arms[i],[d,h]=IKv,A=.185,B=.212,s=a.scale.y;d.copy(z).sub(a.position);const L=clamp(d.length()/s,.13,A+B-.012),e=clamp(Math.acos(clamp((L*L-A*A-B*B)/(2*A*B),-1,1))-.142,0,2.45),c=Math.cos(e),n=Math.sin(e),k0=a.rig?a.rig.k:0,W=ruhig?u.aus||(u.aus=[.85,.85]):WZ.aus,Z=u.ausZ||(u.ausZ=[.85,.85]);/* ruhig: je Figur ein eigener Wert, sonst zittern die Arme bei Walk of Slay, wenn mehrere zu sehen sind */
  h.set(0,-A-.21*c+.03*n,.21*n+.03*c).normalize();d.normalize();const q0=WZ.q0||(WZ.q0=new THREE.Quaternion());q0.copy(a.quaternion);IKq.setFromUnitVectors(h,d);bend(a,-e);
  // Ellbogen so weit nach außen, dass der Unterarm am Körper vorbeigeht
- const dreh=x=>a.quaternion.copy(IKr.setFromAxisAngle(d,(i?1:-1)*x)).multiply(IKq);let b=.7,bt=9;for(const x of[.5,.85,1.2,1.55]){dreh(x);const t=Math.max(-.01,armTief(u,i))+x*.004;if(t<bt){bt=t;b=x}}W[i]+=(b-W[i])*.25;dreh(W[i]);WZ.tief=Math.max(WZ.tief,armTief(u,i));
+ const dreh=x=>a.quaternion.copy(IKr.setFromAxisAngle(d,(i?1:-1)*x)).multiply(IKq);let b=.7,bt=9,jt=9;for(const x of[.5,.85,1.2,1.55]){dreh(x);const t=Math.max(-.01,armTief(u,i))+x*.004;if(t<bt){bt=t;b=x}if(x===Z[i])jt=t}/* erst wechseln, wenn es sich lohnt, sonst springt der Ellbogen hin und her */if(ruhig){if(jt>bt+.006)Z[i]=b;W[i]+=clamp((Z[i]-W[i])*.25,-.03,.03)}else W[i]+=(b-W[i])*.25;dreh(W[i]);WZ.tief=Math.max(WZ.tief,armTief(u,i));
  if(w<1){IKr.copy(a.quaternion);a.quaternion.copy(q0).slerp(IKr,w);bend(a,lerp(k0,-e,w))}return d.multiplyScalar(L*s).add(a.position)}
 // Hocke und Vorbeugen, die Füße bleiben stehen
 function hocke(u,h,l,tw,w){const b=u.b;b.rotation.x=lerp(b.rotation.x,l,w);b.rotation.y=lerp(b.rotation.y,tw,w);b.position.z=-.5*Math.sin(l)*w;b.position.y=lerp(b.position.y,-.235*h,w);u.legs.forEach((g,i)=>{g.rotation.x=lerp(g.rotation.x,-1.05*h-l,w);g.rotation.y=-tw*.85*w;bend(g,lerp(g.rig?g.rig.k:0,2*h,w),lerp(g.rig?g.rig.f:0,-.95*h,w))});u.head.rotation.x=lerp(u.head.rotation.x,-l*.5+h*.12,w);u.head.rotation.y=lerp(u.head.rotation.y,-tw*.8,w)}
@@ -5234,14 +5234,14 @@ const sSpWeg=q=>{if(q.spg){scene.remove(q.spg);q.spg=null;q.sp0=null}};
 const sWeg=q=>{sSpWeg(q);if(q.c){dyn.remove(q.c);freeBaked(q.c);q.c=null}};
 // Posen: Hände an feste Punkte am Körper führen, Hüfte und Kopf spielen mit
 const SPv=new THREE.Vector3();
-function sPose(c,p,t,k,geh){if(k<=0)return;const u=c.userData,b=u.b,w=Math.sin(t*1.6),hand=(i,x,y,z,g=k)=>{const a=u.arms[i].position,s=Math.sign(a.x)||1;SPv.set(a.x+s*x,a.y+y,a.z+z);greif(u,i,SPv,g)};
+function sPose(c,p,t,k,geh){if(k<=0)return;const u=c.userData,b=u.b,w=Math.sin(t*1.6),hand=(i,x,y,z,g=k)=>{const a=u.arms[i].position,s=Math.sign(a.x)||1;SPv.set(a.x+s*x,a.y+y,a.z+z);greif(u,i,SPv,g,p!=='winken')};
  if(p==='tanz'){tanzPose(c,TB.b,2,k);return}
  // Traurig: Kopf und Schultern hängen, im Stehen wischt eine Hand die Tränen weg
  if(p==='trauer'||p==='traene'){u.head.rotation.x=lerp(u.head.rotation.x,.4+.03*w,k);u.head.rotation.z=lerp(u.head.rotation.z,.05*w,k);b.rotation.x=lerp(b.rotation.x,.09,k);if(p==='trauer')u.arms.forEach(a=>{a.rotation.x*=1-.65*k;a.rotation.z=lerp(a.rotation.z,Math.sign(a.position.x)*.07,k)});else hand(0,-.15+.025*Math.sin(t*7),.19,.3);return}
  if(!geh)b.rotation.z=lerp(b.rotation.z,p==='sieger'?.03*w:.055+.012*w,k);u.head.rotation.z=lerp(u.head.rotation.z,p==='kuss'?.12:-.07,k);u.head.rotation.x=lerp(u.head.rotation.x,p==='sieger'?-.12:-.03,k);
  if(p==='huefte')hand(0,-.01,-.245,.1);else if(p==='beide'){hand(0,-.01,-.245,.1);hand(1,-.01,-.245,.1)}
  else if(p==='winken'){hand(1,-.01,-.245,.1);const a=u.arms[0];a.rotation.x=lerp(a.rotation.x,-.25,k);a.rotation.z=lerp(a.rotation.z,-2.55+.3*Math.sin(t*9),k);bend(a,-.35*k)}
- else if(p==='kuss'){hand(1,-.01,-.245,.1);const m=smooth3(.35,.8,(t*.55)%1);hand(0,lerp(-.13,.14,m),lerp(.15,.13,m),lerp(.24,.36,m));if(m>.75&&(SHOW.hz=(SHOW.hz||0)-1)<0){SHOW.hz=16;spark(c.position.x+Math.sin(c.rotation.y)*.4,c.position.y+1.3,c.position.z+Math.cos(c.rotation.y)*.4,'herz',{vx:(rnd()-.5)*.3,vy:.35,vz:.4,g:-.1,drag:.5,life:1.3,s:.24})}}
+ else if(p==='kuss'){hand(1,-.01,-.245,.1);const m0=(t*.55)%1,m=smooth3(.22,.58,m0)*smooth3(1,.74,m0);hand(0,lerp(-.13,.14,m),lerp(.15,.13,m),lerp(.24,.36,m));if(m>.75&&(SHOW.hz=(SHOW.hz||0)-1)<0){SHOW.hz=16;spark(c.position.x+Math.sin(c.rotation.y)*.4,c.position.y+1.3,c.position.z+Math.cos(c.rotation.y)*.4,'herz',{vx:(rnd()-.5)*.3,vy:.35,vz:.4,g:-.1,drag:.5,life:1.3,s:.24})}}
  else if(p==='sieger')u.arms.forEach((a,i)=>{a.rotation.x=lerp(a.rotation.x,-.15,k);a.rotation.z=lerp(a.rotation.z,(i?1:-1)*(2.12+.07*w),k);bend(a,-.22*k)})}
 // ---------- Anmelden ----------
 const sTag=()=>{const d=new Date().toDateString(),q=S.slay||(S.slay={d,n:0,s:0,g:0});if(q.d!==d){q.d=d;q.n=0}return q};
@@ -5336,7 +5336,17 @@ function sAuftritt(q,dt,t){const H=SHOW,T=H.t,ich=q.id===H.ich,g=q.g||(q.g={x:SG
  g.rot+=winkel(g.ziel-g.rot)*(1-Math.exp(-dt*9));g.k=lerp(g.k,g.pk&&!g.mv?1:0,1-Math.exp(-dt*9));g.gk=lerp(g.gk||0,g.mv?1:0,1-Math.exp(-dt*7));
  return sFigTakt(q,g.x,g.z,g.rot+(g.dr||0),!!g.mv,t,g.k,g)}
 // ---------- Jeder Augenblick ----------
-function sFigTakt(q,x,z,rot,mv,t,k=0,g=null,matt=0){const c=sFigur(q),w=c.visible;c.visible=true;c.scale.setScalar(1);c.position.set(RX+x,STU.v,RZ+z);c.rotation.set(0,rot,0);c.userData.sit=0;c.userData.ruhe=1;animChar(c,t,mv,false);if(g&&g.gk>.02){const u=c.userData,G=SGANG[sStil(q)],w=u.ph||0,e=g.gk;u.b.rotation.z+=G.h*Math.sin(w)*e;u.b.rotation.y+=(G.s||.03)*Math.sin(w)*e;u.head.rotation.z-=G.h*.7*Math.sin(w)*e;c.position.y+=G.f*Math.abs(Math.sin(w))*e;if(G.a)sPose(c,G.a,t,e*(1-k)*.92,1)}if(k>0)sPose(c,g?g.po:q.po,t,k);if(matt){if(q.spg)q.spg.visible=false}else sSpiegel(q);return c}
+// Sohlen genau auf den Bühnenboden: Die Punkte unter, vor und hinter beiden Schuhen (seitlich, vorn, Höhe) werden so gebeugt wie in rigLimb, dann rückt der Körper um den Rest nach oben oder unten
+const SOHLE=[[0,.152],[.045,.12],[-.045,.12],[.058,.05],[-.058,.05],[.045,-.05],[-.045,-.05],[0,-.071],[0,.166,.012],[.035,.152,.012],[-.035,.152,.012],[0,-.083,.012],[.035,-.07,.012],[-.035,-.07,.012]],SOv=new THREE.Vector3();
+function sSohle(l,b,c,H){let y=9;l.updateMatrix();const k=l.rig?l.rig.k:0,f=l.rig?l.rig.f:0,cf=Math.cos(f),sf=Math.sin(f),ck=Math.cos(k),sk=Math.sin(k);for(const [px,pz,py=0] of SOHLE){const d=H+py+.425,y1=-.425+d*cf-pz*sf,z1=d*sf+pz*cf,e=y1+.235;SOv.set(px,-.235+e*ck-z1*sk,e*sk+z1*ck).applyMatrix4(l.matrix).applyMatrix4(b.matrix).applyMatrix4(c.matrix);if(SOv.y<y)y=SOv.y}return y}
+function sBoden(c,barf,t){const u=c.userData,b=u.b,H=barf?-.49:-.5,Y=STU.v+.002;c.updateMatrix();b.updateMatrix();const hoch=Y-Math.min(sSohle(u.legs[0],b,c,H),sSohle(u.legs[1],b,c,H)),dt=clamp(t-(u.sbt||0),0,.1);u.sbt=t;
+ // Der Körper wippt nur wenig: Was darüber hinausgeht, federt das Standbein im Knie ab
+ u.sbo=u.sbo===undefined||dt>=.1?hoch:lerp(u.sbo,hoch,1-Math.exp(-dt*4));const d=hoch-u.sbo-.004+.022*(u.amp||0),h=d>0?hoch-d*d/(d+.014):hoch;
+ b.position.y+=h/c.scale.y;b.updateMatrix();
+ if(h<hoch-.0005)for(const l of u.legs)if(l.rig)for(let n=0;n<3;n++){const fehlt=(Y-sSohle(l,b,c,H))/(b.scale.y*c.scale.y);if(fehlt<.0004)break;
+  // Knöchel senkrecht anheben (Oberschenkel .235, Unterschenkel .19), der Fuß behält seine Neigung
+  const h0=l.rotation.x,w0=h0+l.rig.k,y=-.235*Math.cos(h0)-.19*Math.cos(w0)+fehlt,z=.235*Math.sin(h0)+.19*Math.sin(w0),k=Math.acos(clamp((y*y+z*z-.091325)/.0893,-1,1)),h1=Math.atan2(z,-y)-Math.atan2(.19*Math.sin(k),.235+.19*Math.cos(k));l.rotation.x=h1;bend(l,k,l.rig.f+w0-h1-k)}}
+function sFigTakt(q,x,z,rot,mv,t,k=0,g=null,matt=0){const c=sFigur(q),w=c.visible;c.visible=true;c.scale.setScalar(1);c.position.set(RX+x,STU.v,RZ+z);c.rotation.set(0,rot,0);c.userData.sit=0;c.userData.ruhe=1;animChar(c,t,mv,false);if(g&&g.gk>.02){const u=c.userData,G=SGANG[sStil(q)],w=u.ph||0,e=g.gk;u.b.rotation.z+=G.h*Math.sin(w)*e;u.b.rotation.y+=(G.s||.03)*Math.sin(w)*e;u.head.rotation.z-=G.h*.7*Math.sin(w)*e;c.position.y+=G.f*Math.abs(Math.sin(w))*e;if(G.a)sPose(c,G.a,t,e*(1-k)*.92,1)}if(k>0)sPose(c,g?g.po:q.po,t,k);sBoden(c,q.o&&q.o.shoe==='barf',t);if(matt){if(q.spg)q.spg.visible=false}else sSpiegel(q);return c}
 function updShow(dt,t){const H=SHOW;if(STU.req)STU.req.visible=!H.on;if(!H.on)return;P.lock=1;if(!H.vor||!H.ph)return;P.ch.visible=false;for(const n of Object.values(W.npcs))n.ch.visible=false;if(W.pets)for(const p of W.pets)p.ch.visible=false;
  dt*=H.tempo;{const q=H.ph==='lauf'&&H.ord[H.i]===H.ich;$('#hud').classList.toggle('slay',q);$('#hud').classList.toggle('hide',!q)}H.t+=dt;if(H.ph==='wert'&&AU.raus&&AU.raus.g&&AU.ctx.state==='running')H.t=Math.max(H.t,Math.min(4.2+RAUSD,4.2+AU.ctx.currentTime-AU.raus.t0));/* Bild und Klang bleiben auch bei Rucklern gleichauf */const T=H.t,ich=sSp(H.ich),v=STU.v,kam=(p,z)=>{H.cam={p:[RX+p[0],p[1],RZ+p[2]],t:[RX+z[0],z[1],RZ+z[2]]}},s=Math.sin(t*.25);
  // Ist jemand verschwunden?
@@ -6336,6 +6346,14 @@ function titleButtons(){const has=S.created;$('#tBtns').innerHTML=(has?`<button 
   else if(android)t='Als App installieren: Menü <b>⋮</b> oben rechts → <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b>.';
   if(t)$('#tBtns').insertAdjacentHTML('beforeend','<div class="inst">'+t+'</div>')}
  const c=$('#tCont');if(c)c.onclick=()=>{auInit();sfx('open');enterGame()};const n=$('#tNew');if(n)n.onclick=()=>{auInit();sfx('open');$('#title').classList.add('hide');GM.mode='create';openWardrobe(true)}}
+// ---------- Hinweis auf ein Update: erscheint in der älteren Version, sobald die neue fertig geladen ist ----------
+// Neu gestartet wird nur auf Wunsch. In Gesprächen, Fenstern, Shows, beim Angeln, Fahren, Einrichten und bei Besuchen wartet der Hinweis
+function updZeigen(){const zu=q=>{const e=$(q);return!e||e.classList.contains('hide')};
+ return!!(window.UPD&&UPD.neu&&Date.now()>=UPD.ab&&($('#tCont')||$('#tNew'))&&GM.mode!=='create'&&!MP.rolle&&!SHOW.on&&!SZ.on&&!NAH.on&&!DUO.on&&!NACHT.on&&!FAHRT.on&&FISH.ph==='idle'&&zu('#dlg')&&zu('#sheet')&&zu('#deco')&&zu('#tipp'))}
+function updHinweis(){const an=updZeigen(),e=$('#upd');if(an===!e.classList.contains('hide'))return;e.classList.toggle('hide',!an);document.body.classList.toggle('updda',an);if(an&&AU.ctx)sfx('open')}
+setInterval(updHinweis,500);
+$('#updN').onclick=()=>{UPD.ab=Date.now()+20*60e3;updHinweis();sfx('tick')};
+$('#updJ').onclick=()=>{if(S&&S.created){saveT=1;flushSave()}location.reload()};
 let started=false;
 // Fortschritt beim Laden; danach kurz Luft lassen, damit Drehen und Tippen sofort ankommen
 async function step(p){BOOT.t=Date.now();const e=$('#tLoad');if(e)e.textContent='Insel wird geladen… '+Math.round(p*100)+' %';await pause(4)}
