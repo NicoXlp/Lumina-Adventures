@@ -418,6 +418,7 @@ Dein Handy auf der Insel:
 | Rucksack | Werkzeuge, Rohstoffe, Fänge und Möbel ansehen |
 | Aufträge | Hauptauftrag, Schwarzes Brett, Wünsche der Nachbarn, erledigte Kapitel. Mit der Nadel pinnst du bis zu drei Aufträge oben links an |
 | Freunde | Freundschaft, Liebe, Bedürfnisse und Vorlieben aller Bewohner |
+| Nachrichten | Mit allen Figuren schreiben, die du kennst, einzeln oder in der Gruppe |
 | Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |
 | Deko | Möbel aufstellen, verschieben und einpacken |
@@ -426,6 +427,13 @@ Dein Handy auf der Insel:
 | Karte | Inselkarte mit allen Orten und deiner Position |
 | Optionen | Grafik, Ton und Spielstand |
 | Hilfe | Steuerung und Tipps |
+
+### Nachrichten
+- Jede Figur, die du kennst, hat einen eigenen Verlauf. In „Alle zusammen“ schreiben die Bewohner auch miteinander.
+- Während du spielst, kommen von Zeit zu Zeit neue Nachrichten. Ein Punkt am Muschelfon und eine Zahl an der App zeigen, was ungelesen ist.
+- Mit allen Erwachsenen kannst du flirten. Pip und die Kinder schreiben nur freundschaftlich.
+- Dein Schatz schickt dir Liebesnachrichten. Jack möchte dich in den Club locken oder lädt dich zu einer Nacht ein. Sagst du zu, bringt dich das Spiel direkt zu ihm. Ablehnen geht immer.
+- **Nur Freunde:** Damit flirtet die Figur nicht mehr mit dir, bis du selbst wieder flirtest.
 
 ## Multiplayer
 
@@ -467,7 +475,7 @@ In den Häusern bleibt es trocken, dort hörst du den Regen nur leise.
 - **Sichern:** Löschst du die App oder die Websitedaten, kann dein Spielstand verloren gehen. Bewahre vorher den kopierten Code auf, zum Beispiel in den Notizen.
 - **Grafik:** Ultra, Hoch oder Akku sparen. Auf Ultra und Hoch passt sich die Schärfe von selbst an, wenn das Gerät nicht mehr hinterherkommt. Ruckelt es trotzdem, wähle eine niedrigere Stufe.
 - **Bildrate:** 30 oder 60 Bilder pro Sekunde (fps). 60 ist am flüssigsten, 30 schont Akku und Wärme. Im Stromsparmodus begrenzt das iPhone selbst auf 30; das Spiel erkennt das und bleibt dabei scharf.
-- **Ton:** Musik und Geräusche einzeln an- und ausschalten. Die Hintergrundmusik passt zur Tageszeit: ein Stück für den Morgen (6–12 Uhr), eins für Mittag und Nachmittag (12–18 Uhr), eins für den Abend (18–22 Uhr) und eins für die Nacht (22–6 Uhr). Im Nachtclub laufen drei Clublieder im Wechsel, und alle tanzen im Takt dazu. Schritte klingen je nach Untergrund anders, zum Beispiel auf Wiese, Stein, Holz oder Sand.
+- **Ton:** Musik und Geräusche einzeln an- und ausschalten. Die Hintergrundmusik passt zur Tageszeit: ein Stück für den Morgen (6–12 Uhr), eins für Mittag und Nachmittag (12–18 Uhr), eins für den Abend (18–22 Uhr) und eins für die Nacht (22–6 Uhr). Im Nachtclub laufen drei Clublieder im Wechsel, und alle tanzen im Takt dazu. Vor der Tür hörst du sie gedämpft, solange der Club geöffnet hat: je näher, desto deutlicher. Schritte klingen je nach Untergrund anders, zum Beispiel auf Wiese, Stein, Holz oder Sand.
 - **Neu beginnen:** löscht nach einer Rückfrage den ganzen Spielstand.
 
 ## Technik
