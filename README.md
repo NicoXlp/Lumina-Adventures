@@ -212,6 +212,7 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
 | **Kinderwunschpraxis** | Dr. Amira | Beratung, Samenspende und Adoption, Haus ganz rechts in der Stadt |
+| **Fähre „Abendstern“** | Fenja | liegt links am Kai und bringt dich und die Bewohner nach Lumina und zurück |
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
 | **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
 
@@ -228,6 +229,10 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 - **Tanzfläche:** Tippe auf „Tanzen“, und jeder weitere Tipp wechselt zwischen vier Tänzen. Sobald du losläufst, hörst du auf.
 - **Gäste:** Drei Leute feiern mit, vor allem alle, die gern tanzen. Auch dein Schatz kommt vorbei.
 - **Jack:** Sprich ihn an der Bühne an und wähle „Ausgehen“. Dann tanzt du mit ihm, Hand in Hand oder eng umschlungen, oder lädst ihn auf einen Cocktail aufs Sofa ein. Beides ist harmlos und zählt nicht als Seitensprung.
+
+**Die Fähre „Abendstern“:** Nach ihrer Geschichte pendelt die Fähre zwischen Hafenstadt und Insel. Eine Überfahrt kostet 50 Taler, das Kanu bleibt kostenlos. Liegt sie am anderen Ufer, läutest du am Steg die Glocke. Auch die Bewohner reisen mit, bleiben ein paar Minuten zu Besuch und fahren wieder heim. Holm, die Kinder und dein Schatz, wenn ihr zusammenwohnt, bleiben zu Hause.
+
+**Die Geschichte der Abendstern:** Sie beginnt, sobald du in der Hauptgeschichte bei „Tische für alle“ bist. Fenja möchte, dass ihre Mutter das alte Schiff noch einmal fahren sieht. Du bringst Edda 20 Holz für das Deck, Theo 6 Muscheln und 6 Stein für den Motor und Bruno 15 Holz und 8 Stein für den Anleger auf Lumina. Die erste Fahrt ist geschenkt. Zum Dank gibt es ein Buddelschiff und 1.500 Taler.
 
 **Jacks Geschichte:** Bei deiner ersten Ankunft in der Stadt steht Jack vor dem Club. Hinter der Bar liegt die kaputte Gitarre seines Vaters. Du bringst Edda 8 Holz und 3 Stein für die Reparatur, tauschst bei Theo 4 Muscheln gegen neue Saiten und hilfst Jack mit 8 Blumen und 6 Holz bei seiner kleinen Bühne. Nach seinem Konzert am Hafen bekommst du 1.500 Taler und Jacks Cowboyhut.
 
