@@ -254,6 +254,8 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Zu dritt mit Jack:** Du kannst deinen Schatz auch vorher fragen und die Nacht zu dritt verbringen, im Club oder bei euch zu Hause. Dein Schatz sagt nur Ja, wenn eure Liebe auf der höchsten Stufe ist. Dann ist es kein Seitensprung, und auch diese Nacht wird nur angedeutet.
 
+**Beziehung zu dritt mit Jack:** Hast du einen Schatz und bist Jack nähergekommen, kannst du im Profil über „Beziehung zu dritt“ fragen. Dein Schatz sagt ab Liebesstufe 5 Ja, Jack ab Liebesstufe 3. Danach nimmt Jack kein Geld mehr, und Nächte, Duschen und Flirten mit ihm sind kein Seitensprung. Für alle anderen gelten die Regeln weiter. Über „Wieder nur zu zweit“ beendet ihr es jederzeit, und bei einer Trennung endet es von selbst.
+
 ## Walk of Slay
 
 **Walk of Slay** ist die Modenschau im Filmstudio der Hafenstadt, ein eigenes Spiel im Spiel für bis zu 14 Leute. Du findest das Studio links unten auf der Stadtkarte, außen leuchtet ein Neonschild. Es ist immer geöffnet. Melde dich am Jurypult an.
