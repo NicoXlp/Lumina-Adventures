@@ -256,6 +256,8 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Beziehung zu dritt mit Jack:** Hast du einen Schatz und bist Jack nähergekommen, kannst du im Profil über „Beziehung zu dritt“ fragen. Dein Schatz sagt ab Liebesstufe 5 Ja, Jack ab Liebesstufe 3. Danach nimmt Jack kein Geld mehr, und Nächte, Duschen und Flirten mit ihm sind kein Seitensprung. Für alle anderen gelten die Regeln weiter. Über „Wieder nur zu zweit“ beendet ihr es jederzeit, und bei einer Trennung endet es von selbst.
 
+In der Nachrichten-App kannst du Jack dann „Ich liebe dich“ schreiben und ihn zu dir nach Hause einladen. Er klopft kurz darauf an und bleibt, bis du ihn verabschiedest, in den Club gehst oder ein paar Stunden vergangen sind. Deinen Schatz kannst du dort mit „Zu Jack einladen“ zu einem Treffen zu dritt mitnehmen. Was ihr macht, entscheidest du vor Ort.
+
 ## Walk of Slay
 
 **Walk of Slay** ist die Modenschau im Filmstudio der Hafenstadt, ein eigenes Spiel im Spiel für bis zu 14 Leute. Du findest das Studio links unten auf der Stadtkarte, außen leuchtet ein Neonschild. Es ist immer geöffnet. Melde dich am Jurypult an.
