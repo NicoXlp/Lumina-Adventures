@@ -5333,7 +5333,7 @@ function moment(t,wer,x){try{if(!S||MP.gast||GM.mode!=='play'||!P.ch)return;wer=
  if(t==='paar'||t==='chance')A.e=A.e.filter(e=>!(e.t==='arm'&&z-e.z<9e4&&g(e.w)===k));
  const o=t==='faehre'?'see':albOrt(),L={L:Object.assign({},S.look),O:Object.assign({},S.outfit)},s=JSON.stringify(L);let l=A.l.findIndex(q=>JSON.stringify(q)===s);if(l<0)l=A.l.push(L)-1;
  const T=ALBTXT[t],alt=A.e.filter(e=>e.t===t).slice(1-T.length).map(e=>e.v),v=pick(T.map((q,i)=>i).filter(i=>T.length<2||!alt.includes(i))),n=t==='dreier'?w.map(p=>p.n).join(' und '):albUnd(w.map(p=>p.n));
- let e={i:++A.n,t,z,o,l,w,v,s:T[v].replace(/\{([^{}|]+)\|([^{}|]+)\}/g,(q,a,b)=>w.length>1?b:a).replaceAll('{W}',()=>n).replaceAll('{X}',()=>x===undefined?'':String(x)).replaceAll('{O}',()=>ALBWO[o]||'')};e.s=e.s[0].toUpperCase()+e.s.slice(1);if(x!==undefined)e.x=x;if(t==='angel')e.f=ALBF.id;A.e.push(e);
+ let e={i:++A.n,t,z,o,l,w,v,s:T[v].replace(/\{([^{}|]+)\|([^{}|]+)\}/g,(q,a,b)=>w.length>1?b:a).replace(/([Dd]u) und \{W\}/g,w.length>1?'$1, {W}':'$&').replaceAll('{W}',()=>n).replaceAll('{X}',()=>x===undefined?'':String(x)).replaceAll('{O}',()=>ALBWO[o]||'')};e.s=e.s[0].toUpperCase()+e.s.slice(1);if(x!==undefined)e.x=x;if(t==='angel')e.f=ALBF.id;A.e.push(e);
  // Ist das Album voll, machen die ältesten alltäglichen Momente Platz. Nicht mehr gebrauchtes Aussehen geht mit
  if(A.e.length>ALBMAX){const i=A.e.findIndex(q=>ALBTAG[q.t]);A.e.splice(Math.max(0,i),1);const u=[...new Set(A.e.map(q=>q.l))].sort((a,b)=>a-b);A.l=u.map(q=>A.l[q]);for(const q of A.e)q.l=u.indexOf(q.l)}
  save();setTimeout(()=>{if(S&&!SZ.on)toastText('Ein neuer Moment liegt im Fotoalbum.')},2600)}catch(e){console.warn('Album',e)}}
