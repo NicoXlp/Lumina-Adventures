@@ -432,6 +432,7 @@ Dein Handy auf der Insel:
 | Aufträge | Hauptauftrag, Schwarzes Brett, Wünsche der Nachbarn, erledigte Kapitel. Mit der Nadel pinnst du bis zu drei Aufträge oben links an |
 | Freunde | Freundschaft, Liebe, Bedürfnisse und Vorlieben aller Bewohner |
 | Nachrichten | Mit allen Figuren schreiben, die du kennst, einzeln oder in der Gruppe |
+| Fotoalbum | Gemeinsame Momente mit Bild, Datum und Satz ansehen und durchblättern |
 | Garderobe | Aussehen, Kleidung und Sexualität ändern |
 | Haustier | Tier, Fellfarbe und Name wählen |
 | Deko | Möbel aufstellen, verschieben und einpacken |
@@ -440,6 +441,12 @@ Dein Handy auf der Insel:
 | Karte | Inselkarte mit allen Orten und deiner Position |
 | Optionen | Grafik, Ton und Spielstand |
 | Hilfe | Steuerung und Tipps |
+
+### Fotoalbum
+- Gemeinsame Momente kommen von allein ins Album: tanzen, angeln (wenn jemand in deiner Nähe steht), Fahrten mit der Abendstern, Lichterfest und Silvester, Geburtstage deiner Kinder und besondere Augenblicke in der Beziehung.
+- Tanzen, Angeln und Fährfahrten zählen mit derselben Begleitung einmal am Tag. Die erste Umarmung und der erste Kuss werden je Person einmal festgehalten.
+- Jeder Moment hat ein eigenes Bild mit den Figuren in ihrer damaligen Kleidung. Gespeichert werden nur wenige Angaben, das Bild entsteht erst beim Ansehen.
+- Das Album fasst 400 Momente. Danach machen die ältesten alltäglichen Momente Platz.
 
 ### Nachrichten
 - Jede Figur, die du kennst, hat einen eigenen Verlauf. In „Alle zusammen“ schreiben die Bewohner auch miteinander.
