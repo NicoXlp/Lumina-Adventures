@@ -274,7 +274,7 @@ In der Nachrichten-App kannst du Jack dann „Ich liebe dich“ schreiben und ih
 
 **Ranglistentafel**
 
-Vor dem Filmstudio steht links die Ranglistentafel. Sie zeigt die ersten drei der letzten Show. Tippe auf „Ranglisten“, um alle Shows nachzulesen, auf Wunsch getrennt nach Walk of Slay und All Stars. Gespeichert werden die letzten 200 Shows.
+Rechts vom Filmstudio steht am Weg die Ranglistentafel. Sie zeigt die ersten drei der letzten Show. Tippe auf „Ranglisten“, um alle Shows nachzulesen, auf Wunsch getrennt nach Walk of Slay und All Stars. Gespeichert werden die letzten 200 Shows.
 
 **All Stars**
 
