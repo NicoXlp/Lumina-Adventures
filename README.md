@@ -216,7 +216,7 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Friseur Haarmonie** | Luan | Frisuren und Haarfarben, Haus hinten rechts in der Stadt |
 | **Kinderwunschpraxis** | Dr. Amira | Beratung, Samenspende und Adoption, Haus ganz rechts in der Stadt |
 | **Fähre „Abendstern“** | Fenja | liegt links am Kai und bringt dich und die Bewohner nach Lumina und zurück |
-| **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
+| **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, im zweiten Stock eine Lasershow und Jacks Zimmer, geöffnet von 20 bis 6 Uhr |
 | **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
 
 Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
@@ -235,7 +235,9 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Jack** ist 34 und Barkeeper in der Blauen Stunde. Du erkennst ihn am weißen Cowboyhut, am Vollbart und daran, dass er nie ein Hemd trägt. Tagsüber steht er vor dem Club, nachts tanzt er drinnen an der Stange.
 
-**Im Nachtclub:** Von 20 bis 6 Uhr ist die Tür offen, sonst hängt dort ein Schild mit den Öffnungszeiten. An der Jukebox im Club kannst du für 50 Taler ein anderes Lied spielen.
+**Im Nachtclub:** Von 20 bis 6 Uhr ist die Tür offen, sonst hängt dort ein Schild mit den Öffnungszeiten. An der Jukebox im Club kannst du für 50 Taler ein anderes Lied spielen. Hinten links führt eine Treppe in den zweiten Stock: Dort läuft eine Lasershow zur selben Musik wie unten.
+
+**Jacks Zimmer:** Die Tür hinten rechts im zweiten Stock führt in Jacks Zimmer. Hinein darf, wer mit Jack zusammen ist, auch in einer Beziehung zu dritt. Tagsüber geht das über die Hintertreppe, einfach an der Tür vom Club. In einer Beziehung zu dritt kommt dein Schatz manchmal von allein dazu.
 
 - **Bar:** Es gibt sechs alkoholfreie Cocktails. Du trinkst sie sofort oder nimmst sie mit, auch als Geschenk.
 - **Auf einen Drink einladen:** Sprich jemanden im Club an, such einen Cocktail aus und stoßt zusammen an. Jeder hat einen Lieblingsdrink, der noch mehr Freundschaft bringt. An der Bar kannst du auch eine Runde für alle ausgeben. Im Multiplayer lädst du genauso deine Freunde ein.
