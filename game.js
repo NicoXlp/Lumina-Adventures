@@ -5944,7 +5944,7 @@ function sWahlUhr(T){const H=SHOW,U=sOffen(),g=sSp(H.sg);if(!U.length)return sDr
 function sRang(){const H=SHOW,k=q=>q.id===H.sieger?1e6:(q.raus||0)*10+(q.fort?0:1);return H.sp.map(q=>{const v=Object.values(q.no||{});return{q,s:v.length?v.reduce((a,b)=>a+b,0)/v.length:0}}).sort((a,b)=>k(b.q)-k(a.q)||b.s-a.s)}
 // ---------- Ranglistentafel vor dem Filmstudio ----------
 // S.rang: vor = [Shows, Siege] aus der Zeit vor der Tafel, e = Shows, neueste zuletzt: z Zeit, a All Stars, r Runden, i eigener Platz, l = [Name, Sterne, Platz von dem, der eliminiert hat (-1: niemand), Show verlassen]
-const TAFMAX=200,TAFS=6,TAF={nr:'',m:null},TAFO=[-14.7,8.3,.2];
+const TAFMAX=200,TAFS=6,TAF={nr:'',m:null},TAFO=[-6.1,7.95,0];
 function sEintrag(){const H=SHOW,L=sRang(),nr=id=>L.findIndex(q=>q.q.id===id);return{z:now(),a:H.all?1:0,r:H.r|0,i:nr(H.ich),l:L.map(({q,s})=>[String(q.n).slice(0,24),Math.round(s*10)/10,q.von?nr(q.von):-1,q.fort?1:0])}}
 const tafS=d=>d.rang&&Array.isArray(d.rang.e)?d.rang:d.rang={vor:d.slay?[d.slay.g||0,d.slay.s||0]:[0,0],e:[]};
 // Läuft einmal am Ende jeder Show, noch bevor die eigene Zählung angezeigt wird. Zu Besuch kommt die Rangliste in den eigenen Spielstand
