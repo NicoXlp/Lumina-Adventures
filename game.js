@@ -3052,7 +3052,7 @@ function stadtBauen(){if(ST.da)return;ST.da=true;const n0=BULBS.length,H=THREE.G
  for(const k in L){const o=new THREE.Group(),d=new THREE.Group();o.add(bake(L[k]));stDeko(d,k);o.add(d);stFestBau(o,...STB[k])}
  {const o=mkStall('Fischmarkt');stFestBau(o,...STB.kiosk)}
  {const o=new THREE.Group(),d=new THREE.Group();o.add(bake(mkClub()));stDeko(d,'club');o.add(d,mkClubNeon());stFestBau(o,...STB.club)}
- {const o=new THREE.Group();o.add(bake(mkStudio()),mkSlayNeon());stFestBau(o,...STB.studio);stFestBau(mkTafel(),...TAFO)}
+ {const o=new THREE.Group();o.add(bake(mkStudio()),mkSlayNeon());stFestBau(o,...STB.studio);const q=mkTafel();stFestBau(q,...TAFO);q.position.y=PLATZ;q.updateMatrixWorld(true)}
  {const t=mkTurm();ST.zeiger=t.userData.z;const o=new THREE.Group();o.add(bake(t));stFestBau(o,...STB.turm)}
  {const o=new THREE.Group(),d=new THREE.Group();o.add(bake(mkLaden('#f1e6f4','#d9982f','Kinderwunschpraxis','#7fb8b0','#fff6ea',STB.praxis,{fs:50})));stDeko(d,'praxis');o.add(d);stFestBau(o,...STB.praxis)}
  const W=[['w3','#e6eef0','#a83a32',{}],['w4','#fff0c8','#6f8a42',{og:1}],['w5','#ffdccb','#566574',{}]];for(const [k,a,b,o] of W)stFestBau(mkWohn(a,b,STB[k],o),...STB[k]);
@@ -5944,7 +5944,8 @@ function sWahlUhr(T){const H=SHOW,U=sOffen(),g=sSp(H.sg);if(!U.length)return sDr
 function sRang(){const H=SHOW,k=q=>q.id===H.sieger?1e6:(q.raus||0)*10+(q.fort?0:1);return H.sp.map(q=>{const v=Object.values(q.no||{});return{q,s:v.length?v.reduce((a,b)=>a+b,0)/v.length:0}}).sort((a,b)=>k(b.q)-k(a.q)||b.s-a.s)}
 // ---------- Ranglistentafel vor dem Filmstudio ----------
 // S.rang: vor = [Shows, Siege] aus der Zeit vor der Tafel, e = Shows, neueste zuletzt: z Zeit, a All Stars, r Runden, i eigener Platz, l = [Name, Sterne, Platz von dem, der eliminiert hat (-1: niemand), Show verlassen]
-const TAFMAX=200,TAFS=6,TAF={nr:'',m:null},TAFO=[-6.1,7.95,0];
+const TAFMAX=200,TAFS=6,TAF={nr:'',m:null},TAFO=[-6.7,8.75,0];// genau mittig zwischen den Laternen bei -9 und -4.4
+
 function sEintrag(){const H=SHOW,L=sRang(),nr=id=>L.findIndex(q=>q.q.id===id);return{z:now(),a:H.all?1:0,r:H.r|0,i:nr(H.ich),l:L.map(({q,s})=>[String(q.n).slice(0,24),Math.round(s*10)/10,q.von?nr(q.von):-1,q.fort?1:0])}}
 const tafS=d=>d.rang&&Array.isArray(d.rang.e)?d.rang:d.rang={vor:d.slay?[d.slay.g||0,d.slay.s||0]:[0,0],e:[]};
 // Läuft einmal am Ende jeder Show, noch bevor die eigene Zählung angezeigt wird. Zu Besuch kommt die Rangliste in den eigenen Spielstand
