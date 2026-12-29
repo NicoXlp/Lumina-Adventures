@@ -270,7 +270,11 @@ In der Nachrichten-App kannst du Jack dann „Ich liebe dich“ schreiben und ih
 4. **Laufsteg:** Alle Looks kommen nacheinander durch das Tor auf die Bühne. Dazu läuft die Laufsteg-Musik.
 5. **Sterne:** Alle geben den anderen ein bis fünf Sterne. Bis zur Elimination bleibt geheim, wer hinten liegt. Wer die wenigsten hat, scheidet aus, geht traurig durch das Tor hinaus und stimmt weiter mit ab.
 6. **Finale:** Wer als Letztes übrig bleibt, gewinnt die Show.
-7. **Rangliste:** Am Ende der Show stehen alle Plätze fest, dazu die Sterne im Schnitt aller Runden.
+7. **Rangliste:** Am Ende der Show stehen alle Plätze fest, dazu die Sterne im Schnitt aller Runden. Bei All Stars siehst du auch, wer wen eliminiert hat.
+
+**Ranglistentafel**
+
+Vor dem Filmstudio steht links die Ranglistentafel. Sie zeigt die ersten drei der letzten Show. Tippe auf „Ranglisten“, um alle Shows nachzulesen, auf Wunsch getrennt nach Walk of Slay und All Stars. Gespeichert werden die letzten 200 Shows.
 
 **All Stars**
 
