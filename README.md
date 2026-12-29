@@ -212,6 +212,8 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
 | **Bibliothek** | Leander | 14 Bücher zum Lesen, Ausleihen und Kaufen, Haus ganz links in der Stadt |
+| **Fitnessstudio** | | Hantelbank, Klimmzugstange, Kurzhanteln und Laufband, Haus hinten links in der Stadt |
+| **Friseur Haarmonie** | Luan | Frisuren und Haarfarben, Haus hinten rechts in der Stadt |
 | **Kinderwunschpraxis** | Dr. Amira | Beratung, Samenspende und Adoption, Haus ganz rechts in der Stadt |
 | **Fähre „Abendstern“** | Fenja | liegt links am Kai und bringt dich und die Bewohner nach Lumina und zurück |
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
@@ -224,6 +226,10 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 - **Lesen:** In der Bibliothek liest du alle Bücher kostenlos. Dein Lesezeichen bleibt liegen.
 - **Ausleihen:** Bis zu drei Bücher nimmst du für eine Woche mit, sie liegen im Rucksack. Am letzten Tag erinnert dich das Spiel. Ist die Woche um, zahlst du einmal 100 Taler Strafe pro Buch. Reicht dein Geld nicht, bleibt der Rest offen, und du kannst erst nach dem Bezahlen wieder ausleihen.
 - **Kaufen:** Gekaufte Bücher stellst du zu Hause ins Bücherregal oder Loftregal. Nimmst du das Regal weg, kommen die Bücher in den Rucksack zurück.
+
+**Fitnessstudio:** Geh zu einem Gerät und tippe auf „Trainieren“ oder „Laufen“. Mit „Aufhören“ oder dem Joystick bist du fertig, einen Zeitdruck gibt es nicht. Das Trainingsbuch an der Wand zählt Wiederholungen und Meter. An manchen Tagen trainiert Jack hier zwischen 7 und 10 Uhr. Kennt ihr euch schon, könnt ihr zusammen trainieren.
+
+**Friseur Haarmonie:** Sprich mit Luan oder nimm auf dem Stuhl Platz. Tippst du eine Frisur oder Farbe an, siehst du sie zuerst im Bild. Bezahlt wird erst bei „So machen“. Gekaufte Frisuren und Trendfarben gehören dir danach.
 
 **Design-Atelier:** Bei Valentin malst du eigene Muster auf 32 × 32 Feldern in 32 Farben. Daraus näht Valentin Kleidung (T-Shirt, Pulli, Kleid, Hose, kurze Hose, Rock, Kappe, Mütze, Kopftuch) und Möbel (Teppich, Bild, Fahne, Sitzkissen). In deine Mappe passen 24 Designs. Jedes lässt sich als Code (beginnt mit „LA1-“) verschicken und bei Valentin einlösen.
 
@@ -411,13 +417,13 @@ Beim Start erstellst du deine Figur. In der Garderobe kannst du sie jederzeit ä
 - männlich, weiblich oder divers
 - **6 Körperformen:** Schlank, Dünn, Trainiert, Normal, Curvy und Chubby
 - 5 Hauttöne, 5 Augenformen, 6 Augenfarben, 4 Bärte und 3 Brillen
-- **25 Frisuren:** 9 von Anfang an, 16 in Almas Salon (den Flechtzopf gibt es auch als Belohnung beim Lichterfest)
+- **33 Frisuren:** 9 von Anfang an, 24 in Almas Salon und beim Friseur Haarmonie (den Flechtzopf gibt es auch als Belohnung beim Lichterfest)
 - **21 Perücken:** bei Alma, Kiki und Valentin. Die eigene Frisur bleibt darunter erhalten
 - **Make-up:** Lidschatten, Lippen, Rouge, Wimpern und Glitzer frei mischen oder einen von 6 fertigen Looks wählen, für dich in der Garderobe und für alle erwachsenen Figuren unter „Kleidung geben“
 - **15 Haarfarben:** 9 klassische und 6 Trendfarben aus dem Salon
 - **Kleidung:** über 280 Hüte, Oberteile, Unterteile und Paar Schuhe, frei kombinierbar. Auch alles vom Laufsteg und die Drag-Mode gibt es bei Kiki und bei Valentin
 
-Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Nur die oberkörperfreien Looks sind erwachsenen männlichen Figuren vorbehalten. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
+Frisuren und Kleidung sind nicht an das Geschlecht gebunden: Jede Figur darf alles tragen. Einzige Ausnahme beim Kombinieren: Blumenkrone und Ponytail gehen nicht zusammen. Nur die oberkörperfreien Looks sind erwachsenen männlichen Figuren vorbehalten. In Kikis Laden gibt es Kleidung in vielen Stilen, von Alltag über Elegant, Rockig und Sportlich bis Festlich. Auch die Sachen von Dawson, Cole und Stefanie gibt es dort, die von Dawson und Cole in mehreren Farben. Auch der Körperbau ist frei wählbar, die Kleidung passt sich an.
 
 Deine Figur und die Nachbarn beugen beim Gehen und Rennen Knie und Ellenbogen, atmen und schauen sich um. Haare schwingen beim Laufen mit und wehen im Wind. Die Kleidung beugt sich bei jeder Körperform mit, und Röcke und Kleider schwingen im Takt der Schritte.
 
