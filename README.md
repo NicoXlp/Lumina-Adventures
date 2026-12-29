@@ -211,12 +211,19 @@ Ist das Kanu repariert, bringt es dich vom Steg im Süden zum Festland und wiede
 | **Café Möwe** | Rosalie | Kuchen, Gebäck und Getränke |
 | **Fundgrube** | Theo | Deko und besondere Stücke |
 | **Fischmarkt** | Jonna | Fischbrötchen, und sie zahlt mehr für deinen Fang |
+| **Bibliothek** | Leander | 14 Bücher zum Lesen, Ausleihen und Kaufen, Haus ganz links in der Stadt |
 | **Kinderwunschpraxis** | Dr. Amira | Beratung, Samenspende und Adoption, Haus ganz rechts in der Stadt |
 | **Fähre „Abendstern“** | Fenja | liegt links am Kai und bringt dich und die Bewohner nach Lumina und zurück |
 | **Blaue Stunde** | Jack | Nachtclub am Hafen mit Bar und Tanzfläche, geöffnet von 20 bis 6 Uhr |
 | **Filmstudio** | | Hier läuft die Show „Walk of Slay“, immer geöffnet |
 
 Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
+
+**Bibliothek:** Sprich mit Leander am Tresen oder tippe an der Bücherwand auf „Bücher ansehen“.
+
+- **Lesen:** In der Bibliothek liest du alle Bücher kostenlos. Dein Lesezeichen bleibt liegen.
+- **Ausleihen:** Bis zu drei Bücher nimmst du für eine Woche mit, sie liegen im Rucksack. Am letzten Tag erinnert dich das Spiel. Ist die Woche um, zahlst du einmal 100 Taler Strafe pro Buch. Reicht dein Geld nicht, bleibt der Rest offen, und du kannst erst nach dem Bezahlen wieder ausleihen.
+- **Kaufen:** Gekaufte Bücher stellst du zu Hause ins Bücherregal oder Loftregal. Nimmst du das Regal weg, kommen die Bücher in den Rucksack zurück.
 
 **Design-Atelier:** Bei Valentin malst du eigene Muster auf 32 × 32 Feldern in 32 Farben. Daraus näht Valentin Kleidung (T-Shirt, Pulli, Kleid, Hose, kurze Hose, Rock, Kappe, Mütze, Kopftuch) und Möbel (Teppich, Bild, Fahne, Sitzkissen). In deine Mappe passen 24 Designs. Jedes lässt sich als Code (beginnt mit „LA1-“) verschicken und bei Valentin einlösen.
 
