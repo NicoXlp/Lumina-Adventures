@@ -3003,7 +3003,7 @@ function mkTurm(){const g=new THREE.Group(),H=5.6,B=2.5,cl=['#c69c72','#d8b58c',
 // Schaufensterpuppe, Bistrotisch und andere Dinge vor den Läden
 function stDeko(g,k){const F=(id,x,z,r=0,s=1)=>{const o=mkFurn(id,{});o.position.set(x,0,z);o.rotation.y=r;o.scale.setScalar(s);g.add(o)};
  if(k==='moebel'){F('sessel',-2.45,2.15,.5);F('plant',2.35,2,0,.95)}
- if(k==='cafe'){F('mtisch',-2.6,2.7,.2);F('mtisch',2.7,2.5,-.2);for(const [x,z,r] of[[-3.35,2.75,1.6],[-1.9,3.1,-2.1],[3.45,2.6,-1.6],[2.2,3.25,2.6]])F('chair',x,z,r)}
+ if(k==='cafe')for(const [x,z,r] of[[-3.1,.7,-.8],[3.1,1.3,.8]]){F('mtisch',x,z,r);for(const q of[-1,1])F('chair',x+q*.98*Math.cos(r),z-q*.98*Math.sin(r),r-q*PI/2)}// neben dem Haus, frei von allen Wegen
  if(k==='club')F('plant',-2.5,1.95,0,.95);if(k==='praxis')F('bench',1.85,2.22,0,.9);if(k==='bib')F('bench',-1.85,2.22,0,.9);
  if(k==='kram'){F('globus',-2.3,1.95);F('schatztruhe',2.35,1.95,-.2)}
  if(k==='mode')for(const [x,c,d] of[[-2.35,'#e0789f','#f7a3cb'],[2.35,'#4a78a8','#8fb8d8']]){g.add(mesh(cyl(.2,.23,.05,20),M(DWOOD),x,.05,1.95));g.add(mesh(cyl(.025,.025,.6,10),M(WOOD),x,.35,1.95));const f=[[.3,.5,d],[.235,.72,c],[.13,.98,c],[.125,1.04,'#fff3d8'],[.13,1.09,c],[.185,1.28,c],[.175,1.38,c],[.09,1.46,'#e8c9a0'],[.055,1.5,'#e8c9a0'],[.055,1.58,'#e8c9a0'],[.03,1.6,WOOD],[.0,1.66,WOOD]];const q=drehform('puppe'+c,f);q.position.set(x,0,1.95);g.add(q)}}
@@ -3359,7 +3359,7 @@ function durchgang(b,l,art){const d=M(DWOOD),w=M(WOOD),T=art==='tuer'?1.2:1.75,a
  if(art!=='tuer'){const y0=ab?.75:1.02,k=ab?-1:1;for(const s of[-1,1]){stab(b,[l+s*.6,y0,-.2],[l+s*.6,y0+k*1.05,-1.55],.028,d,10);for(let i=0;i<4;i++){const z=-.28-i*.36,y=y0+k*(-.2-z)*.777*1;stab(b,[l+s*.6,y-.85,z],[l+s*.6,y,z],.014,w,8)}b.add(mesh(sph(.045,12,8),M('#e8b04a',{roughness:.35}),l+s*.6,y0+.03,-.19))}}}
 // Fenster und Wandschmuck je Raum und Wand; was einer Tür im Weg wäre, entfällt
 const RDEKO={eg:{n:['f'],w:['b'],o:['b'],s:[]},l:{n:['f'],w:['f'],o:['b'],s:['f']},r:{n:['f'],w:['b'],o:['f'],s:['f']},h:{n:['f'],w:['f'],o:['f'],s:['b']},og:{n:['f'],w:['f'],o:['f'],s:['f']},uk:{n:['k'],w:['r'],o:['r'],s:['k']}};
-function raumBau(k,TL){const g=new THREE.Group(),W=[],holz=(z,f)=>{const q=new THREE.Group();f(q);z.add(bake(q))},uk=k==='uk',balken=uk?T_STEIN():M(DWOOD);
+function raumBau(k,TL,RD=RDEKO[k]){const g=new THREE.Group(),W=[],holz=(z,f)=>{const q=new THREE.Group();f(q);z.add(bake(q))},uk=k==='uk',balken=uk?T_STEIN():M(DWOOD);
  for(const [nx,nz] of[[0,-1],[-1,0],[1,0],[0,1]]){const v=new THREE.Group();v.position.set(nx*3.95,0,nz*3.95);v.rotation.y=Math.atan2(-nx,-nz);g.add(v);W.push({g:v,nx,nz,k:1});
   const D=TL.filter(d=>d.nx===nx&&d.nz===nz).map(d=>({art:d.art,l:nz?-nz*d.x:0})).sort((a,b)=>a.l-b.l),frei=(x,m)=>!D.some(d=>Math.abs(d.l-x)<m),tuer=D.some(d=>d.art==='haus');
   const stueck=(a,b,f)=>{if(b-a>.05)f((a+b)/2,b-a)},teile=(R,h,f)=>{let a=-R;for(const d of D){stueck(a,d.l-h,f);a=d.l+h}stueck(a,R,f)};
@@ -3369,7 +3369,7 @@ function raumBau(k,TL){const g=new THREE.Group(),W=[],holz=(z,f)=>{const q=new T
    if(nz===-1){if(frei(0,1))b.add(mesh(rbox(.2,3.1,.38,.05),d,0,1.55,.05));if(!uk){const n=BULBS.length;mkString(b,V3(-3.6,2.95,.35),V3(0,2.95,.35),.22,7);mkString(b,V3(0,2.95,.35),V3(3.6,2.95,.35),.22,7);BULBS.length=n}}
    if(k==='og')for(const s of[-1,1]){const q=mesh(rbox(.16,1.25,.2,.04),d,s*3.3,2.72,.1);q.rotation.z=s*.82;b.add(q)}
    for(const x of D)if(x.art!=='haus')durchgang(b,x.l,x.art);
-   const z=RDEKO[k][nz?nz<0?'n':'s':nx<0?'w':'o'][0];
+   const z=RD[nz?nz<0?'n':'s':nx<0?'w':'o'][0];
    if(z==='b')for(const s of[-1,1]){b.add(mesh(rbox(.72,.86,.05,.02),M(DWOOD),s*1.9,1.95,.17));b.add(mesh(rbox(.58,.72,.03,.01),M(['#f3dfba','#bfe0d0'][(s+1)/2]),s*1.9,1.95,.195));const f=flowerHead(['#f58a7c','#ffc84a'][(s+1)/2],1.1);f.rotation.x=PI/2;f.position.set(s*1.9,2.02,.215);b.add(f);b.add(mesh(rbox(.03,.26,.012,.005),M('#5f8f3a'),s*1.9,1.8,.212))}
    if(z==='f')for(const x of[-1.9,1.9])if(frei(x,1.6)){const q=new THREE.Group();q.position.set(x,1.85,.17);q.scale.set(1.9,1.65,1);woodWin(q,0,0,0);b.add(q)}
    // Keller: kleine Gitterfenster unter der Decke, Regalbretter mit Einmachgläsern und Laternen
@@ -5293,11 +5293,11 @@ function buchReihe(g,o,x,y,b=.076){const L=bListe(o);L.forEach((i,n)=>{const h=.
 function bInv(){const b=bS(),w=b.k.length?bImRegal():0,L=[...b.l.map(q=>bSlot(q.i,bFrist(q))),...b.k.filter(i=>!w.has(i)).map(i=>bSlot(i,'Gehört dir'))];return L.length?`<div class="sec">Bücher <small style="font:700 13px 'M PLUS Rounded 1c',Nunito,sans-serif;color:var(--ink2)">– antippen zum Lesen</small></div><div class="grid">${L.join('')}</div>`:''}
 // ---------- Einrichtung ----------
 let BIBR=null;const bibRaum=()=>BIBR||(BIBR={wall:Math.max(0,WALLS.findIndex(w=>w.n==='Damast Smaragd')),floor:Math.max(0,FLOORS.findIndex(w=>w.n==='Fischgrät')),items:[{id:'sessel',x:-3,z:-1,r:3},{id:'bogenlampe',x:-3,z:0,r:3},{id:'sessel',x:-3,z:1,r:3},{id:'rug',x:-2,z:0,r:0,f:1},{id:'globus',x:-3,z:3,r:0},{id:'plant',x:3,z:3,r:0},{id:'shelf',x:3,z:1,r:1}]});
-function bibBau(TL){const q=raumBau('eg',TL),f=new THREE.Group(),b=new THREE.Group(),add=(m,...a)=>{const o=mesh(m,...a);b.add(o);return o},holz=woodM('#8a5230'),hell=woodM('#b5763f'),go=M('#e0a83f',{metalness:.3,roughness:.4}),FB=['#7a3440','#3f5f7a','#5f8a3f','#d0a04a','#8e4a6a','#c9653f','#2f7a72','#efe0c0'].map(c=>M(c,{roughness:.75}));
+function bibBau(TL){const q=raumBau('eg',TL,{...RDEKO.eg,n:['']}/* keine Fenster hinter den Bücherwänden */),f=new THREE.Group(),b=new THREE.Group(),add=(m,...a)=>{const o=mesh(m,...a);b.add(o);return o},holz=woodM('#8a5230'),hell=woodM('#b5763f'),go=M('#e0a83f',{metalness:.3,roughness:.4}),FB=['#7a3440','#3f5f7a','#5f8a3f','#d0a04a','#8e4a6a','#c9653f','#2f7a72','#efe0c0'].map(c=>M(c,{roughness:.75}));
  // Hohe Bücherwände an der Rückwand. Sie gehören zur Wand und verschwinden mit ihr, wenn die Kamera dahinter steht
- const nw=q.w.find(w=>w.nz===-1),R=new THREE.Group(),r=mulberry(11),box=(w,h,d,m,x,y,z)=>{const o=mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,false);R.add(o);return o},W=3.3,H=2.62;
+ const nw=q.w.find(w=>w.nz===-1),R=new THREE.Group(),r=mulberry(11),box=(w,h,d,m,x,y,z)=>{const o=mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,false);R.add(o);return o},W=3.3,H=2.32;/* bleibt unter der Lichterkette */
  for(const s of[-1,1]){const cx=s*1.87;box(W,H,.05,holz,cx,H/2,.31);for(const e of[-1,0,1])R.add(mesh(rbox(.09,H,.36,.02),hell,cx+e*(W/2-.045),H/2,.5));R.add(mesh(rbox(W+.12,.12,.44,.03),hell,cx,H+.02,.51));R.add(mesh(rbox(W+.04,.14,.4,.03),hell,cx,.07,.5));
-  for(let y=0;y<5;y++){const Y=.16+y*.495;if(y)R.add(mesh(rbox(W-.1,.05,.35,.012),hell,cx,Y-.025,.5));for(const e of[-1,1]){let x=cx+(e<0?-W/2+.11:.06);const X=x+W/2-.19,lu=r()<.3?x+.35+r()*.5:9;while(x<X-.05){if(x>lu&&x<lu+.3){x+=.3;continue}const w=.05+r()*.045,h=.27+r()*.13,o=box(Math.min(w,X-x),h,.24,FB[r()*8|0],x+w/2,Y+h/2,.5);if(r()<.05)o.rotation.z=.09;x+=w+.006}
+  for(let y=0;y<5;y++){const Y=.16+y*.432;if(y)R.add(mesh(rbox(W-.1,.05,.35,.012),hell,cx,Y-.025,.5));for(const e of[-1,1]){let x=cx+(e<0?-W/2+.11:.06);const X=x+W/2-.19,lu=r()<.3?x+.35+r()*.5:9;while(x<X-.05){if(x>lu&&x<lu+.3){x+=.3;continue}const w=.05+r()*.045,h=.24+r()*.11,o=box(Math.min(w,X-x),h,.24,FB[r()*8|0],x+w/2,Y+h/2,.5);if(r()<.05)o.rotation.z=.09;x+=w+.006}
    if(lu<9){const n=(y+e+4)%3,k=lu+.16;if(n===0)R.add(mesh(sph(.1,16,12),FB[1],k,Y+.17,.52)),R.add(mesh(cyl(.05,.07,.06,14),go,k,Y+.03,.52));else if(n===1){R.add(mesh(cyl(.075,.055,.13,16),FB[5],k,Y+.065,.52));for(let i=0;i<5;i++){const a=i*1.26,t=mesh(sph(.06,10,8),M('#6f9a4a'),k+Math.cos(a)*.05,Y+.19+(i%2)*.03,.52+Math.sin(a)*.05,false);R.add(t)}}else for(let i=0;i<3;i++)box(.26-i*.03,.05,.2,FB[(i*3+y)%8],k,Y+.025+i*.052,.5)}}}}
  nw&&nw.g.add(bake(R));
  // Tresen mit Schild, Leselampe, Bücherstapel und Rückgabekasten
