@@ -4411,6 +4411,14 @@ function niGras(N,n,r){const im=new THREE.InstancedMesh(BODEN.halm,grassMat,n),d
 const niFrei=(N,u,z,m)=>niE(N.x+u,z)>3&&niW(N.x+u,z)<-m&&!N.baustellen.some(q=>Math.hypot(q[0]-u,q[1]-z)<q[2]+m);
 function niBaum(N,k,u,z,s,r){const o=mkTree(k),x=N.x+u;o.position.set(x,niH(x,z)-(k==='palm'?.04:0),z);o.rotation.y=r()*TAU;o.scale.setScalar(s);N.g.add(o);N.trees.push({kind:k,x,z,g:o,fr:[]});N.baustellen.push([u,z,.8]);col.push({x,z,r:.45*s})}
 const niFest=(N,o,u,z,ry=0,r=0,y=LAND)=>{o.position.set(N.x+u,y,z);o.rotation.y=ry;N.g.add(o);N.fest.push(o);if(r)N.baustellen.push([u,z,r]);o.updateMatrixWorld(true);return o};
+// Lange Teile in kurze Stücke teilen: Die Welt ist in der Ferne gewölbt, und nur an Eckpunkten kann sich etwas mitbiegen. Sonst sinken lange Bretter beim Drehen in das, was darunter liegt
+function niFein(g,L=1){g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||[].concat(o.material).some(m=>m.transparent))return;const G=o.geometry,P=G.attributes.position,A=Object.entries(G.attributes).map(([n,a])=>({n,a,d:Array.from(a.array),s:a.itemSize})),p=A.find(q=>q.n==='position').d;let I=G.index?Array.from(G.index.array):Array.from({length:P.count},(_,i)=>i),R=G.groups.length?G.groups.map(q=>({m:q.materialIndex,i:I.slice(q.start,q.start+q.count)})):[{i:I}],n=P.count,neu=false;const L2=L*L;
+ for(let t=0;t<5;t++){const M=new Map(),lang=(a,b)=>{const x=p[a*3]-p[b*3],z=p[a*3+2]-p[b*3+2];return x*x+z*z>L2},mitte=(a,b)=>{const k=a<b?a*1e6+b:b*1e6+a;let m=M.get(k);if(m===undefined){m=n++;for(const q of A)for(let j=0;j<q.s;j++)q.d.push((q.d[a*q.s+j]+q.d[b*q.s+j])/2);M.set(k,m)}return m};
+  for(const r of R){const Q=[];for(let i=0;i<r.i.length;i+=3){let a=r.i[i],b=r.i[i+1],c=r.i[i+2],x=lang(a,b),y=lang(b,c),z=lang(c,a);const w=x+y+z;if(!w){Q.push(a,b,c);continue}
+   while(!(w===1?x:w===2?x&&y:1)){[a,b,c]=[b,c,a];[x,y,z]=[y,z,x]}
+   if(w===1){const m=mitte(a,b);Q.push(a,m,c,m,b,c)}else if(w===2){const m=mitte(a,b),q=mitte(b,c);Q.push(m,b,q,a,m,q,a,q,c)}else{const m=mitte(a,b),q=mitte(b,c),v=mitte(c,a);Q.push(a,m,v,m,b,q,v,q,c,m,q,v)}}r.i=Q}
+  if(!M.size)break;neu=true}
+ if(!neu)return;const H=G.clone();for(const q of A)H.setAttribute(q.n,new THREE.BufferAttribute(new q.a.array.constructor(q.d),q.s,q.a.normalized));H.clearGroups();I=[];for(const r of R){if(r.m!==undefined)H.addGroup(I.length,r.i.length,r.m);for(const v of r.i)I.push(v)}H.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(I):new Uint16Array(I),1));for(const k of['bieg','fein','kasten'])if(G[k]!==undefined)H[k]=G[k];o.geometry=H});return g}
 function niBau(k){const N=NI[k];if(N.g)return N;const g=N.g=new THREE.Group();g.visible=false;scene.add(g);g.add=world.add;const n0=BULBS.length,r=mulberry(k==='p'?72:41),H=THREE.Group.prototype.add;niBoden(N);
  {const q=mkPier(4.7);q.position.set(N.x,LAND+.08,N.steg.z0);H.call(g,q);jzAlle(q);for(let i=n0;i<BULBS.length;i++){BULBS[i][0]+=N.x;BULBS[i][1]+=LAND+.08;BULBS[i][2]+=N.steg.z0}N.fest.push(q);const d=new THREE.Group(),[x,z]=faeOrt(N.s);for(const [u,v] of[[-3.3,-1.75],[-1.9,-1.75],[-.5,-1.75]]){pfahl(d,x+u,z+v,1.35,-2.1,.12);d.add(mesh(cyl(.09,.14,.07,14),woodM('#b0703f'),x+u,1.37,z+v));d.add(mesh(new THREE.TorusGeometry(.14,.03,8,20).rotateX(PI/2),T('#dcb87c','weave'),x+u,.9,z+v))}g.add(bake(d))}
  (k==='p'?parkBau:festBau)(N,r);
@@ -4615,7 +4623,7 @@ function mkEssstand(name,c1,c2,holz,deko){const g=new THREE.Group(),w=woodM(holz
  niSchild(g,name,2.5,.52,0,3.0,1.25,0,c1,'#fffaf0',118);for(const s of[-1,1])stab(g,[s*.9,2.62,.9],[s*.9,2.85,1.2],.022,d);for(let i=0;i<9;i++)birne(g,-1.6+i*.4,2.28,1.44,.045);const u=new THREE.Group();deko(u);/* unter dem Dach bleibt alles schneefrei */u.add(mesh(rbox(3.2,.08,.62,.03),w,0,.98,.68));ohneSchnee(bake(u));u.userData.live=1;g.add(u);return bake(g)}
 const auf=(g,k,x,z,s=.8,y=1.02,ry=0)=>{const o=mkSpeise(k);o.position.set(x,y,z);o.scale.setScalar(s);o.rotation.y=ry;g.add(o)};
 function festBau(N,r){const Lx=[[-1,'grill'],[1,'zucker'],[-1,'welt'],[1,'saft']];
- niFest(N,mkBuehne(),0,BUEHNE.z,0,0);for(let u=-8;u<=8;u+=2)N.baustellen.push([u,BUEHNE.z,3.6]);
+ niFest(N,niFein(mkBuehne()),0,BUEHNE.z,0,0);for(let u=-8;u<=8;u+=2)N.baustellen.push([u,BUEHNE.z,3.6]);
  // Vier Stände, zur Tanzfläche hin offen
  const S4=[[-9.6,-4.6,1.0,'fgrill','grill',mkEssstand('Pavels Rost','#c9443a','#fff0d8','#b0703f',g=>{auf(g,'f_wurst',-.35,.72,.75);auf(g,'f_mais',-.95,.72,.75);auf(g,'f_flamm',-1.2,.55,.01);mkRostgrill(g,.75,1.02,.66)})],
   [9.6,-4.6,-1.0,'fzucker','zucker',mkEssstand('Süße Wolke','#e77aa8','#fff6fa','#d79c62',g=>{for(const [x,s] of[[-1.15,1],[-.75,.9]])auf(g,'f_watte',x,.72,s);auf(g,'f_softeis',-.3,.74,.95);auf(g,'f_waffel',.1,.74,.9);g.add(mesh(cyl(.42,.36,.2,36),niStahl(),.9,1.12,.64));g.add(mesh(cyl(.38,.38,.03,36),M('#ffd0e4'),.9,1.215,.64));g.add(mesh(cyl(.06,.08,.14,16),M('#e77aa8'),.9,1.28,.64))})],
@@ -4728,7 +4736,7 @@ function parkBau(N,r){const kl=(u,z,q)=>col.push({x:N.x+u,z,r:q});
  // Fahrgeschäfte
  mkRiesenrad(N);N.baustellen.push([-8.5,-8.6,4.4],[-12,-8.6,2]);mkFreifall(N);N.baustellen.push([8.5,-9.6,2.6]);kl(8.5,-9.6,1.75);
  {const [a,b]=mkStrecke();for(const o of[a,b]){o.position.set(N.x,LAND,0);N.g.add(o);o.updateMatrixWorld(true)}N.fest.push(b);for(let i=0;i<40;i++){const w=i/40*TAU;N.baustellen.push([Math.cos(w)*18.5,Math.sin(w)*18.5,1.25])}for(let i=0;i<3;i++){const w=ohneNass(mkWagen(i));const q=new THREE.Group();q.add(w);N.g.add(q);BAHN.g.push(q)}
-  niFest(N,ohneNass(mkBahnhof()),16.55,0,0,2.4);{const l=mkLift();l.position.set(N.x,LAND,0);N.g.add(l)}{const g=new THREE.Group(),y=lack('#f7b53c');for(const q of[-1,1]){const A=[12.95,.63+q*1.28],B=[14.45,.36+q*1.28];for(const h of[.42,.8])stab(g,[A[0],h,A[1]],[B[0],h,B[1]],.024,y,8);for(let i=0;i<3;i++){const x=lerp(A[0],B[0],i/2),z=lerp(A[1],B[1],i/2);stab(g,[x,0,z],[x,.84,z],.03,y,8);kl(x,z,.12);if(i<2)kl(x+.375,z-.07,.12)}}niFest(N,bake(g),0,0)}N.baustellen.push([16.5,3,1.8],[16.5,-3,1.8])}
+  niFest(N,niFein(ohneNass(mkBahnhof())),16.55,0,0,2.4);{const l=mkLift();l.position.set(N.x,LAND,0);N.g.add(l)}{const g=new THREE.Group(),y=lack('#f7b53c');for(const q of[-1,1]){const A=[12.95,.63+q*1.28],B=[14.45,.36+q*1.28];for(const h of[.42,.8])stab(g,[A[0],h,A[1]],[B[0],h,B[1]],.024,y,8);for(let i=0;i<3;i++){const x=lerp(A[0],B[0],i/2),z=lerp(A[1],B[1],i/2);stab(g,[x,0,z],[x,.84,z],.03,y,8);kl(x,z,.12);if(i<2)kl(x+.375,z-.07,.12)}}niFest(N,bake(g),0,0)}N.baustellen.push([16.5,3,1.8],[16.5,-3,1.8])}
  {const o=mkGeisterhaus();niFest(N,o,GEIST.x,GEIST.z,GEIST.ry,3.3);o.add(laufLicht(spukLichter()));const c=Math.cos(GEIST.ry),q=Math.sin(GEIST.ry),l=3.0,v=3.2,u=GEIST.x+l*c+v*q,z=GEIST.z-l*q+v*c;niFest(N,spukAufsteller(),u,z,.62,1.3);col.push({x:N.x+u,z,r:.42})}
  // Restaurant mit Terrasse
  {const u=9.7,z=6.6,a=-.12,o=new THREE.Group();o.add(bake(mkLaden('#fff0d2','#b5502c','Zum fliegenden Löffel','#c9443a','#fff3da',[N.x-STX+u,z,a],{fs:42})));niFest(N,o,u,z,a,2.4);const T1=(u,z,ry,sc)=>{const t=mkFurn('table',{});niFest(N,t,u,z,0,.9);for(const s of sc){const c=mkFurn('chair',{});niFest(N,c,u+s[0],z+s[1],s[2])}};T1(RT.u,RT.z,0,[[0,-.82,0],[.84,0,-PI/2]]);T1(11.3,11.5,0,[[-.84,0,PI/2],[0,-.82,0]]);const p=mkFurn('parasol',{});niFest(N,p,10.1,13,0,.5);niMensch(N,'koch',11.9,9,-.4,'steh',{laden:'prest'})}
@@ -4902,20 +4910,20 @@ function festDeko(N,r){
  for(const [u,z,R] of[[-13.4,-7.2,.9],[13.4,-3.6,1]])niBeet(N,u,z,R,buchs('stamm'),['#f58fa8','#fff6e6','#ffc94f']);
  niRabatten(N,r,[['#ffc94f','#fff6e6'],['#f58fa8','#fff6e6'],['#f79a52','#f4705c']])}
 // ---------- Open Air: Die Lieder klingen auf dem Festival wie von einer großen Bühne im Freien ----------
-// Die Dateien bleiben unverändert. Mehr Bass aus den Boxentürmen, Echos vom Gelände, weicher Nachhall, und mit dem Abstand schluckt die Luft die hellen Töne
+// Die Dateien bleiben unverändert. Der Bass kommt immer trocken und direkt aus den Boxen: Hall und Echo bekommen nur Mitten und Höhen, sonst wummert jeder Schlag nach
 const OA={an:0,ein:null,aus:0,d:-1};
 function openAirBau(c){const g=v=>{const q=c.createGain();q.gain.value=v;return q},f=(t,fr,db,Q)=>{const q=c.createBiquadFilter();q.type=t;q.frequency.value=fr;if(db!==undefined)q.gain.value=db;if(Q)q.Q.value=Q;return q},O=OA;
- O.ein=g(1);O.wet=g(0);const tief=f('lowshelf',120,6),mitte=f('peaking',420,-3.5,.8);O.luft=f('lowpass',7500,undefined,.4);O.ein.connect(tief);tief.connect(mitte);mitte.connect(O.luft);const dir=g(.62);O.luft.connect(dir);dir.connect(O.wet);O.wet.connect(c.destination);
- // Der Wind trägt den Klang mal etwas heller, mal etwas dumpfer herüber
- const w=c.createOscillator(),wg=g(700);w.frequency.value=.11;w.connect(wg);wg.connect(O.luft.frequency);w.start();
- // Echos von links und rechts, jedes später und dumpfer
- O.echo=g(.5);O.echo.connect(O.wet);for(const [t,v,fr,s] of[[.093,.5,3200,-.6],[.171,.38,2300,.7],[.287,.26,1600,-.35]]){const d=c.createDelay(.5),l=f('lowpass',fr),q=g(v);d.delayTime.value=t;O.luft.connect(d);d.connect(l);l.connect(q);if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=s;q.connect(p);p.connect(O.echo)}else q.connect(O.echo)}
- // Nachhall im Freien: kurz verzögert, weich auslaufend und ohne harte Wände
- const n=Math.floor(c.sampleRate*1.7),b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const t=i/c.sampleRate;y+=((Math.random()*2-1)-y)*(.42*Math.exp(-t*1.6)+.05);a[i]=t<.03?0:y*Math.exp(-t*3.1)*Math.min(1,(t-.03)*14)}}const h=c.createConvolver();h.buffer=b;O.hall=g(.4);O.luft.connect(h);h.connect(O.hall);O.hall.connect(O.wet)}
+ O.ein=g(1);O.wet=g(0);const tief=f('lowshelf',95,2),mitte=f('peaking',420,-2,.8);O.luft=f('lowpass',9000,undefined,.4);O.ein.connect(tief);tief.connect(mitte);mitte.connect(O.luft);const dir=g(.86);O.luft.connect(dir);dir.connect(O.wet);O.wet.connect(c.destination);
+ // Weg für Hall und Echo: Bass zweifach herausgefiltert
+ const h1=f('highpass',340,undefined,.7),h2=f('highpass',340,undefined,.7);O.luft.connect(h1);h1.connect(h2);
+ // Zwei leise, weiche Echos links und rechts
+ O.echo=g(.1);O.echo.connect(O.wet);for(const [t,v,fr,s] of[[.137,.5,2600,-.55],[.223,.34,1900,.6]]){const d=c.createDelay(.5),l=f('lowpass',fr),q=g(v);d.delayTime.value=t;h2.connect(d);d.connect(l);l.connect(q);if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=s;q.connect(p);p.connect(O.echo)}else q.connect(O.echo)}
+ // Kurzer, luftiger Nachhall, der weich einsetzt und schnell ausläuft
+ const n=Math.floor(c.sampleRate*1.1),b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const t=i/c.sampleRate;y+=((Math.random()*2-1)-y)*(.5*Math.exp(-t*2)+.08);a[i]=t<.018?0:y*Math.exp(-t*5.2)*Math.min(1,(t-.018)*22)*Math.min(1,(1.1-t)*8)}}const h=c.createConvolver();h.buffer=b;O.hall=g(.16);h2.connect(h);h.connect(O.hall);O.hall.connect(O.wet)}
 function openAir(c){const O=OA,M=MUS,an=imFestM(),t=c.currentTime;if(!M.dry||!an&&!O.ein)return;if(an!==!!O.an){if(an&&!O.ein)openAirBau(c);O.an=an;if(an){if(!O.fest)M.g.connect(O.ein);O.fest=1;O.d=-1}else O.aus=performance.now();for(const [q,v] of[[O.wet,an?1:0],[M.dry,an?0:1]]){q.gain.cancelScheduledValues(t);q.gain.setTargetAtTime(v,t,.25)}}
  // Nach dem Verlassen alles abhängen, damit es keine Rechenzeit kostet
  if(!an){if(O.fest&&performance.now()-O.aus>4000){M.g.disconnect(O.ein);O.fest=0}return}
- const d=Math.round(clamp((Math.hypot(P.x-NI.f.x,P.z-BUEHNE.z)-4)/32,0,1)*12)/12;if(d===O.d)return;O.d=d;O.luft.frequency.setTargetAtTime(lerp(8200,1900,Math.sqrt(d)),t,.4);O.echo.gain.setTargetAtTime(lerp(.34,.8,d),t,.4);O.hall.gain.setTargetAtTime(lerp(.3,.85,d),t,.4)}
+ const d=Math.round(clamp((Math.hypot(P.x-NI.f.x,P.z-BUEHNE.z)-4)/32,0,1)*12)/12;if(d===O.d)return;O.d=d;O.luft.frequency.setTargetAtTime(lerp(11000,3200,Math.sqrt(d)),t,.4);O.echo.gain.setTargetAtTime(lerp(.08,.26,d),t,.4);O.hall.gain.setTargetAtTime(lerp(.12,.36,d),t,.4)}
 // ---------- Achterbahnzug, Bahnhof und Spukhaus im Detail ----------
 const lack=c=>M(c,{roughness:.28}),chrom=()=>M('#c4cad4',{metalness:.45,roughness:.25});
 // Ein Wagen: Fahrgestell mit Laufrollen über, neben und unter der Schiene, zwei Schalensitze nebeneinander, vorn eine Schnauze
