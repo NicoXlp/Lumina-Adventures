@@ -285,7 +285,7 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 In der Nachrichten-App kannst du Jack dann „Ich liebe dich“ schreiben und ihn zu dir nach Hause einladen. Er klopft kurz darauf an und bleibt, bis du ihn verabschiedest, in den Club gehst oder ein paar Stunden vergangen sind. Deinen Schatz kannst du dort mit „Zu Jack einladen“ zu einem Treffen zu dritt mitnehmen. Was ihr macht, entscheidest du vor Ort.
 
 ## Festivalinsel und Freizeitpark
-Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in der Hauptgeschichte dort ankommst. Eine Überfahrt kostet 50 Taler. Wer bei jemandem zu Besuch ist, kann nur zwischen Lumina und dem Festland fahren.
+Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in der Hauptgeschichte dort ankommst. Eine Überfahrt kostet 50 Taler. Im Multiplayer fährt auch der Besuch mit, sobald der Gastgeber die Insel in der Hauptgeschichte erreicht hat. Für Besucher sind Überfahrt, Eintritt, Fahrgeschäfte, Essen und Getränke kostenlos.
 
 **Festivalinsel „Wellenklang“:** Große Bühne mit Lichtshow, Tanzfläche, Zeltplatz und vier Stände: Pavels Rost, Süße Wolke, Einmal um die Welt und Saftbar. Essen und Getränke gibt es auf die Hand oder für den Rucksack. Die Musik klingt je nach Abstand zur Bühne klar oder verweht.
 
