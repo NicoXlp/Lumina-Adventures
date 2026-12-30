@@ -128,6 +128,19 @@ const GRUND=-3.4,SICHT={dt:99,akt:false,alle:false,p:new THREE.Vector3(),fx:0,fz
 // ================= Ferne Dinge schlanker zeichnen =================
 // Zu jeder größeren Form rechnet ein Hintergrund-Thread drei schlankere Fassungen aus (gleiche Eckpunkte, weniger Dreiecke, Abweichung höchstens
 // LOD.E Meter). Gezeichnet wird die schlankste, deren Abweichung im Bild unter gut einem halben Punkt bleibt.
+// Läuft im Hintergrund-Thread: Was einmal gerechnet ist, liegt im Gerätespeicher und kommt beim nächsten Start von dort. Klappt das Merken nicht, wird wie früher gerechnet
+function fernMerk(schlank){let auf=null,aus=false;
+ const wart=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r('zeit'),ms))]),frag=q=>new Promise(r=>{q.onsuccess=()=>r(q.result);q.onerror=e=>{e.preventDefault&&e.preventDefault();r(null)}});
+ const mix=(h,A)=>{const B=A.BYTES_PER_ELEMENT===4?new Int32Array(A.buffer,A.byteOffset,A.length):A;let a=h[0],b=h[1];for(let i=0;i<B.length;i++){a=Math.imul(a^B[i],16777619);a^=a>>>15;b=Math.imul(b,31)+B[i]|0}h[0]=a^B.length;h[1]=b},txt=(h,s)=>mix(h,Uint16Array.from(s,c=>c.charCodeAt(0)));
+ const V=(()=>{const h=[5381,52711];txt(h,schlank.toString());return h.join('_')})();
+ const oeffne=async()=>{const D=await new Promise(r=>{try{const q=indexedDB.open('lumina-fern',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}});if(!D)return null;
+  // Andere Rechenweise oder zu viel angesammelt: von vorn beginnen
+  const t=D.transaction('f','readwrite'),o=t.objectStore('f'),v=await frag(o.get('V')),n=await frag(o.count());if(v!==V||n>2600){o.clear();o.put(V,'V')}return D};
+ const hol=async k=>{if(aus)return;try{if(!auf)auf=wart(oeffne(),3000);const D=await auf;if(!D||D==='zeit'){aus=true;return}const v=await wart(frag(D.transaction('f').objectStore('f').get(k)),3000);if(v==='zeit'){aus=true;return}return v||undefined}catch(e){aus=true}};
+ onmessage=async e=>{const d=e.data;let r=null,k='',v;try{const h=[17,99];for(const a of d)if(ArrayBuffer.isView(a))mix(h,a);else txt(h,JSON.stringify(a===undefined?null:a));k=h.join('_')+'_'+d[0].length+'_'+d[3].length;v=await hol(k)}catch(x){}
+  if(v){postMessage(v);return}
+  const t0=Date.now();try{r=schlank(...d)}catch(x){postMessage(null);return}postMessage(r);
+  if(!aus&&k&&Date.now()-t0>3)try{const D=await auf;if(D&&D!=='zeit')D.transaction('f','readwrite').objectStore('f').put(r,k).onerror=q=>q.preventDefault()}catch(x){aus=true}}}
 function schlank(P,N,C,I,G,E,rand,LM,KW,U,SN){const UT=.35,NT=1,sch=y=>{y=Math.min(1,Math.max(0,(y-.12)/.62));return y*y*(3-2*y)};const nv=P.length/3,H=new Map(),pid=new Int32Array(nv).fill(-1),rep=[];
  for(const i of I){if(pid[i]>=0)continue;const k=((Math.round(P[i*3]*2e3)+131072)*262144+Math.round(P[i*3+1]*2e3)+131072)*131072+(Math.round(P[i*3+2]*1e3)+65536);let p=H.get(k);if(p===undefined){p=rep.length;rep.push(i);H.set(k,p)}pid[i]=p}H.clear();
  const n=rep.length,X=new Float64Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)X[i*3+k]=P[rep[i]*3+k];
@@ -198,7 +211,7 @@ const LOD={E:[.003,.008,.02,.045],vor:[],px:.54,// erlaubte Abweichung in Bildpu
  los(){if(this.halt||this.busy||!this.reihe.length||this.aus)return;
   // Beim Umsehen und Laufen langsamer nachlegen: Das Übergeben großer Formen kostet jedes Mal kurz Zeit
   const vn=Math.max(0,this.reihe.findIndex(q=>q.st===this.ziel)),vg=this.reihe[vn].g;
-  if(TOUCH&&BOOT.ok&&camRuhe<.2&&(vg.index||vg.attributes.position).count>45e3&&(this.wart=(this.wart||0)+1)<4){if(!this.uhr)this.uhr=setTimeout(()=>{this.uhr=0;this.los()},90);return}this.wart=0;try{if(!this.w){const u=URL.createObjectURL(new Blob([schlank.toString()+';onmessage=e=>{const d=e.data;let r=null;try{r=schlank(...d)}catch(x){}postMessage(r)}'],{type:'text/javascript'}));this.w=new Worker(u);this.w.onmessage=e=>this.da(e.data);this.w.onerror=()=>{this.aus=true;this.w.terminate()}}
+  if(TOUCH&&BOOT.ok&&camRuhe<.2&&(vg.index||vg.attributes.position).count>45e3&&(this.wart=(this.wart||0)+1)<4){if(!this.uhr)this.uhr=setTimeout(()=>{this.uhr=0;this.los()},90);return}this.wart=0;try{if(!this.w){const u=URL.createObjectURL(new Blob([schlank.toString()+';('+fernMerk.toString()+')(schlank)'],{type:'text/javascript'}));this.w=new Worker(u);this.w.onmessage=e=>this.da(e.data);this.w.onerror=()=>{this.aus=true;this.w.terminate()}}
    const q=this.busy=this.reihe.splice(vn,1)[0],g=q.g,a=g.attributes,f=k=>a[k]&&a[k].itemSize>=3&&!a[k].isInterleavedBufferAttribute?a[k].itemSize===3?a[k].array:null:null,I=g.index?g.index.array:Uint32Array.from({length:a.position.count},(_,i)=>i),E=g.fein?/haar/.test(g.bieg)?this.E.map(x=>x*.3):[.0007,.0013,.0017,.003]:this.E;/* Figuren und Tiere beugen sich: kurze Dreiecke behalten und Stofflagen nicht durcheinanderbringen, sonst reißen Knie auf und Haut schaut durchs Hemd */
    this.w.postMessage([f('position'),f('normal'),f('color'),I,g.groups.length?g.groups.map(x=>[x.start,x.count]):null,E,!!g.kasten&&g.groups.length>0,g.fein?g.bieg==='beuge'||g.bieg==='rock'?.05:g.bieg&&g.bieg!=='lagen'?.15:3:g.groups.length?1.1:3,g.groups.length?.004:.06,q.U,!g.fein&&WETT.jz.x>.5?.5:0])}catch(e){this.aus=true}},
  da(r){const q=this.busy;this.busy=null;const n=q.g.index?q.g.index.count:q.g.attributes.position.count;let v=n;q.r=(r||[]).map(a=>{if(a.I.length>v*.8)return null;v=a.I.length;a.at=new THREE.BufferAttribute(a.I,1);return a});
@@ -538,7 +551,7 @@ R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.
 R.debug.checkShaderErrors=false;// Prüfen hält das Laden an
 const scene=new THREE.Scene();scene.onBeforeRender=blickAn;scene.onAfterRender=(r,s,c)=>{SICHT.akt=false;if(LOD.vor.length)LOD.hoch(s,c)};
 // Nahes zuerst, dann der Boden, zuletzt der Himmel: Verdecktes muss die Grafikkarte nicht ausrechnen
-R.setOpaqueSort((a,b)=>a.renderOrder-b.renderOrder||(a.object._nah||0)-(b.object._nah||0)||a.program.id-b.program.id||a.material.id-b.material.id||a.z-b.z||a.id-b.id);
+const NAHW=2;R.setOpaqueSort((a,b)=>a.renderOrder-b.renderOrder||((a.object._nah||0)>>NAHW)-((b.object._nah||0)>>NAHW)||a.program.id-b.program.id||a.material.id-b.material.id||a.z-b.z||a.id-b.id);
 scene.fog=new THREE.Fog(0xffe0bd,60,200);
 const cam=new THREE.PerspectiveCamera(30,1,.4,1000);
 const U={t:{value:0}};scene.add(cam);
@@ -3031,7 +3044,9 @@ function refreshBuildings(){
 }
 // ---------- Festland: die Stadt ----------
 // Wird erst gebaut, wenn man sie braucht. stadt ist nur sichtbar, solange man dort ist; dafür ruht dann die Insel.
-const stadt=new THREE.Group();stadt.visible=false;scene.add(stadt);stadt.add=world.add;
+// Orte, die gerade nicht zu sehen sind, werden beim Berechnen der Ortsangaben übersprungen; beim Einblenden holen sie es nach
+function nurSichtbar(g){g.updateMatrixWorld=function(f){if(this.visible)THREE.Object3D.prototype.updateMatrixWorld.call(this,f);else if(f)this.matrixWorldNeedsUpdate=true};return g}
+nurSichtbar(world);const stadt=nurSichtbar(new THREE.Group());stadt.visible=false;scene.add(stadt);stadt.add=world.add;
 const ST={da:false,trees:[],smoke:[],ketten:[],fest:[],boot:null,zeiger:null,kette:{s:new THREE.Group(),w:new THREE.Group(),n:new THREE.Group(),jahr:new THREE.Group(),von:0,bis:0,pt:null}};
 const imSt=()=>P.x<-200&&P.x>-600&&GM.mode!=='title';
 const stP=(u,z,dy=0)=>V3(STX+u,stH(STX+u,z)+dy,z);
@@ -4469,7 +4484,7 @@ function niFein(g,L=1){g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||[].concat
    if(w===1){const m=mitte(a,b);Q.push(a,m,c,m,b,c)}else if(w===2){const m=mitte(a,b),q=mitte(b,c);Q.push(m,b,q,a,m,q,a,q,c)}else{const m=mitte(a,b),q=mitte(b,c),v=mitte(c,a);Q.push(a,m,v,m,b,q,v,q,c,m,q,v)}}r.i=Q}
   if(!M.size)break;neu=true}
  if(!neu)return;const H=G.clone();for(const q of A)H.setAttribute(q.n,new THREE.BufferAttribute(new q.a.array.constructor(q.d),q.s,q.a.normalized));H.clearGroups();I=[];for(const r of R){if(r.m!==undefined)H.addGroup(I.length,r.i.length,r.m);for(const v of r.i)I.push(v)}H.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(I):new Uint16Array(I),1));for(const k of['bieg','fein','kasten'])if(G[k]!==undefined)H[k]=G[k];o.geometry=H});return g}
-function niBau(k){const N=NI[k];if(N.g)return N;const g=N.g=new THREE.Group();g.visible=false;scene.add(g);g.add=world.add;const n0=BULBS.length,r=mulberry(k==='p'?72:41),H=THREE.Group.prototype.add;niBoden(N);
+function niBau(k){const N=NI[k];if(N.g)return N;const g=N.g=nurSichtbar(new THREE.Group());g.visible=false;scene.add(g);g.add=world.add;const n0=BULBS.length,r=mulberry(k==='p'?72:41),H=THREE.Group.prototype.add;niBoden(N);
  {const q=mkPier(4.7);q.position.set(N.x,LAND+.08,N.steg.z0);H.call(g,q);jzAlle(q);for(let i=n0;i<BULBS.length;i++){BULBS[i][0]+=N.x;BULBS[i][1]+=LAND+.08;BULBS[i][2]+=N.steg.z0}N.fest.push(q);const d=new THREE.Group(),[x,z]=faeOrt(N.s);for(const [u,v] of[[-3.3,-1.75],[-1.9,-1.75],[-.5,-1.75]]){pfahl(d,x+u,z+v,1.35,-2.1,.12);d.add(mesh(cyl(.09,.14,.07,14),woodM('#b0703f'),x+u,1.37,z+v));d.add(mesh(new THREE.TorusGeometry(.14,.03,8,20).rotateX(PI/2),T('#dcb87c','weave'),x+u,.9,z+v))}g.add(bake(d))}
  (k==='p'?parkBau:festBau)(N,r);
  {const B=BULBS.splice(n0);for(const b of B)if(!N.ketten.some(q=>Math.hypot(q.x-b[0],q.z-b[2])<3))N.ketten.push({x:b[0],y:b[1],z:b[2],r:5,s:1.5,g:LAND});const p=new THREE.BufferGeometry();p.setAttribute('position',new THREE.Float32BufferAttribute(B.flat(),3));p.setAttribute('color',new THREE.Float32BufferAttribute(B.flat(),3));{const c=p.attributes.color,q=C('#ffcf7a');for(let i=0;i<c.count;i++)c.setXYZ(i,q.r,q.g,q.b)}const t=new THREE.Points(p,bulbM);t.renderOrder=1000;t.frustumCulled=false;H.call(g,t)}
@@ -8827,7 +8842,7 @@ const TRITTB={};
 // Auf Stein, Wiese und Holz klingen echte, aufgenommene Schritte: je sechs gleich lange Stücke in einer Datei. Bis sie geladen sind (oder falls das nicht klappt), springt der berechnete Klang ein
 function schritteLaden(){const c=AU.ctx;for(const k of['wasser','hupe'])fetch(`sounds/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{AU[k]={d}}).catch(()=>{});fetch('sounds/kanu.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{AU.kanu={d}}).catch(()=>{});fetch('sounds/laufsteg.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{AU.steg={d}}).catch(()=>{});fetch('sounds/abschied.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{AU.raus={d}}).catch(()=>{});for(const a of['stein','gras','holz'])fetch('sounds/'+a+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>c.decodeAudioData(d,ok,no))).then(B=>{const q=B.getChannelData(0),n=Math.floor(q.length/6),b=[];for(let i=0;i<6;i++){const t=c.createBuffer(1,n,B.sampleRate);t.getChannelData(0).set(q.subarray(i*n,i*n+n));b.push(t)}TRITTB[a+0]={b,z:-1};TRITTB[a+1]={b,z:-1};AU[a]=1}).catch(()=>{})}
 // Klänge nach und nach vorbereiten, damit beim Laufen nichts stockt
-function trittVor(){for(const run of[false,true])for(const a in TRITT){const k=a+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});for(let i=0;i<6;i++)if(!L.b[i]){L.b[i]=schrittKlang(a,run);setTimeout(trittVor,90);return}}}
+function trittVor(){if(camRuhe<.4||P.mv>.2||Object.keys(TRITTB).length<3&&(trittVor.n=(trittVor.n|0)+1)<30){setTimeout(trittVor,350);return}for(const run of[false,true])for(const a in TRITT){const k=a+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});for(let i=0;i<6;i++)if(!L.b[i]){L.b[i]=schrittKlang(a,run);setTimeout(trittVor,90);return}}}
 function fussTritt(art,run,seite){const c=AU.ctx;if(!c||!S||!S.sfx||c.state!=='running')return;const k=art+(run?1:0),L=TRITTB[k]||(TRITTB[k]={b:[],z:-1});let i=Math.floor(Math.random()*6);if(i===L.z)i=(i+1)%6;L.z=i;const buf=L.b[i]||(L.b[i]=schrittKlang(art,run));
  const s=c.createBufferSource(),g=c.createGain(),sh=CL.shoe[S.outfit.shoe].art||S.outfit.shoe;s.buffer=buf;s.playbackRate.value=(sh==='boots'||sh==='rain'?.93:sh==='sandal'?1.07:1)*(.95+Math.random()*.1)*(seite?1.015:.985);g.gain.value=TRITT[art].laut*1.8*(run?1.25:1)*(.82+Math.random()*.3);s.connect(g);
  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=seite?.12:-.12;g.connect(p);p.connect(AU.sg)}else g.connect(AU.sg);s.start()}
