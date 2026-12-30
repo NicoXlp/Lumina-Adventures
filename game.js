@@ -3023,7 +3023,7 @@ function mkTurm(){const g=new THREE.Group(),H=5.6,B=2.5,cl=['#c69c72','#d8b58c',
  for(const s of[-1,1])hakenLampe(g,s*.86,1.75,B/2+.3,1,B/2+.02);return g}
 // Schaufensterpuppe, Bistrotisch und andere Dinge vor den Läden
 function stDeko(g,k){const F=(id,x,z,r=0,s=1)=>{const o=mkFurn(id,{});o.position.set(x,0,z);o.rotation.y=r;o.scale.setScalar(s);g.add(o)};
- if(k==='moebel'){F('sessel',-2.45,2.15,.5);F('plant',2.35,2,0,.95)}
+ if(k==='moebel')F('plant',2.35,2,0,.95);
  if(k==='cafe')for(const [x,z,r] of[[-3.1,.7,-.8],[3.1,1.3,.8]]){F('mtisch',x,z,r);for(const q of[-1,1])F('chair',x+q*.98*Math.cos(r),z-q*.98*Math.sin(r),r-q*PI/2)}// neben dem Haus, frei von allen Wegen
  if(k==='club')F('plant',-2.5,1.95,0,.95);if(k==='praxis')F('bench',1.85,2.22,0,.9);if(k==='bib')F('bench',-1.85,2.22,0,.9);if(k==='gym'||k==='friseur')F('plant',k==='gym'?2.3:-2.3,1.95,0,.95);
  if(k==='kram'){F('globus',-2.3,1.95);F('schatztruhe',2.35,1.95,-.2)}
