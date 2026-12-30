@@ -14,6 +14,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Was du auf der Insel machen kannst](#was-du-auf-der-insel-machen-kannst)
 - [Die Geschichte](#die-geschichte)
 - [Das Festland](#das-festland)
+- [Festivalinsel und Freizeitpark](#festivalinsel-und-freizeitpark)
 - [Walk of Slay](#walk-of-slay)
 - [Das Amtszelt](#das-amtszelt)
 - [Die Bewohner](#die-bewohner)
@@ -197,7 +198,17 @@ Die Hauptgeschichte hat 23 Kapitel und führt dich nach und nach an alles heran.
 | 20. Abschied von Holm | Bruno 10 Stein und 10 Blumen bringen | Holms Grab links neben dem Leuchtturm |
 | 21. Das leere Zelt | In Holms Zelt nachsehen | Du übernimmst Holms Amt: 2.000 Taler, Holms Mütze, das Amtszelt |
 | 22. Lichter auf dem Wasser | Mit Jonna das Hafenfest feiern | 5.000 Taler, Buddelschiff, weiße Kapitänsmütze |
-| 23. Freies Inselleben | Spiel weiter, so lange du magst | – |
+| 23. Musik auf dem Wasser | An Bord der Abendstern mit Fenja sprechen | – |
+| 24. Die stille Bühne | Mit der Fähre zur Festivalinsel fahren | – |
+| 25. Strom für die Bühne | Juno 20 Holz und 10 Stein bringen | – |
+| 26. Futter für die Meute | Juno 8 Äpfel und 4 Birnen bringen | 500 Taler |
+| 27. Das erste Lied | An einem Stand einkaufen und vor der Bühne tanzen | 1.500 Taler |
+| 28. Das Rad steht still | Mit der Fähre zum Freizeitpark fahren | Tageskarte |
+| 29. Eine Runde Mut | Milo 15 Holz und 12 Stein bringen | 1.000 Taler, das Riesenrad fährt |
+| 30. Die Noten im Spukhaus | Das Notenblatt in der Geisterbahn finden | – |
+| 31. Einmal alles, bitte! | Mit Riesenrad, Freifallturm und Achterbahn fahren und im Restaurant essen | 1.000 Taler |
+| 32. Das ganze Lied | Juno das Notenblatt bringen | 5.000 Taler |
+| 33. Freies Inselleben | Spiel weiter, so lange du magst | – |
 
 </details>
 
@@ -272,6 +283,21 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 **Beziehung zu dritt mit Jack:** Hast du einen Schatz und bist Jack nähergekommen, kannst du im Profil über „Beziehung zu dritt“ fragen. Dein Schatz sagt ab Liebesstufe 5 Ja, Jack ab Liebesstufe 3. Danach nimmt Jack kein Geld mehr, und Nächte, Duschen und Flirten mit ihm sind kein Seitensprung. Für alle anderen gelten die Regeln weiter. Über „Wieder nur zu zweit“ beendet ihr es jederzeit, und bei einer Trennung endet es von selbst.
 
 In der Nachrichten-App kannst du Jack dann „Ich liebe dich“ schreiben und ihn zu dir nach Hause einladen. Er klopft kurz darauf an und bleibt, bis du ihn verabschiedest, in den Club gehst oder ein paar Stunden vergangen sind. Deinen Schatz kannst du dort mit „Zu Jack einladen“ zu einem Treffen zu dritt mitnehmen. Was ihr macht, entscheidest du vor Ort.
+
+## Festivalinsel und Freizeitpark
+Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in der Hauptgeschichte dort ankommst. Eine Überfahrt kostet 50 Taler. Wer bei jemandem zu Besuch ist, kann nur zwischen Lumina und dem Festland fahren.
+
+**Festivalinsel „Wellenklang“:** Große Bühne mit Lichtshow, Tanzfläche, Zeltplatz und vier Stände: Pavels Rost, Süße Wolke, Einmal um die Welt und Saftbar. Essen und Getränke gibt es auf die Hand oder für den Rucksack. Die Musik klingt je nach Abstand zur Bühne klar oder verweht.
+
+**Freizeitpark „Lumipark“:** Die Tageskarte kostet 250 Taler, alle Fahrgeschäfte sind dann frei. Nachts sind sie bunt beleuchtet.
+
+- **Mondrad:** Riesenrad mit Blick über das Meer
+- **Freifallturm:** langsam hinauf, schnell hinunter
+- **Wellenreiter:** Achterbahn mit Looping
+- **Haus Hu-Huu:** Geisterbahn. Geh durch das Schädelportal hinein und steig im Geisterbahnhof ein.
+- **Zum fliegenden Löffel:** Restaurant mit Terrasse, auch zum Mitnehmen
+
+Jede Fahrt kannst du jederzeit mit „Aussteigen“ beenden.
 
 ## Walk of Slay
 
