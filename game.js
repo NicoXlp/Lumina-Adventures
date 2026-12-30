@@ -176,7 +176,7 @@ const g0=(b,p)=>Math.log2(Math.hypot(Math.max(b.min.x-p[12],p[12]-b.max.x,0),Mat
 const LOD={E:[.003,.008,.02,.045],vor:[],px:.54,// erlaubte Abweichung in Bildpunkten; unter Last mehr (applyQ)
 
  // Fernfassungen nach und nach zur Grafikkarte bringen, wenige je Bild. Sonst käme alles auf einmal, sobald man zoomt oder losläuft
- hoch(s,c){for(let i=0,n=TOUCH&&BOOT.ok&&camRuhe<.2?1:4;i<n&&this.vor.length;i++){const [g,o]=this.vor.shift();if(!o.parent||!g.basis||!g.basis.oben)continue;/* nur, wenn die Eckpunkte schon oben sind */g.setDrawRange(0,0);try{for(const m of[].concat(o.material))R.renderBufferDirect(c,s,g,m,o,null)}finally{g.setDrawRange(0,Infinity)}}},Q:new WeakMap(),reihe:[],ziel:false/* true: Hafenstadt zuerst, false: Insel zuerst */,nurSt:false,w:null,busy:null,k:0,aus:false,zw:-1,
+ hoch(s,c){for(let i=0,n=TOUCH&&BOOT.ok&&camRuhe<.2?1:4;i<n&&this.vor.length;i++){const [g,o]=this.vor.shift();if(!o.parent||!g.basis||!g.basis.aufKarte)continue;/* nur, wenn die Eckpunkte schon oben sind */g.setDrawRange(0,0);try{for(const m of[].concat(o.material))R.renderBufferDirect(c,s,g,m,o,null)}finally{g.setDrawRange(0,Infinity)}}},Q:new WeakMap(),reihe:[],ziel:false/* true: Hafenstadt zuerst, false: Insel zuerst */,nurSt:false,w:null,busy:null,k:0,aus:false,zw:-1,
  // Bildpunkte je Meter in einem Meter Abstand; einmal je Bild
  an(c){this.k=c.projectionMatrix.elements[5]*VIEW.h/2*Math.min(1,R.getPixelRatio());this.c=c.matrixWorld.elements},
  wahl(o,r,c,B){if(!B){const p=this.c;o._nah=Math.max(0,Math.log2(Math.hypot(c.x-p[12],c.y-p[13],c.z-p[14])-r+1)*3|0)}else o._nah=g0(B,this.c);const g=o.geometry.basis||o.geometry;let e=g.lod;if(e===undefined)e=this.neu(g,o);let l=0;if(e){const p=this.c;let d,s;
@@ -531,7 +531,7 @@ const SPAR={gl:R.getContext(),wem:new WeakMap(),reg:new Map(),neu:null,
  los(g){if(!g.teilt)return;const L=[g,...(g.lod||[]).filter(l=>l!==g)];for(const k in g.attributes){const a=g.attributes[k];if(a.teil&&--a.teil>0)for(const l of L)l.deleteAttribute(k)}if(g.index&&g.index.teil&&--g.index.teil>0)g.setIndex(null)}};
 if(TOUCH){SPAR.an();let z=0;setInterval(()=>{z++;if(BOOT.ok&&!document.hidden&&(z>8&&camRuhe>.3||z>40)&&!R.getContext().isContextLost()){z=0;SPAR.frei(scene)}},1000)}
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.94;
-{const rb=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,o,q){(g.basis||g).oben=true;rb.call(R,c,s,g,m,o,q)}}
+{const rb=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,o,q){(g.basis||g).aufKarte=true;/* eigener Name: G.oben ist bei Haaren die Höhe der Frisur */rb.call(R,c,s,g,m,o,q)}}
 R.debug.checkShaderErrors=false;// Prüfen hält das Laden an
 const scene=new THREE.Scene();scene.onBeforeRender=blickAn;scene.onAfterRender=(r,s,c)=>{SICHT.akt=false;if(LOD.vor.length)LOD.hoch(s,c)};
 // Nahes zuerst, dann der Boden, zuletzt der Himmel: Verdecktes muss die Grafikkarte nicht ausrechnen
