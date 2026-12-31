@@ -4960,9 +4960,9 @@ const FANGO=1.84;function mkFangwagen(w,r,dk,sl,ye){const F=new THREE.Group(),f=
  return F}
 // oben bleibt der Fangwagen stehen und fährt der Gondel erst nach, wenn sie unten ruht
 function fangLauf(t){const y=t<TFALL?turmH(t):(TURM.h-2.8)*(1-smooth3(TFALL+3.4,TFALL+16,t)),F=TURM.f,k=smooth3(TFALL-.35,TFALL,t)*(1-smooth3(TFALL+16,TFALL+16.6,t));F.position.y=y;F.se.scale.y=Math.max(.05,TURM.h-.02-y-2.7);for(const q of F.kl)q.rotation.z=k}
-// Ablauf: TAUF Sekunden hinauf, TOB Sekunden oben, dann Ausklinken bei TFALL. Die Gondel dreht sich gemütlich, eine Runde in 6 Sekunden:
+// Ablauf: TAUF Sekunden hinauf, TOB Sekunden oben, dann Ausklinken bei TFALL. Die Gondel dreht sich gemütlich, eine Runde in 10 Sekunden:
 // beim Hochfahren sanft anlaufend eine Runde, oben drei, dann steht sie still und fällt gerade
-const TAUF=13,TOB=20.2,TFALL=TAUF+TOB,turmW=t=>{const w=1/6;if(t<1)return 0;if(t<TAUF){const x=(t-1)/12;return TAU*x*x}const q=t-TAUF,a=16.5,b=3;return TAU*(q<a?w*q:w*a+w*b*(x=>x-x*x/2)(Math.min(1,(q-a)/b)))};
+const TAUF=15,TOB=32.2,TFALL=TAUF+TOB,turmW=t=>{const w=1/10;if(t<1)return 0;if(t<TAUF){const x=(t-1)/(TAUF-1),m=w*(TAUF-1);return TAU*x*x*(3-m+(m-2)*x)}const q=t-TAUF,a=28.5,b=3;return TAU*(q<a?w*q:w*a+w*b*(x=>x-x*x/2)(Math.min(1,(q-a)/b)))};
 const turmH=t=>{const O=TURM.h-2.8,g=24;if(t<TAUF)return O*smooth3(0,1,t/TAUF);t-=TAUF;if(t<TOB)return O+.05*Math.sin(t*3)*smooth3(TOB,TOB-.6,t);t-=TOB;const f=O-.5*g*t*t;if(f>2.6)return f;const t1=Math.sqrt((O-2.6)*2/g),v=g*t1,q=t-t1;/* Bremse */const y=2.6-v*q*Math.exp(-q*5.4);return y*(1-smooth3(1,3,q))};
 function updRides(N,dt,t){const k=RIDE.on;if(k)RIDE.t+=dt;const T1=RIDE.t;
  // Riesenrad
