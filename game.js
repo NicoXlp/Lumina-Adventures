@@ -6395,7 +6395,7 @@ function bdBau(N,r){const kl=(u,z,q)=>col.push({x:N.x+u,z,r:q}),G0=THREE.Group.p
  {const g=new THREE.Group(),pl=bdPlatte(),A=BD.FB,H=BD.HB,L=BD.LA,rk=(B,z=1)=>{const w=.3;bdBoden(g,bdEck(B,w),[bdEck(B,-.04).reverse()],.085,.09,pl,'#fff6e8')},ro=B=>bdBoden(g,{x:B.x,z:B.z,r:B.r+.28},[{x:B.x,z:B.z,r:B.r-.04}],.085,.09,pl,'#fff6e8');
   bdBoden(g,[[-16.2,1.1],[-6.7,1.1],[-6.7,-2.4],[-3.6,-2.4],[-3.6,11.5],[-16.2,11.5]],[bdEck(A,.29).reverse()],.06,.2,pl);
   bdBoden(g,[[-11,-16],[11,-16],[11,-4],[-11,-4]],[bdEck(H,.29).reverse(),...[BD.TH,BD.KA].map(B=>({x:B.x,z:B.z,r:B.r+.27}))],.06,.2,pl,'#fbf3e6');rk(A);rk(H);ro(BD.TH);ro(BD.KA);niFein(g,1.1);ohneNass(bake(g));g.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.geometry.lod=null}});g.position.set(N.x,LAND,0);N.g.add(g);
-  const b=ohneNass(bdBecken());b.position.set(N.x,LAND,0);N.g.add(b);BD.wo=bdWasser();G0.call(N.g,BD.wo)}
+  const b=ohneNass(bdBecken());b.position.set(N.x,LAND,0);N.g.add(b);BD.wo=bdWasser();G0.call(N.g,BD.wo);kerzenBau(N,G0)}
  for(let u=-15.6;u<-3;u+=1.5)for(let z=1.6;z<12;z+=1.5)N.baustellen.push([u,z,1.25]);for(let u=-11;u<=11.1;u+=1.7)for(let z=-16;z<-3;z+=1.6)N.baustellen.push([u,z,1.55]);N.baustellen.push([BD.LA.x,BD.LA.z,6],[-5.2,-1.2,2.2],[-9,-1.3,1.6],[-12.4,-.8,1.8],[-6.5,-1.3,1.4]);
  // Gebäude: Außenwände, Trennwände, Sauna, Dach
  {const w=(L,o)=>bdMauer(L.reduce((s,q)=>s+q[0],0),L,o);bdWand(N,w([[.5,'w'],[2.75,'g'],[2.75,'g'],[.6,'w'],[1.05,'w'],[2.05,'g'],[2.6,'t'],[2.05,'g'],[1.05,'w'],[.6,'w'],[2.4,'f'],[.7,'w'],[2.4,'f'],[.5,'w']]),0,-4,0,0,1);{const o=BD.wa[0].o,E=new THREE.Group();[[-10.75,2.5],[-4.7,2.2],[4.7,2.45],[10.75,2.3]].forEach(([x,h],i)=>bdEfeu(E,x,h,.15,i,.4));o.add(ohneNass(bake(E)))}
@@ -6404,7 +6404,7 @@ function bdBau(N,r){const kl=(u,z,q)=>col.push({x:N.x+u,z,r:q}),G0=THREE.Group.p
   // Trennwände mit breiten Durchgängen
   bdWand(N,w([[1.5,'w'],[3.6,'f'],[3.0,'t'],[2.4,'f'],[1.5,'w']],{d:.18}),-4.4,-10,PI/2,1,0,.05);bdWand(N,w([[1.5,'w'],[2.4,'t'],[2.0,'f'],[2.7,'f'],[3.4,'w']],{d:.18}),4.4,-10,PI/2,1,0,.05);
   // Saunakabine
-  const S=BDSAU,b=S.x1-S.x0,t=S.z1-S.z0;bdWand(N,w([[.35,'h'],[1.35,'t'],[b-2.05,'g'],[.35,'h']],{c:'#a86a3c',holz:'#8a5230',d:.12,h:2.5}),(S.x0+S.x1)/2,S.z1,0,0,1);bdTuer(BD.wa[BD.wa.length-1].o,b);bdWand(N,w([[t,'h']],{c:'#b87a45',holz:'#8a5230',d:.12,h:2.5}),S.x0,(S.z0+S.z1)/2,-PI/2,-1,0);
+  const S=BDSAU,b=S.x1-S.x0,t=S.z1-S.z0;bdWand(N,w([[.35,'h'],[1.35,'t'],[b-2.05,'g'],[.35,'h']],{c:'#c8965e',holz:'#b98350',d:.12,h:2.8}),(S.x0+S.x1)/2,S.z1,0,0,1);bdTuer(BD.wa[BD.wa.length-1].o,b);saWaende(N);{const g=w([[t,'h']],{c:'#b87a45',holz:'#b98350',d:.12,h:2.8}),i=saBretter(t-.17,3);i.rotation.y=PI;i.position.set(-.015,0,-.1);g.add(i);bdWand(N,g,S.x0,(S.z0+S.z1)/2,-PI/2,-1,0)}
   const d=BD.dach=new THREE.Group();d.add(niFein(bake(bdDach()),1.3));bdKerne(d);/* die Kerne vom Dachgarten gehören zum Dach und verschwinden mit ihm, sobald man in der Halle ist */d.position.set(N.x,LAND,0);N.g.add(d);
   const s=new THREE.Group();s.add(themaSchild('Sonnenquell',0,3.42,-3.66));s.add(themaSchild('Therme',-7.7,2.62,-3.78));s.add(themaSchild('Sauna',7.9,2.62,-3.78));BD.sch=new THREE.Group();BD.sch.add(bake(s));BD.sch.position.set(N.x,LAND,0);N.g.add(BD.sch)}
  bdInnen(N,kl);bdRutsche(N);bdAussen(N,r,kl);bdGaeste(N);{const T=BD.TH,L=BD.LA;bdFaelle(N);const F=BD.wm.uniforms.uF.value;F[0].set(1e5,1e5);F[1].set(N.x+L.x,L.z-bdUfer(-PI/2)+.72)}}
@@ -6427,15 +6427,9 @@ function bdInnen(N,kl){const g=new THREE.Group(),hz=woodM('#c08a52'),dh=woodM('#
  {const x=10.55,z=-5.2;stab(g,[x-.1,.06,z],[x-.1,2.35,z],.05,dh,8);stab(g,[x-.1,2.3,z],[x-.75,2.3,z],.04,dh,8);const b=mesh(cyl(.2,.15,.3,16),hz,x-.68,1.98,z);b.rotation.z=.25;g.add(b);stab(g,[x-.68,2.12,z],[x-.68,2.3,z],.012,M('#6b5038'),6);stab(g,[x-.5,1.9,z],[x-.45,1.2,z],.008,M('#6b5038'),6);kl(x-.1,z,.14);
   for(const [i,c] of['#fff6e2','#d98a5a','#58b6bd'].entries()){kasten(g,.03,.06,.06,.01,dh,4.52,1.72,-15.1+i*.55);const q=mesh(rbox(.05,.86,.36,.02),M(c),4.56,1.28,-15.1+i*.55);g.add(q)}
   kasten(g,.42,.07,1.7,.02,hz,4.9,.48,-14.55);for(const z of[-15.2,-13.9])kasten(g,.36,.42,.07,.015,dh,4.9,.26,z)}
- // Kabine: Holz ringsum, Stufenbänke, Ofen mit Steinen, Aufgusseimer
- {const cx=(S.x0+S.x1)/2,b=S.x1-S.x0-.14,cz=(S.z0+S.z1)/2;for(let i=0;i<12;i++)kasten(g,b/12-.008,.03,S.z1-S.z0-.16,.006,woodM(i%2?'#c9935a':'#bd8650'),S.x0+.07+(i+.5)*b/12,.066,cz,false);for(let i=0;i<9;i++){kasten(g,b,.262,.04,.012,woodM(i%2?'#c9935a':'#c08a52'),cx,.2+i*.272,S.z0+.02,false);kasten(g,.04,.262,S.z1-S.z0-.1,.012,woodM(i%2?'#c9935a':'#c08a52'),S.x1-.02,.2+i*.272,cz,false)}
-  const lb=3.05,lx=S.x0+.14+lb/2;for(const [y,z,d] of[[.5,-14.3,.62],[.92,-15.24,1.1]]){for(let i=0;i<5;i++)kasten(g,lb,.05,d/5-.018,.012,woodM('#d8a66c'),lx,y-.025,z-d/2+(i+.5)*d/5);kasten(g,lb,y-.17,.05,.012,dh,lx,(y-.05)/2+.06,z+d/2-.07)}for(let i=0;i<3;i++)bdTuch(g,[['#fff6e2','#58b6bd'],['#fff6e2','#d98a5a'],['#fff6e2','#f7b53c']][i],6.95+i*.95,.505,-14.3,.46,.6);
-  const o=new THREE.Group();o.position.set(10.2,y0,-12.35);g.add(o);kasten(o,.78,.62,.66,.04,M('#3a3a40',{metalness:.25,roughness:.55}),0,.36,0);const gl=niLicht('#ff8a3a');NIL.add(gl);gl.nacht=.3;kasten(o,.4,.2,.02,.01,gl,0,.32,.335,false);for(let i=0;i<4;i++)kasten(o,.025,.24,.03,.005,M('#2a2a2e'),-.15+i*.1,.32,.35,false);const q=mulberry(5);for(let i=0;i<26;i++){const s=.075+q()*.055,k=mesh(sph(s,9,7),M(['#8d8984','#a39d95','#75716d'][i%3],{roughness:.95}),(q()-.5)*.6,.72+q()*.13,(q()-.5)*.48);k.scale.y=.75;k.rotation.set(q()*3,q()*3,0);o.add(k)}for(const a of[-1,1])for(const z of[-1,1])stab(o,[a*.44,0,z*.38],[a*.44,.92,z*.38],.028,dh,6);for(const z of[-1,1])stab(o,[-.44,.88,z*.38],[.44,.88,z*.38],.028,dh,6);for(const a of[-1,1])stab(o,[a*.44,.88,-.38],[a*.44,.88,.38],.028,dh,6);
-  const e=new THREE.Group();e.position.set(9.35,y0,-11.95);g.add(e);e.add(mesh(cyl(.17,.14,.26,18),hz,0,.14,0));for(const y of[.08,.21]){const t=mesh(tor(.158+y*.03,.012,TAU,6,24),tsGold(),0,y,0,false);t.rotation.x=PI/2;e.add(t)}e.add(mesh(cyl(.145,.145,.01,18),M('#7fc4cc',{roughness:.2}),0,.23,0,false));stab(e,[.04,.2,0],[.24,.5,.05],.016,dh,8);
-  // Sanduhr und Thermometer
-  const u=new THREE.Group();u.position.set(S.x1-.06,1.6,-13.4);u.rotation.y=-PI/2;g.add(u);kasten(u,.2,.46,.04,.02,dh,0,0,0);for(const s of[-1,1]){const k=mesh(cone(.055,.15,14),M('#ffe2a0',{roughness:.3}),0,s*.075,.05,false);if(s>0)k.rotation.z=PI;u.add(k)}tsRad(u,.13,.03,M('#fff6e2'),.42,0,.01,24);stab(u,[.42,0,.035],[.49,.06,.035],.008,M('#c9443a'),6)}
+ saInnen(g,N);
  // Wandlampen
- for(const [x,z,r] of[[-10.88,-12.15,PI/2],[-10.88,-7.85,PI/2],[-10.45,-15.88,0],[-4.95,-15.88,0],[-4.3,-4.75,PI/2],[4.3,-13.2,-PI/2],[-.82,-15.88,0],[.82,-15.88,0],[10.88,-8.3,-PI/2],[10.88,-10.8,-PI/2],[10.8,-14.7,-PI/2]])bdLampe(g,x,1.85,z,r);
+ for(const [x,z,r] of[[-10.88,-12.15,PI/2],[-10.88,-7.85,PI/2],[-10.45,-15.88,0],[-4.95,-15.88,0],[-4.3,-4.75,PI/2],[4.3,-13.2,-PI/2],[-.82,-15.88,0],[.82,-15.88,0],[10.88,-8.3,-PI/2],[10.88,-10.8,-PI/2]])bdLampe(g,x,1.85,z,r);
  niFest(N,niFein(ohneNass(bake(g)),1.3),0,0);for(const [u,z,r] of[[0,-10.5,6.5],[-7.7,-10.5,5.5],[7.6,-7.5,5],[8.6,-13.6,4.2],[0,-5.4,4]])N.ketten.push({x:N.x+u,y:LAND+2.2,z,r,s:1.5,g:LAND})}
 function bdAussen(N,r,kl){const g=new THREE.Group(),F=[['#f7b53c','#fff6e2'],['#f2785c','#fff6e2'],['#58b6bd','#fff6e2'],['#e77aa8','#fff6e2']];let i=0;for(const s of BDS)if(!s.innen&&s.art==='liege'){const o=bdLiege(F[i++%4]);o.position.set(s.u,0,s.z);o.rotation.y=s.rot;g.add(o);N.baustellen.push([s.u,s.z,1.15])}
  for(const [u,z] of[[-12.3,15.1],[-7.9,15.1],[8.3,13.0],[10.95,13.0]]){const p=mkFurn('parasol',{});p.position.set(u,0,z);g.add(p);kl(u,z,.16);N.baustellen.push([u,z,.6])}
@@ -6570,7 +6564,7 @@ function bdKlick(s){if(P.ueb||P.sit||BD.r)return;BD.an=1;BD.sw=0;P.ch.rotation.x
 // ---------- Jedes Bild ----------
 function updBad(N,dt,t){const u=BD.wm.uniforms,dr=!P.in&&bdHalle(P.x-N.x,P.z,-.15);u.uN.value=LICHT.n;bdFallM().uniforms.uL.value=lerp(.42,1,dayV);u.uD.value=lerp(.3,1,dayV);BD.drin=dr;if(dr!==BD.zu){BD.zu=dr;BD.dach.visible=BD.sch.visible=!dr;lampT=0}
  for(const w of BD.wa){const a=(P.x-N.x-w.u)*w.nx+(P.z-w.z)*w.nz,b=(cam.position.x-N.x-w.u)*w.nx+(cam.position.z-w.z)*w.nz,S=BDSAU,kab=w.tief===1&&(w.z===S.z1||w.u===S.x0),weg=dr&&(a>0)!==(b>0)&&!(kab&&!(Math.abs(P.x-N.x-(S.x0+S.x1)/2)<2.6&&P.z<S.z1+.2)),k=weg?w.tief<1?.3:.12:1;if(w.k!==k){w.k=Math.abs(w.k-k)<.01?k:lerp(w.k,k,1-Math.exp(-dt*9));w.o.scale.y=w.k}}
- bdTuerAuf(dt);bdDunst(dt)}
+ bdTuerAuf(dt);bdDunst(dt);kerzenLicht(t)}
 function bdLeer(){const D=BD.D;if(D)for(const q of D.L)if(q.o.visible){q.o.visible=false;q.t=9}}
 // Badeinsel auf der Karte: Platten, Gebäude und Becken
 function bdKarte(x,tp,k){const R=(a,b,c,d,f)=>{const [X,Y]=tp(a,b);x.fillStyle=f;rrect(x,X,Y,(c-a)*k,(d-b)*k,10);x.fill()},K=(B,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(...tp(B.x,B.z),r*k,0,TAU);x.fill()};R(-16.2,1.1,-3.6,11.5,'#f7ead0');K(BD.LA,4.7,'#f7ead0');R(-11.2,-16.2,11.2,-3.8,'#c98a4e');R(-10.8,-15.8,10.8,-4.2,'#fff4df');R(-15,3,-5,10,'#58c4d2');R(-2.9,-14.6,2.9,-7,'#58c4d2');for(const B of[BD.LA,BD.TH,BD.KA])K(B,B.r,'#58c4d2');R(6.3,-15.8,10.8,-11.4,'#d9a468')}
@@ -6616,6 +6610,47 @@ function bsUpd(dt,t){const b=BS.b;if(!BS.um)return;BD.an=1;P.mv=0;if(!b)return;b
  for(const q of F)q.ch.userData.zu=0;if(k>.01){const w=Math.sin(b.t*2.1)*.02;for(const [c,e] of[[a,v],[o,-v]]){const h=c.userData.head,bo=c.userData.b;bo.rotation.z=lerp(bo.rotation.z,-e*BSK.nei,k);h.rotation.y=lerp(h.rotation.y,e*BSK.dreh,k);h.rotation.x=lerp(h.rotation.x,-.06+w,k);h.rotation.z=lerp(h.rotation.z,-.2,k);c.userData.zu=k>.6?1:0}}
  if(b.nah){b.nah+=dt;const d=Math.min(1,b.nah/(DT.m?7:4));if((b.d=(b.d||0)-dt)<0&&BD.D){b.d=lerp(.22,.075,d);const q=BD.D.L.find(q=>q.ra&&q.t>=q.d);if(q){q.t=0;q.d=2+rnd();q.x=BD.x+8.15+(rnd()-.5)*3.2;q.z=-13.2+rnd()*.5;q.y=LAND+.4+rnd()*1.1;q.a=.3+.45*d;q.w=1.5+d;q.o.visible=true}}if(k>.5&&rnd()<dt*5)spark((a.position.x+o.position.x)/2+(rnd()-.5)*.4,LAND+2+rnd()*.2,-14,'herz',{vx:(rnd()-.5)*.15,vy:.4,g:0,drag:.3,life:1.7,s:.15})}}
 const BSK={nei:.03,dreh:1.12};
+
+// ---------- Sauna: rundum heller Holzausbau bis ganz nach oben, Bänke mit Lehnen, Ofen mit Steinen ----------
+const SAH=2.92,saHell=['#e9c79a','#e2bb8a','#edcfa6','#dfb581'];
+// Wandverkleidung aus Nut-und-Feder-Brettern; dahinter eine dunkle Platte, damit durch keine Fuge die Hauswand scheint
+function saBretter(l,q=1){const g=new THREE.Group(),r=mulberry(q*7+3),n=21,h=SAH/n;kasten(g,l,SAH,.03,.004,M('#7a5030'),0,SAH/2,0,false);for(let i=0;i<n;i++)kasten(g,l,h-.007,.045,.008,woodM(saHell[Math.floor(r()*4)]),0,(i+.5)*h,.028,false);kasten(g,l,.09,.075,.012,woodM('#d3a46c'),0,.09,.035,false);return g}
+function saWaende(N){const S=BDSAU,za=-15.8,xa=10.785,zv=S.z1-.05;
+ {const l=xa-S.x0+.06,g=saBretter(l,1);// Rückwand mit Eckleisten auf beiden Seiten
+  for(const s of[-1,1])kasten(g,.1,SAH,.1,.014,woodM('#cf9f68'),s*(l/2-.05),SAH/2,.06,false);
+  // Rückenlehne über der oberen Bank
+  for(let i=0;i<3;i++)kasten(g,3.0,.085,.035,.014,woodM(saHell[i]),-l/2+1.68,1.2+i*.125,.125);for(const x of[-1.25,0,1.25])kasten(g,.06,.36,.045,.01,woodM('#c8965e'),-l/2+1.68+x,1.325,.085);
+  bdWand(N,g,S.x0-.03+l/2,za,0,0,-1)}
+ {const l=zv-za,g=saBretter(l,2);kasten(g,.1,SAH,.1,.014,woodM('#cf9f68'),l/2-.05,SAH/2,.06,false);
+  // Sanduhr und Thermometer
+  const u=new THREE.Group(),dk=woodM('#9a6a3e');u.position.set(-.35,1.62,.075);g.add(u);kasten(u,.17,.42,.035,.016,dk,0,0,0);for(const y of[-.17,.17])kasten(u,.13,.022,.09,.008,dk,0,y,.045);for(const s of[-1,1]){const k=mesh(cone(.048,.15,16),M('#f3d9a6',{roughness:.3}),0,s*.075,.055,false);if(s>0)k.rotation.z=PI;u.add(k)}
+  tsRad(u,.135,.035,dk,.42,0,.012,28);tsRad(u,.11,.02,M('#fff8ea'),.42,0,.03,28);for(let i=0;i<9;i++){const a=-2.1+i*.525,k=kasten(u,.01,.028,.006,.002,M(i>6?'#c9443a':'#5a4632'),.42+Math.sin(a)*.09,Math.cos(a)*.09,.043,false);k.rotation.z=-a}stab(u,[.42,0,.045],[.475,.055,.045],.007,M('#c9443a'),6);
+  bdWand(N,g,xa,(zv+za)/2,-PI/2,1,0)}}
+function saInnen(g,N){const S=BDSAU,x0=S.x0+.14,x1=10.74,y0=.06,hm=M('#7a5030');
+ // Boden: Dielen auf dunklem Grund, davor ein Lattenrost
+ kasten(g,x1-x0+.1,.02,4.36,.003,hm,(x0+x1)/2,.062,-13.62,false);for(let i=0;i<16;i++){const w=(x1-x0+.06)/16;kasten(g,w-.01,.022,4.34,.005,woodM(['#c99a66','#bf8e5a','#d0a472'][i*7%3]),x0-.03+(i+.5)*w,.071,-13.62,false)}
+ for(let i=0;i<13;i++)kasten(g,.1,.025,1.5,.008,woodM(saHell[i%4]),7.02+i*.155,.108,-12.75);for(const z of[-13.3,-12.2])kasten(g,2.0,.02,.07,.004,hm,7.95,.09,z,false);
+ // Bänke aus einzelnen Latten mit runder Vorderkante, darunter offene Stollen und ein warmer Lichtstreifen
+ const lb=3.05,lx=x0+lb/2,li=niLicht('#ffc27a');NIL.add(li);li.nacht=.7;
+ for(const [y,z,d,n] of[[.5,-14.3,.62,6],[.92,-15.2,1.04,10]]){for(let i=0;i<n;i++)kasten(g,lb,.045,d/n-.014,.015,woodM(saHell[(i*3+n)%4]),lx,y-.023,z-d/2+(i+.5)*d/n);const zv=z+d/2;kasten(g,lb,.09,.04,.016,woodM('#d8ab74'),lx,y-.075,zv-.03);
+  const u=y>.6?.5:.08,h=y-.12-u;kasten(g,lb,h,.02,.004,M('#5f3d24'),lx,u+h/2,zv-.2,false);for(let i=0;i<22;i++)kasten(g,.075,h,.026,.008,woodM(saHell[i%4]),x0+(i+.5)*lb/22,u+h/2,zv-.16);kasten(g,lb-.12,.022,.02,.006,li,lx,y-.135,zv-.075,false);
+  kasten(g,.045,y-.06,d,.01,woodM('#d3a46c'),x0+lb+.012,(y-.06)/2+.06,z)}
+ for(let i=0;i<3;i++)bdTuch(g,[['#fff6e2','#58b6bd'],['#fff6e2','#d98a5a'],['#fff6e2','#f7b53c']][i],6.95+i*.95,.505,-14.3,.46,.6);
+ // Ofen: Edelstahlkorb voller Steine auf dunklem Sockel, Glut hinter dem Gitter, Schutzgeländer aus Holz
+ {const o=new THREE.Group(),st=niStahl('#8b9095'),du=M('#33343a',{metalness:.35,roughness:.5}),q=mulberry(11),gl=niLicht('#ff7a2c');NIL.add(gl);gl.nacht=.5;o.position.set(10.16,y0,-12.38);g.add(o);kasten(o,.9,.05,.84,.012,M('#8f8a84',{roughness:.9}),0,.025,0);for(const a of[-1,1])for(const c of[-1,1])kasten(o,.05,.08,.05,.008,du,a*.28,.08,c*.24);
+  kasten(o,.68,.42,.58,.035,du,0,.32,0);kasten(o,.46,.2,.02,.008,gl,0,.31,.284,false);for(let i=0;i<9;i++)kasten(o,.018,.23,.022,.005,st,-.21+i*.0525,.31,.302,false);for(const y of[.19,.43])kasten(o,.5,.022,.028,.006,st,0,y,.302,false);
+  for(const y of[.55,.66,.77]){for(const c of[-1,1])stab(o,[-.34,y,c*.29],[.34,y,c*.29],.011,st,8);for(const a of[-1,1])stab(o,[a*.34,y,-.29],[a*.34,y,.29],.011,st,8)}for(const a of[-1,-.33,.33,1])for(const c of[-1,1])stab(o,[a*.34,.5,c*.29],[a*.34,.785,c*.29],.011,st,8);
+  const F=['#8b8680','#a19a92','#6f6b67','#97897c','#7d7a78'];for(let i=0;i<46;i++){const s=.066+q()*.045,G=new THREE.IcosahedronGeometry(1,2),p=G.attributes.position,a=q()*9,b=q()*9;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),w=1+.13*Math.sin(x*2.6+a)+.11*Math.sin(y*3.1+b)+.09*Math.sin(z*3.4+a+b);p.setXYZ(k,x*w,y*w*.76,z*w)}G.computeVertexNormals();const lage=i<18?0:i<34?1:2,e=[1,.86,.6][lage],k=mesh(G,M(F[i%5],{roughness:.95}),(q()-.5)*.56*e,.6+lage*.1+q()*.05,(q()-.5)*.46*e);k.scale.setScalar(s);k.rotation.set(q()*3,q()*3,q()*3);o.add(k)}
+  const h1=woodM('#cf9f68');for(const a of[-1,1])for(const c of[-1,1])kasten(o,.05,.98,.05,.012,h1,a*.47,.49,c*.43);for(const y of[.62,.93]){for(const c of[-1,1])kasten(o,.99,.055,.03,.012,h1,0,y,c*.43);kasten(o,.03,.055,.86,.012,h1,-.47,y,0)}}
+ // Aufgusseimer mit Dauben, Reifen und Schöpfkelle
+ {const e=new THREE.Group();e.position.set(9.32,.082,-11.92);g.add(e);for(let i=0;i<14;i++){const a=i/14*TAU,k=kasten(e,.069,.27,.022,.007,woodM(saHell[i%4]),Math.sin(a)*.15,.14,Math.cos(a)*.15);k.rotation.y=a}for(const y of[.07,.21]){const t=mesh(tor(.164,.009,TAU,6,30),tsGold(),0,y,0,false);t.rotation.x=PI/2;t.scale.z=1.8;e.add(t)}e.add(mesh(cyl(.142,.142,.012,20),M('#7fc4cc',{roughness:.15}),0,.225,0,false));e.add(mesh(cyl(.145,.145,.02,20),hm,0,.02,0,false));const b=mesh(tor(.16,.01,PI,6,24),tsGold(),0,.25,0,false);e.add(b);stab(e,[.03,.2,.02],[.23,.5,.09],.013,woodM('#c8965e'),8)}
+ // Ecklampen mit Holzlamellen
+ for(const [x,z,r] of[[6.52,-15.62,PI/4],[10.62,-15.62,-PI/4]]){const l=new THREE.Group();l.position.set(x,2.02,z);l.rotation.y=r;g.add(l);l.add(mesh(cyl(.05,.05,.26,14),li,0,0,.0,false));for(let i=0;i<7;i++){const a=(i-3)*.36,k=kasten(l,.042,.42,.016,.006,woodM(saHell[i%4]),Math.sin(a)*.16,0,Math.cos(a)*.16-.02);k.rotation.y=a}for(const y of[-.2,.2])for(let i=0;i<6;i++){const a=(i-2.5)*.36,k=kasten(l,.066,.03,.02,.006,woodM('#c8965e'),Math.sin(a)*.145,y,Math.cos(a)*.145-.02);k.rotation.y=a}}
+ N.ketten.push({x:N.x+6.8,y:LAND+1.7,z:-15.2,r:2.6,s:1.1,g:LAND},{x:N.x+10.3,y:LAND+1.7,z:-15.2,r:2.6,s:1.1,g:LAND},{x:N.x+10,y:LAND+.7,z:-12.1,r:1.7,s:.7,g:LAND})}
+// Kerzenlicht: ein warmer Schein um jede Flamme und auf dem Boden, sie flackern ganz sacht
+const KZL=[[1.78,.26,1.1],[2.0,-.22,1.4],[-1.76,.34,.95]];
+function kerzenBau(N,add){BD.kz=KZL.map(([x,z,s],i)=>{const u=BD.TH.x+x,w=BDWB.z+z,h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:'#ffb45a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6,fog:false})),b=new THREE.Mesh(new THREE.PlaneGeometry(2.1*s,2.1*s).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:haloTex,color:'#ff9a3c',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.4,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));h.renderOrder=1000;h.scale.setScalar(.62*s);h.position.set(N.x+u,LAND+.06+.31*s,w);b.renderOrder=3;b.position.set(N.x+u,LAND+.078,w);add.call(N.g,h);add.call(N.g,b);N.ketten.push({x:N.x+u,y:LAND+.06+.45*s,z:w,r:1.9,s:1.5,g:LAND});return{h,b,s,i}})}
+function kerzenLicht(t){if(!BD.kz)return;for(const k of BD.kz){const f=1+.07*Math.sin(t*7.3+k.i*2.1)+.05*Math.sin(t*12.7+k.i*4.7)+.04*Math.sin(t*3.1+k.i),n=LICHT.n;k.h.material.opacity=(.62+.3*n)*f;k.b.material.opacity=(.3+.32*n)*f}}
 // ---------- Stefanies Geschichte: beginnt, sobald der Leuchtturm wieder leuchtet ----------
 const STEF=[null,
  {t:'Ein Licht antwortet',d:'Sprich mit Holm. Er hat draußen auf dem Meer etwas gesehen.',o:()=>W.npcs.holm},
