@@ -1,9 +1,9 @@
 // Lumina Adventures – Offline-Speicher
 // Alle Spieldateien einer Version liegen zusammen in einem Speicher und werden nie einzeln ausgetauscht,
 // damit nie alte und neue Dateien gemischt geladen werden. Neue Version = Nummer in V erhöhen.
-const V='lumina-adventures-v252';
+const V='lumina-adventures-v253';
 // Die Musik ist groß: Sie wird erst geladen, wenn sie gebraucht wird, und bleibt über neue Versionen hinweg gespeichert. Ein anderes Stück braucht darum einen neuen Dateinamen.
-const MUSIK='lumina-musik',istMusik=u=>/\/sounds\/(musik-[a-z0-9-]+|(?:fahrt|spuk)-\d+)\.mp3$/.test(u.pathname);
+const MUSIK='lumina-musik',istMusik=u=>/\/sounds\/(musik-[a-z0-9-]+|(?:fahrt|spuk|bad)-\d+)\.mp3$/.test(u.pathname);
 const CORE=['./','index.html','game.js','three.min.js','manifest.webmanifest?v=11','icons/logo.webp','icons/icon-192.png?v=11','icons/icon-512.png?v=11','icons/apple-touch-icon.png?v=11','icons/favicon-32.png?v=11','icons/favicon-96.png?v=11',
   'fonts/baloo2.woff2','fonts/mplus-rounded-500.woff2','fonts/mplus-rounded-700.woff2','fonts/mplus-rounded-800.woff2','sounds/stein.wav','sounds/gras.wav','sounds/holz.wav','sounds/kanu.mp3','sounds/laufsteg.mp3','sounds/abschied.mp3','sounds/wasser.mp3','sounds/hupe.mp3'];
 const URLS=new Set(CORE.map(u=>new URL(u,self.location).href));
