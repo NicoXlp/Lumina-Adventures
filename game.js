@@ -4259,11 +4259,11 @@ const faeHolz=()=>MC.faeholz||(MC.faeholz=new THREE.MeshStandardMaterial({roughn
   x.fillStyle='rgba(78,42,18,.78)';x.fillRect(i*b-1.2,0,2.6,h)}})}));
 function mkFaehre(){const g=new THREE.Group(),L=3.2,W=s=>1.15*Math.pow(Math.max(0,1-Math.pow(Math.abs(s),s>0?2.6:5)),s>0?.75:.5),D=FDECK,weiss=C('#f6efe0'),blau=C('#2f7282'),rot=C('#a8432f'),gold=C('#e6b04a'),HL=woodM('#d8a062'),CR=M('#f4ecda'),PE=M('#2f7282'),EI=M(IRON),GO=M('#e0a840',{roughness:.45});
  // Rumpf: oben breit, zur Kiellinie schmaler
- g.add(mesh(gridGeo(56,30,(u,v,k)=>{const s=u*2-1,a=v*2-1,h=Math.abs(a),f=Math.pow(h,.8),y=lerp(-.42,D+.05,f),w=W(s)*(.62+.38*Math.pow(f,.6))*Math.min(1,h*7);k.copy(y<.07?rot:y<D-.13?blau:weiss);if(y>D-.17&&y<D-.1)k.copy(gold);return[Math.sign(a)*w,y,s*L+(s>.4?(s-.4)*(s-.4)*.75*f:0)]}),VC2));
+ faeRumpf(g,W,L,D);
  // Deck mit Plankenfugen und umlaufender Scheuerleiste
- g.add(mesh(gridGeo(48,20,(u,v,k)=>{const s=(u*2-1)*.985,e=1-v*2,x=e*(W(s)-.02),n=1-.16*smooth3(.86,1,Math.abs(e));k.setRGB(n,n,n);return[x,D,s*L+(s>.4?(s-.4)*(s-.4)*.75:0)]}),faeHolz()));{const q=g.children[g.children.length-1].geometry,p=q.attributes.position,u=q.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/2.4+.5,(p.getZ(i)+3.3)/6.9)}
+ g.add(mesh(gridGeo(64,20,(u,v,k)=>{const s=-Math.cos(PI*u)*.996,e=1-v*2,x=e*Math.max(0,W(s)-.012),n=1-.16*smooth3(.86,1,Math.abs(e));k.setRGB(n,n,n);return[x,D,s*L+(s>.4?(s-.4)*(s-.4)*.75:0)]}),faeHolz()));{const q=g.children[g.children.length-1].geometry,p=q.attributes.position,u=q.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/2.4+.5,(p.getZ(i)+3.3)/6.9)}
  const rand=(s,x)=>V3(x*(W(s)-.02),0,s*L+(s>.4?(s-.4)*(s-.4)*.75:0)),zug=(P,r,m,y)=>g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>V3(p.x,y,p.z))),P.length*3,r,8),m));
- for(const x of[-1,1]){const P=[];for(let i=0;i<=26;i++)P.push(rand(-.995+i/26*1.985,x));zug(P,.045,HL,D+.05)}{const P=[];for(let i=0;i<=8;i++){const e=i/4-1;P.push(V3(e*(W(-.995)-.02),0,-.995*L))}zug(P,.045,HL,D+.05)}
+ /* der Handlauf gehört zum Rumpf */
  // Reling mit Pforte auf der Landseite
  const post=p=>{g.add(mesh(cyl(.022,.026,.5,8),CR,p.x,D+.28,p.z));g.add(mesh(sph(.034,10,8),GO,p.x,D+.55,p.z))},reling=(a,b,x)=>{const n=Math.max(1,Math.round((b-a)*L/.62)),P=[];for(let i=0;i<=n;i++){const p=rand(a+(b-a)*i/n,x);P.push(p);post(p)}const Q=[];for(let i=0;i<=n*3;i++)Q.push(rand(a+(b-a)*i/n/3,x));zug(Q,.02,HL,D+.5);zug(Q,.011,CR,D+.3)};
  reling(-.97,-.65,-1);reling(-.38,.985,-1);reling(-.97,.985,1);{const P=[];for(let i=0;i<=6;i++)P.push(V3((i/3-1)*(W(-.97)-.02),0,-.97*L));zug(P,.02,HL,D+.5);zug(P,.011,CR,D+.3);post(V3(0,0,-.97*L))}
@@ -4279,7 +4279,7 @@ function mkFaehre(){const g=new THREE.Group(),L=3.2,W=s=>1.15*Math.pow(Math.max(
  wand(.5,.62,.2,0,.31,hz+.38,HL);{const r=new THREE.Group();r.add(mesh(new THREE.TorusGeometry(.17,.018,8,28),HL));for(let i=0;i<4;i++){const q=mesh(cyl(.011,.011,.46,8),HL);q.rotation.z=i*PI/4;r.add(q)}r.add(mesh(sph(.035,10,8),GO));r.position.set(0,D+.8,hz+.24);r.rotation.x=-.25;g.add(r)}
  // Bank am Heck, Tau, Poller, Fender
  wand(1.2,.05,.27,0,.3,-2.78,HL);for(const x of[-.48,.48])wand(.06,.28,.22,x,.14,-2.78,HL);for(let i=0;i<3;i++){const r=mesh(new THREE.TorusGeometry(.15-i*.012,.024,8,24),T('#dcb87c','weave'),0,D+.03+i*.04,2.5);r.rotation.x=PI/2;g.add(r)}
- for(const x of[-1,1])for(const s of[-.62,-.05,.5]){const p=rand(s,x),r=mesh(new THREE.TorusGeometry(.13,.05,10,20),M('#33302f'),p.x+x*.06,D-.2,p.z);r.rotation.y=PI/2;g.add(r)}
+ for(const x of[-1,1])for(const s of[-.62,-.05,.5]){const p=rand(s,x),r=mesh(new THREE.TorusGeometry(.13,.05,10,20),M('#33302f'),p.x+x*.085,D-.24,p.z);r.rotation.y=PI/2;g.add(r)}
  // Mast mit Wimpel
  g.add(mesh(cyl(.022,.03,2.4,10),HL,0,D+1.2,-3.02));g.add(mesh(sph(.04,10,8),GO,0,D+2.42,-3.02));g.add(mesh(cyl(.018,.024,.42,10),HL,0,D+H+.32,hz-hd-.08));g.add(mesh(sph(.032,10,8),GO,0,D+H+.54,hz-hd-.08));
  // Namensschilder an beiden Seiten des Dachs
@@ -6178,7 +6178,7 @@ const bdEben=(x,z)=>{const u=x-BD.x,q=(a,b,c,d)=>Math.hypot(Math.max(a-u,0,u-c),
 // So weit wird der gezeichnete Boden für Platten und Becken abgesenkt
 function bdGrab(x,z){const u=x-BD.x,r=.36,E=(B)=>u>B.x0-r&&u<B.x1+r&&z>B.z0-r&&z<B.z1+r,K=B=>Math.hypot(u-B.x,z-B.z)<B.r+r;{const d=bdLd(u,z);if(d>-.05)return 2;if(d>-.56)return .1}return E(BD.HB)||E(BD.FB)||K(BD.TH)||K(BD.KA)?2.1:u>-16&&u<-3.8&&z>1.3&&z<11.3||bdHalle(u,z,.1)?.16:0}
 const BDSAU={x0:6.3,x1:10.86,z0:-15.86,z1:-11.4};
-function bdY(x,z){const t=bdTief(x,z),u=x-BD.x;return t>0?Math.max(LAND-t,BD.ws-BD.st):bdDeck(u,z)?BD.dk+(u>BDSAU.x0&&u<BDSAU.x1&&z>BDSAU.z0&&z<BDSAU.z1?.02:0):null}
+function bdY(x,z){const t=bdTief(x,z),u=x-BD.x;return t>0?Math.max(LAND-t,BD.ws-BD.st):bdDeck(u,z)?BD.dk+(u>BDSAU.x0&&u<BDSAU.x1&&z>BDSAU.z0&&z<BDSAU.z1?u>6.97&&u<8.93&&z>-13.5&&z<-12?.061:.022:0):null}
 // ---------- Stoffe ----------
 const bdFliese=()=>MC.bdfl||(MC.bdfl=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,side:THREE.DoubleSide,map:canvasTex(256,256,(x,s)=>{x.fillStyle='#e9fbf8';x.fillRect(0,0,s,s);const r=mulberry(12),n=8,q=s/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const h=.86+r()*.14;x.fillStyle=`rgb(${200*h|0},${240*h|0},${238*h|0})`;x.fillRect(i*q+1.6,j*q+1.6,q-3.2,q-3.2);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(i*q+3,j*q+3,q-9,2.5)}},[1,1])}));
 const bdPlatte=()=>MC.bdpl||(MC.bdpl=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,map:canvasTex(512,512,(x,s)=>{x.fillStyle='#d8c6a6';x.fillRect(0,0,s,s);const r=mulberry(77),n=4,q=s/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=.84+r()*.16,w=r()*.07,X=(i+(j%2?.5:0))*q;for(const o of[0,-s]){x.fillStyle=`rgb(${246*h|0},${(234-60*w)*h|0},${(210-190*w)*h|0})`;rrect(x,X+o+3,j*q+3,q-6,q-6,9);x.fill()}for(let k=0;k<14;k++){x.fillStyle=r()<.5?'rgba(190,164,124,.14)':'rgba(255,255,255,.28)';x.beginPath();x.ellipse((X+8+r()*(q-16))%s,j*q+8+r()*(q-16),3+r()*13,1.5+r()*4,r()*3,0,7);x.fill()}}},[1/1.9,1/1.9])}));
@@ -6629,7 +6629,7 @@ function saWaende(N){const S=BDSAU,za=-15.8,xa=10.785,zv=S.z1-.05;
 function saInnen(g,N){const S=BDSAU,x0=S.x0+.14,x1=10.74,y0=.06,hm=M('#7a5030');
  // Boden: Dielen auf dunklem Grund, davor ein Lattenrost
  kasten(g,x1-x0+.1,.02,4.36,.003,hm,(x0+x1)/2,.062,-13.62,false);for(let i=0;i<16;i++){const w=(x1-x0+.06)/16;kasten(g,w-.01,.022,4.34,.005,woodM(['#c99a66','#bf8e5a','#d0a472'][i*7%3]),x0-.03+(i+.5)*w,.071,-13.62,false)}
- for(let i=0;i<13;i++)kasten(g,.1,.025,1.5,.008,woodM(saHell[i%4]),7.02+i*.155,.108,-12.75);for(const z of[-13.3,-12.2])kasten(g,2.0,.02,.07,.004,hm,7.95,.09,z,false);
+ {const R=new THREE.Group();for(let i=0;i<13;i++)kasten(R,.1,.025,1.5,.008,woodM(saHell[i%4]),7.02+i*.155,.108,-12.75);for(const z of[-13.3,-12.2])kasten(R,2.0,.02,.07,.004,hm,7.95,.09,z,false);const o=niFest(N,ohneNass(bake(R)),0,0);o.traverse(q=>{q.userData.frei=1});o.userData.frei=1;/* flach: darauf wird gelaufen, nicht darum herum */}
  // Bänke aus einzelnen Latten mit runder Vorderkante, darunter offene Stollen und ein warmer Lichtstreifen
  const lb=3.05,lx=x0+lb/2,li=niLicht('#ffc27a');NIL.add(li);li.nacht=.7;
  for(const [y,z,d,n] of[[.5,-14.3,.62,6],[.92,-15.2,1.04,10]]){for(let i=0;i<n;i++)kasten(g,lb,.045,d/n-.014,.015,woodM(saHell[(i*3+n)%4]),lx,y-.023,z-d/2+(i+.5)*d/n);const zv=z+d/2;kasten(g,lb,.09,.04,.016,woodM('#d8ab74'),lx,y-.075,zv-.03);
@@ -6651,6 +6651,27 @@ function saInnen(g,N){const S=BDSAU,x0=S.x0+.14,x1=10.74,y0=.06,hm=M('#7a5030');
 const KZL=[[1.78,.26,1.1],[2.0,-.22,1.4],[-1.76,.34,.95]];
 function kerzenBau(N,add){BD.kz=KZL.map(([x,z,s],i)=>{const u=BD.TH.x+x,w=BDWB.z+z,h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:'#ffb45a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6,fog:false})),b=new THREE.Mesh(new THREE.PlaneGeometry(2.1*s,2.1*s).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:haloTex,color:'#ff9a3c',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.4,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));h.renderOrder=1000;h.scale.setScalar(.62*s);h.position.set(N.x+u,LAND+.06+.31*s,w);b.renderOrder=3;b.position.set(N.x+u,LAND+.078,w);add.call(N.g,h);add.call(N.g,b);N.ketten.push({x:N.x+u,y:LAND+.06+.45*s,z:w,r:1.9,s:1.5,g:LAND});return{h,b,s,i}})}
 function kerzenLicht(t){if(!BD.kz)return;for(const k of BD.kz){const f=1+.07*Math.sin(t*7.3+k.i*2.1)+.05*Math.sin(t*12.7+k.i*4.7)+.04*Math.sin(t*3.1+k.i),n=LICHT.n;k.h.material.opacity=(.62+.3*n)*f;k.b.material.opacity=(.3+.32*n)*f}}
+
+// Rumpf der Abendstern: Planken in Klinkerbauweise, jede Farbe endet genau an einer Plankenkante. Obenauf sitzt ein runder Handlauf aus Holz
+function faeRumpf(g,W,L,D,M0){const H=D+.05,B0=-.42,rund2=t=>-Math.cos(PI*t),
+ P=(s,y,x,auf=0)=>{const f=clamp((y-B0)/(H-B0),0,1),h=Math.pow(f,1.25),w=W(s)*(.62+.38*Math.pow(f,.6))*Math.min(1,h*7);return[x*w,y,s*L+(s>.4?(s-.4)*(s-.4)*.75*f:0)]},
+ nn=(s,y,x)=>{const e=.004,s0=clamp(s,-.999,.9985),a=P(s0-e<-1?-1:s0-e,y,x),b=P(s0+e>1?1:s0+e,y,x),c=P(s0,y-.02,x),d=P(s0,y+.02>H?H:y+.02,x),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-c[0],d[1]-c[1],d[2]-c[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,q=n[0]*x<0||n[0]===0&&n[2]*s<0?-1:1;return n.map(k=>k*q/l)},
+ band=(y0,y1,o0,o1,n,m)=>{// ein Streifen rundum vom Heck bis zum Bug; o0/o1: wie weit er unten und oben vorsteht
+  const N=72,p=[],no=[],uv=[],ix=[];for(const x of[-1,1]){const b0=p.length/3;for(let j=0;j<=n;j++)for(let i=0;i<=N;i++){const s=rund2(i/N),t=j/n,y=lerp(y0,y1,t),q=nn(s,y,x),a=P(s,y,x),o=lerp(o0,o1,t);p.push(a[0]+q[0]*o,a[1]+q[1]*o,a[2]+q[2]*o);no.push(...q);uv.push((s*L)/1.2,y)}for(let j=0;j<n;j++)for(let i=0;i<N;i++){const a=b0+j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;x>0?ix.push(a,c,b,b,c,d):ix.push(a,b,c,b,d,c)}}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(no,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);G.lod=null;g.add(mesh(G,m))},
+ mat=(c,r=.5)=>new THREE.MeshStandardMaterial({color:C(c),roughness:r,side:THREE.DoubleSide}),rot=mat('#a8432f',.7),weiss=mat('#f6efe0'),bl=[mat('#2f7282'),mat('#2b6a7a')],gold=mat('#e0a840',.4);
+ // unter Wasser rot, schmaler weißer Wasserpass, blaue Planken, weißer Plankengang mit goldener Zierleiste
+ band(B0,.075,0,.004,8,rot);band(.075,.125,.006,.006,1,weiss);const y0=.125,y1=D-.15,n=5;for(let i=0;i<n;i++){const a=lerp(y0,y1,i/n),b=lerp(y0,y1,(i+1)/n);band(a-.004,a,0,.016,1,bl[1]);band(a,b,.016,.002,2,bl[i%2])}
+ band(y1-.004,y1,0,.026,1,gold);band(y1,y1+.034,.026,.026,1,gold);band(y1+.034,y1+.04,.026,.006,1,gold);band(y1+.036,H,.006,.006,2,weiss);
+ // Handlauf: ein Stück, läuft geschlossen um Heck und Bug und deckt die Bordwand ganz ab
+ {const K=[];for(const x of[1,-1])for(let i=0;i<=90;i++){const t=x>0?i/90:1-i/90;if(x<0&&(i===0||i===90))continue;const s=rund2(t),a=P(s,H,x);K.push([a[0],a[2]])}const n=K.length,Q=[[.034,-.012],[.04,.012],[.032,.034],[.012,.044],[-.045,.044],[-.064,.034],[-.07,.012],[-.07,-.062],[.01,-.062],[.034,-.012]],p=[],ix=[],uv=[];let weg=0;
+  const no=K.map((q,i)=>{const a=K[(i+n-1)%n],b=K[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;let nx=dz/l,nz=-dx/l;return[nx,nz]});let f=0;for(let i=0;i<n;i++)f+=K[i][0]*no[i][0];const vz=f<0?-1:1;
+  for(let i=0;i<=n;i++){const k=i%n,[x,z]=K[k],[nx,nz]=no[k];if(i)weg+=Math.hypot(x-K[(i-1)%n][0],z-K[(i-1)%n][1]);for(let j=0;j<Q.length;j++){const[o,y]=Q[j];let X=x+nx*vz*o,Z=z+nz*vz*o;if(o<0&&X*x<0)X=0;p.push(X,H+y,Z);uv.push(weg/.9,j/Q.length*.35)}}
+  const J=Q.length;for(let i=0;i<n;i++)for(let j=0;j<J-1;j++){const a=i*J+j,b=a+1,c=a+J,d=c+1;ix.push(a,b,c,b,d,c)}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);G.computeVertexNormals();G.lod=null;const hm=woodM('#c98f52').clone();hm.side=THREE.DoubleSide;g.add(mesh(G,hm))}
+ // Steven am Bug und Bullaugen aus Messing
+ {const c=[];for(let i=0;i<=10;i++){const y=lerp(-.3,H-.03,i/10),a=P(1,y,1);c.push(V3(0,y,a[2]+.012))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c),20,.036,8),woodM('#a8703c')))}
+ const ms=M('#d9a441',{metalness:.35,roughness:.35}),gl=M('#24505e',{roughness:.12});for(const x of[-1,1])for(const s of[-.43,-.25,.14,.32]){const y=.56,a=P(s,y,x),q=nn(s,y,x),o=new THREE.Group();o.position.set(a[0]+q[0]*.014,y,a[2]+q[2]*.014);o.lookAt(a[0]+q[0]*2,y+q[1]*2-q[1]*.014,a[2]+q[2]*2);o.add(mesh(new THREE.TorusGeometry(.088,.02,10,28),ms));o.add(mesh(new THREE.CircleGeometry(.086,24),gl,0,0,.006,false));for(let i=0;i<6;i++){const w=i/6*TAU;o.add(mesh(sph(.009,6,5),ms,Math.cos(w)*.09,Math.sin(w)*.09,.018,false))}g.add(o)}}
 // ---------- Stefanies Geschichte: beginnt, sobald der Leuchtturm wieder leuchtet ----------
 const STEF=[null,
  {t:'Ein Licht antwortet',d:'Sprich mit Holm. Er hat draußen auf dem Meer etwas gesehen.',o:()=>W.npcs.holm},
