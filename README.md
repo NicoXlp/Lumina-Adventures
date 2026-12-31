@@ -206,7 +206,7 @@ Die Hauptgeschichte hat 23 Kapitel und führt dich nach und nach an alles heran.
 | 28. Das Rad steht still | Mit der Fähre zum Freizeitpark fahren | Tageskarte |
 | 29. Eine Runde Mut | Milo 15 Holz und 12 Stein bringen | 1.000 Taler, das Riesenrad fährt |
 | 30. Die Noten im Spukhaus | Das Notenblatt in der Geisterbahn finden | – |
-| 31. Einmal alles, bitte! | Mit Riesenrad, Freifallturm und Achterbahn fahren und im Restaurant essen | 1.000 Taler |
+| 31. Einmal alles, bitte! | Mit Riesenrad, Star Tower und Achterbahn fahren und im Restaurant essen | 1.000 Taler |
 | 32. Das ganze Lied | Juno das Notenblatt bringen | 5.000 Taler |
 | 33. Freies Inselleben | Spiel weiter, so lange du magst | – |
 
@@ -292,7 +292,7 @@ Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in d
 **Freizeitpark „Lumipark“:** Die Tageskarte kostet 250 Taler, alle Fahrgeschäfte sind dann frei. Nachts sind sie bunt beleuchtet.
 
 - **Mondrad:** Riesenrad mit Blick über das Meer
-- **Freifallturm:** langsam hinauf, schnell hinunter
+- **Star Tower (Freifallturm):** Der Fangwagen zieht die Gondel drehend hinauf, oben gibt es drei Extrarunden, dann fällt sie
 - **Wellenreiter:** Achterbahn mit Looping
 - **Haus Hu-Huu:** Geisterbahn. Geh durch das Schädelportal hinein und steig im Geisterbahnhof ein.
 - **Zum fliegenden Löffel:** Restaurant mit Terrasse, auch zum Mitnehmen
