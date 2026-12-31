@@ -6016,8 +6016,8 @@ function zeltBau(TL){const q=raumBau('eg',TL,{n:[''],w:[''],o:[''],s:[],kahl:1})
  g.add(bake(b));return Object.assign(q,{g,w:[]})}
 // ---------- Klang der Fahrgeschäfte: Kettenlift, Zug, Freifallturm und Geisterbahn. Alles selbst gebaut, je eine Datei mit Schleifen und Einzelklängen ----------
 // Name: [Anfang, Länge, 1 = Schleife] in Sekunden
-const FDAT={fahrt:'fahrt-2',spuk:'spuk-1'};
-const FTON={fahrt:{kette:[0.2,2.0804,1],rolle:[2.8304,3.0,1],wind:[6.3804,3.0,1],winde:[9.9304,2.0,1],bremse:[12.2804,2.2785],ratsche:[14.709,1.1254],luft:[15.9843,1.0949],oben:[17.2293,2.0804],los:[19.4597,0.8433],magnet:[20.4529,2.1737],unten:[22.7766,1.3791]},spuk:{grollen:[0.2,8.0,1],wagen:[8.75,2.4,1],kessel:[11.7,3.0,1],tor:[15.05,3.8291],sarg:[19.0291,2.8214],donner:[22.0005,5.3554],geheul:[27.5059,5.3487],fluestern:[33.0045,4.6239],lachen:[37.7784,4.6971],schrei:[42.6255,3.5317],knochen:[46.3073,2.4671],krallen:[48.9244,1.9694],fluegel:[51.0438,2.4797],ruestung:[53.6735,3.1568],ketten:[56.9803,3.0968],herz:[60.2271,3.7933],glocke:[64.1703,5.1384],orgel:[69.4588,8.4342],vorbei:[78.043,3.6442]}},FKL={b:{},lad:{},l:{},ruhe:0,i:0,bl:0,z:-1e9,stoss:0,org:null,bs:0,tt:0,dim:1};
+const FDAT={fahrt:'fahrt-3',spuk:'spuk-1'};
+const FTON={fahrt:{kette:[0.2,2.483,1],rolle:[3.233,3.0,1],wind:[6.783,3.0,1],winde:[10.333,2.0,1],bremse:[12.683,2.278],ratsche:[15.111,1.1244],luft:[16.3854,1.0941],oben:[17.6295,2.149],los:[19.9286,1.2882],unten:[21.3668,0.8768],fall:[22.3936,3.1159]},spuk:{grollen:[0.2,8.0,1],wagen:[8.75,2.4,1],kessel:[11.7,3.0,1],tor:[15.05,3.8291],sarg:[19.0291,2.8214],donner:[22.0005,5.3554],geheul:[27.5059,5.3487],fluestern:[33.0045,4.6239],lachen:[37.7784,4.6971],schrei:[42.6255,3.5317],knochen:[46.3073,2.4671],krallen:[48.9244,1.9694],fluegel:[51.0438,2.4797],ruestung:[53.6735,3.1568],ketten:[56.9803,3.0968],herz:[60.2271,3.7933],glocke:[64.1703,5.1384],orgel:[69.4588,8.4342],vorbei:[78.043,3.6442]}},FKL={b:{},lad:{},l:{},ruhe:0,i:0,bl:0,z:-1e9,stoss:0,org:null,bs:0,tt:0,dim:1};
 const spielTon=k=>FKL.b[k in FTON.fahrt?'fahrt':'spuk'];
 // In der Geisterbahn tritt die Musik fast ganz zurück, auf den schnellen Bahnen ein Stück
 const rideLaut=()=>RIDE.on==='geist'?.08:imGrusel()?.3:RIDE.on==='bahn'||RIDE.on==='turm'?.6:1;
@@ -6043,13 +6043,13 @@ function updFahrTon(dt,t){const c=AU.ctx;if(!c||!S)return;const k=RIDE.on,park=s
  {const B=BAHN,ich=k==='bahn',o=B.g[0],an=frei&&B.an&&o,s=B.s,rest=B.s0+B.lang-s,v=B.v||0,n=!an?0:ich?1:fern(o.position.x,o.position.z,20,.3),lift=s>B.l1-1.2&&s<B.l2+.4;
   fahrSchleife('kette',n*(lift?.5:0)*Math.min(1,v/1.4),clamp(v/2.7,.6,1.1),0,dt);
   fahrSchleife('rolle',n*(lift?.4:1)*Math.min(1,v)*(.13+.62*Math.pow(clamp(v/11,0,1),1.25)),clamp(.5+v*.072,.5,1.4),ich?500+v*430:500+v*150,dt);
-  fahrSchleife('wind',frei&&(ich||k==='turm')?ich?.5*Math.pow(clamp((v-2.6)/8.5,0,1),1.6):turmWind():0,ich?.8+v*.045:TURM.t>10.7?.85+.5*clamp(TURM.t-10.7,0,1):.8,0,dt);
+  fahrSchleife('wind',frei&&ich?.5*Math.pow(clamp((v-2.6)/8.5,0,1),1.6):0,.8+v*.045,0,dt);
   if(an){if(ich&&RIDE.t>.35&&!FKL.bu){FKL.bu=1;fahrTon('ratsche',.75)}if(s>B.s0+.08&&FKL.bs!==1&&rest>20){FKL.bs=1;fahrTon('luft',.5*n)}if(rest<10&&rest>1&&v>2.4&&FKL.bs===1){FKL.bs=2;fahrTon('bremse',.62*n)}}if(!B.an&&FKL.bs){if(FKL.bs===2&&frei)fahrTon('luft',.4*(ich?1:.1),0,.9);FKL.bs=0}if(!ich&&k!=='turm')FKL.bu=0}
  // Freifallturm: Winde, Einrasten, Magnet löst, Sturz, Wirbelstrombremse
  {const T2=TURM.t,ich=k==='turm',n=!frei?0:ich?1:fern(N.x+TURM.x,TURM.z,17,.28),vor=FKL.tt,bei=z=>vor<z&&T2>=z&&T2-vor<1;
   if(ich&&T2>.3&&T2<8&&!FKL.bu){FKL.bu=1;fahrTon('ratsche',.75)}
   fahrSchleife('winde',T2<8.5?n*.4*smooth3(0,.8,T2)*smooth3(8.5,8,T2):0,.72+.4*smooth3(0,1.6,T2)*smooth3(8.6,7.2,T2),0,dt);
-  if(n){if(bei(8.45))fahrTon('oben',.85*n);if(bei(10.68))fahrTon('los',.95*n);if(bei(11.55))fahrTon('magnet',.9*n);if(bei(13.5))fahrTon('unten',.75*n)}FKL.tt=T2}
+  if(n){if(bei(8.45))fahrTon('oben',.85*n);if(bei(10.65))fahrTon('los',.9*n);if(bei(10.7))FKL.fall=fahrTon('fall',n);if(bei(13.5))fahrTon('unten',.75*n)}FKL.tt=T2;/* Fahrt abgebrochen */if(FKL.fall&&(!frei||T2<10||T2>14.5)){try{FKL.fall.g.gain.setTargetAtTime(0,c.currentTime,.08)}catch(e){}FKL.fall=null}}
  // Geisterbahn
  {const G=GEIST,da=laut&&k==='geist'&&G.weg,L=da?G.weg.getLength():1,uu=da?(RIDE.gm||0)/L:0,halle=laut&&imGrusel();
   fahrSchleife('grollen',da?.34*(1-.45*smooth3(.96,1.02,uu)):halle?.2:0,1,0,dt);fahrSchleife('wagen',da?.24*Math.min(1,(RIDE.gv||0)/1.7):0,clamp(.5+.28*(RIDE.gv||0),.5,1.05),0,dt);fahrSchleife('kessel',da?.55*Math.pow(clamp(1-Math.abs(uu-.52)/.095,0,1),1.2):0,1,0,dt);
@@ -6057,8 +6057,6 @@ function updFahrTon(dt,t){const c=AU.ctx;if(!c||!S)return;const k=RIDE.on,park=s
   else{if(RIDE.t<.2)FKL.i=0;while(FKL.i<SPUKT.length&&uu>=SPUKT[FKL.i][0]){const q=SPUKT[FKL.i++];if(uu-q[0]<.04){const o=fahrTon(q[1],q[2],q[3],q[4]);if(q[1]==='orgel')FKL.org=o}}
    const b=G.blitz?1:0;if(b&&!FKL.bl&&t-FKL.z>7.5&&uu<.93){FKL.z=t;fahrTon('donner',.8,.3*Math.sin(t),.92+.14*Math.random(),.45)}FKL.bl=b}}
 }
-// Oben pfeift der Wind um die Gondel, im Sturz rauscht er vorbei
-const turmWind=()=>{const T2=TURM.t;return T2<10.7?.12*smooth3(3,8.5,T2):T2<11.67?.12+.75*(T2-10.7):.85*Math.exp(-(T2-11.67)*3.2)};
 // Die Weiße Frau: Schrei, die Orgel bricht ab, der Wagen bebt
 function spukSchrei(){const c=AU.ctx;if(!spielTon('schrei')||!fahrTon('schrei',.8))sfx('whoosh');FKL.stoss=1;if(FKL.org){try{FKL.org.g.gain.setTargetAtTime(0,c.currentTime,.05);FKL.org.s.stop(c.currentTime+.5)}catch(e){}FKL.org=null}}
 // Spiel im Hintergrund: sofort still
