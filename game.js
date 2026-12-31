@@ -6016,8 +6016,8 @@ function zeltBau(TL){const q=raumBau('eg',TL,{n:[''],w:[''],o:[''],s:[],kahl:1})
  g.add(bake(b));return Object.assign(q,{g,w:[]})}
 // ---------- Klang der Fahrgeschäfte: Kettenlift, Zug, Freifallturm und Geisterbahn. Alles selbst gebaut, je eine Datei mit Schleifen und Einzelklängen ----------
 // Name: [Anfang, Länge, 1 = Schleife] in Sekunden
-const FDAT={fahrt:'fahrt-4',spuk:'spuk-1'};
-const FTON={fahrt:{kette:[0.2,1.9864,1],rolle:[2.7364,3.0,1],wind:[6.2864,3.0,1],winde:[9.8364,2.0,1],bremse:[12.1864,2.2777],ratsche:[14.6141,1.1239],luft:[15.888,1.094],oben:[17.1321,2.3442],los:[19.6262,1.0927],unten:[20.8689,0.8467],fall:[21.8656,3.0721]},spuk:{grollen:[0.2,8.0,1],wagen:[8.75,2.4,1],kessel:[11.7,3.0,1],tor:[15.05,3.8291],sarg:[19.0291,2.8214],donner:[22.0005,5.3554],geheul:[27.5059,5.3487],fluestern:[33.0045,4.6239],lachen:[37.7784,4.6971],schrei:[42.6255,3.5317],knochen:[46.3073,2.4671],krallen:[48.9244,1.9694],fluegel:[51.0438,2.4797],ruestung:[53.6735,3.1568],ketten:[56.9803,3.0968],herz:[60.2271,3.7933],glocke:[64.1703,5.1384],orgel:[69.4588,8.4342],vorbei:[78.043,3.6442]}},FKL={b:{},lad:{},l:{},ruhe:0,i:0,bl:0,z:-1e9,stoss:0,org:null,bs:0,tt:0,dim:1};
+const FDAT={fahrt:'fahrt-5',spuk:'spuk-1'};
+const FTON={fahrt:{kette:[0.2,1.9864,1],rolle:[2.7364,3.0,1],wind:[6.2864,3.0,1],winde:[9.8364,2.0,1],bremse:[12.1864,2.2772],ratsche:[14.6137,1.1234],luft:[15.8871,1.094],oben:[17.1311,1.3224],los:[18.6034,0.8011],unten:[19.5546,1.054],fall:[20.7585,3.2441]},spuk:{grollen:[0.2,8.0,1],wagen:[8.75,2.4,1],kessel:[11.7,3.0,1],tor:[15.05,3.8291],sarg:[19.0291,2.8214],donner:[22.0005,5.3554],geheul:[27.5059,5.3487],fluestern:[33.0045,4.6239],lachen:[37.7784,4.6971],schrei:[42.6255,3.5317],knochen:[46.3073,2.4671],krallen:[48.9244,1.9694],fluegel:[51.0438,2.4797],ruestung:[53.6735,3.1568],ketten:[56.9803,3.0968],herz:[60.2271,3.7933],glocke:[64.1703,5.1384],orgel:[69.4588,8.4342],vorbei:[78.043,3.6442]}},FKL={b:{},lad:{},l:{},ruhe:0,i:0,bl:0,z:-1e9,stoss:0,org:null,bs:0,tt:0,dim:1};
 const spielTon=k=>FKL.b[k in FTON.fahrt?'fahrt':'spuk'];
 // In der Geisterbahn tritt die Musik fast ganz zurück, auf den schnellen Bahnen ein Stück
 const rideLaut=()=>RIDE.on==='geist'?.08:imGrusel()?.3:RIDE.on==='bahn'||RIDE.on==='turm'?.6:1;
@@ -6047,8 +6047,8 @@ function updFahrTon(dt,t){const c=AU.ctx;if(!c||!S)return;const k=RIDE.on,park=s
   if(an){if(ich&&RIDE.t>.35&&!FKL.bu){FKL.bu=1;fahrTon('ratsche',.75)}if(s>B.s0+.08&&FKL.bs!==1&&rest>20){FKL.bs=1;fahrTon('luft',.5*n)}if(rest<10&&rest>1&&v>2.4&&FKL.bs===1){FKL.bs=2;fahrTon('bremse',.62*n)}}if(!B.an&&FKL.bs){if(FKL.bs===2&&frei)fahrTon('luft',.4*(ich?1:.1),0,.9);FKL.bs=0}if(!ich&&k!=='turm')FKL.bu=0}
  // Freifallturm: Winde, Ankommen, Sturz, Wirbelstrombremse
  {const T2=TURM.t,ich=k==='turm',n=!frei?0:ich?1:fern(N.x+TURM.x,TURM.z,17,.28),vor=FKL.tt,bei=z=>vor<z&&T2>=z&&T2-vor<1;
-  fahrSchleife('winde',T2<8.5?n*.4*smooth3(0,.8,T2)*smooth3(8.5,8,T2):0,.72+.4*smooth3(0,1.6,T2)*smooth3(8.6,7.2,T2),0,dt);
-  if(n){if(bei(8.45))fahrTon('oben',.85*n);if(bei(10.65))fahrTon('los',.9*n);if(bei(10.7))FKL.fall=fahrTon('fall',n);if(bei(13.5))fahrTon('unten',.75*n)}FKL.tt=T2;/* Fahrt abgebrochen */if(FKL.fall&&(!frei||T2<10||T2>14.5)){try{FKL.fall.g.gain.setTargetAtTime(0,c.currentTime,.08)}catch(e){}FKL.fall=null}}
+  fahrSchleife('winde',T2<8.5?n*.3*smooth3(0,.8,T2)*smooth3(8.5,8,T2):0,.72+.4*smooth3(0,1.6,T2)*smooth3(8.6,7.2,T2),0,dt);
+  if(n){if(bei(8.45))fahrTon('oben',.5*n);if(bei(10.65))fahrTon('los',.8*n);if(bei(10.7))FKL.fall=fahrTon('fall',n);if(bei(13.5))fahrTon('unten',.6*n)}FKL.tt=T2;/* Fahrt abgebrochen */if(FKL.fall&&(!frei||T2<10||T2>14.5)){try{FKL.fall.g.gain.setTargetAtTime(0,c.currentTime,.08)}catch(e){}FKL.fall=null}}
  // Geisterbahn
  {const G=GEIST,da=laut&&k==='geist'&&G.weg,L=da?G.weg.getLength():1,uu=da?(RIDE.gm||0)/L:0,halle=laut&&imGrusel();
   fahrSchleife('grollen',da?.34*(1-.45*smooth3(.96,1.02,uu)):halle?.2:0,1,0,dt);fahrSchleife('wagen',da?.24*Math.min(1,(RIDE.gv||0)/1.7):0,clamp(.5+.28*(RIDE.gv||0),.5,1.05),0,dt);fahrSchleife('kessel',da?.55*Math.pow(clamp(1-Math.abs(uu-.52)/.095,0,1),1.2):0,1,0,dt);
