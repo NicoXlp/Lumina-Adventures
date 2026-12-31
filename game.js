@@ -4279,7 +4279,8 @@ function mkFaehre(){const g=new THREE.Group(),L=3.2,W=s=>1.15*Math.pow(Math.max(
  wand(hw*2,.72,.06,0,.36,hz+hd);wand(hw*2+.06,.09,.07,0,.76,hz+hd,HL);g.add(mesh(rbox(hw*2-.08,.78,.015,.004),GL,0,D+1.2,hz+hd,false));wand(.05,.86,.05,0,1.2,hz+hd,HL);
  wand(hw*2+.34,.09,hd*2+.4,0,H+.03,hz,PE);wand(hw*2+.22,.07,hd*2+.28,0,H+.1,hz);
  // Schornstein mit Stern
- const sc=mesh(cyl(.15,.17,.5,20),PE,0,D+H+.36,hz-.1);g.add(sc);g.add(mesh(cyl(.17,.174,.1,28),GO,0,D+H+.42,hz-.1));g.add(mesh(cyl(.165,.155,.07,20),M('#2b2a2e'),0,D+H+.63,hz-.1));
+ // Vier Teile übereinander statt ineinander, und keins wird aus der Ferne vereinfacht: So kann der Schlot nie durch den Ring kommen
+ for(const [y0,y1,r0,r1,m] of[[.11,.375,.17,.1594,PE],[.37,.47,.172,.169,GO],[.465,.6,.1558,.151,PE],[.595,.665,.155,.165,M('#2b2a2e')]]){const o=new THREE.CylinderGeometry(r1,r0,y1-y0,32);o.lod=null;const q=mesh(o,m,0,D+H+(y0+y1)/2,hz-.1);q.userData.live=1;g.add(q)}
  // Steuerrad und Pult
  wand(.5,.62,.2,0,.31,hz+.38,HL);{const r=new THREE.Group();r.add(mesh(new THREE.TorusGeometry(.17,.018,8,28),HL));for(let i=0;i<4;i++){const q=mesh(cyl(.011,.011,.46,8),HL);q.rotation.z=i*PI/4;r.add(q)}r.add(mesh(sph(.035,10,8),GO));r.position.set(0,D+.8,hz+.24);r.rotation.x=-.25;g.add(r)}
  // Bank am Heck, Tau, Poller, Fender
