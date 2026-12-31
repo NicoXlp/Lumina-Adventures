@@ -15,6 +15,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Die Geschichte](#die-geschichte)
 - [Das Festland](#das-festland)
 - [Festivalinsel und Freizeitpark](#festivalinsel-und-freizeitpark)
+- [Badeinsel](#badeinsel)
 - [Walk of Slay](#walk-of-slay)
 - [Das Amtszelt](#das-amtszelt)
 - [Die Bewohner](#die-bewohner)
@@ -298,6 +299,16 @@ Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in d
 - **Zum fliegenden Löffel:** Restaurant mit Terrasse, auch zum Mitnehmen
 
 Jede Fahrt kannst du jederzeit mit „Aussteigen“ beenden.
+
+## Badeinsel
+
+**Sonnenquell** ist eine Insel zum Entspannen, ohne eigene Geschichte und ohne Aufgaben. Sie ist erreichbar, sobald die Abendstern fährt. Der Eintritt ist frei, die Überfahrt kostet 50 Taler.
+
+- **Freibad** mit großer Rutsche, Liegewiese und Sonnenschirmen; im Winter dampft das Wasser.
+- **Naturbecken** mit Kiesgrund, Felsen, Schilf, Seerosen und Wasserfall.
+- **Hallenbad** mit Schwimmbecken. Dach und Wände blenden sich aus, sobald man drinnen ist.
+- **Therme** mit warmem Sprudelwasser, **Sauna** mit Aufguss und ein kaltes Becken zum Abkühlen.
+- Im Wasser wird geschwommen, Badesachen zieht die Figur von selbst an. Alle Bewohner können zu Besuch kommen und entspannen dort ebenfalls.
 
 ## Walk of Slay
 
