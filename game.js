@@ -6660,8 +6660,8 @@ function faeRumpf(g,W,L,D,M0){const H=D+.05,B0=-.42,rund2=t=>-Math.cos(PI*t),
   const N=72,p=[],no=[],uv=[],ix=[];for(const x of[-1,1]){const b0=p.length/3;for(let j=0;j<=n;j++)for(let i=0;i<=N;i++){const s=rund2(i/N),t=j/n,y=lerp(y0,y1,t),q=nn(s,y,x),a=P(s,y,x),o=lerp(o0,o1,t);p.push(a[0]+q[0]*o,a[1]+q[1]*o,a[2]+q[2]*o);no.push(...q);uv.push((s*L)/1.2,y)}for(let j=0;j<n;j++)for(let i=0;i<N;i++){const a=b0+j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;x>0?ix.push(a,c,b,b,c,d):ix.push(a,b,c,b,d,c)}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(no,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);G.lod=null;g.add(mesh(G,m))},
  mat=(c,r=.5)=>new THREE.MeshStandardMaterial({color:C(c),roughness:r,side:THREE.DoubleSide}),rot=mat('#a8432f',.7),weiss=mat('#f6efe0'),bl=[mat('#2f7282'),mat('#2b6a7a')],gold=mat('#e0a840',.4);
- // unter Wasser rot, schmaler weißer Wasserpass, blaue Planken, weißer Plankengang mit goldener Zierleiste
- band(B0,.075,0,.004,8,rot);band(.075,.125,.006,.006,1,weiss);const y0=.125,y1=D-.15,n=5;for(let i=0;i<n;i++){const a=lerp(y0,y1,i/n),b=lerp(y0,y1,(i+1)/n);band(a-.004,a,0,.016,1,bl[1]);band(a,b,.016,.002,2,bl[i%2])}
+ // unter Wasser rot, darüber direkt blaue Planken, weißer Plankengang mit goldener Zierleiste
+ band(B0,.075,0,.004,8,rot);const y0=.075,y1=D-.15,n=5;for(let i=0;i<n;i++){const a=lerp(y0,y1,i/n),b=lerp(y0,y1,(i+1)/n);band(a-.004,a,0,.016,1,bl[1]);band(a,b,.016,.002,2,bl[i%2])}
  band(y1-.004,y1,0,.026,1,gold);band(y1,y1+.034,.026,.026,1,gold);band(y1+.034,y1+.04,.026,.006,1,gold);band(y1+.036,H,.006,.006,2,weiss);
  // Handlauf: ein Stück, läuft geschlossen um Heck und Bug und deckt die Bordwand ganz ab
  {const K=[];for(const x of[1,-1])for(let i=0;i<=90;i++){const t=x>0?i/90:1-i/90;if(x<0&&(i===0||i===90))continue;const s=rund2(t),a=P(s,H,x);K.push([a[0],a[2]])}const n=K.length,Q=[[.034,-.012],[.04,.012],[.032,.034],[.012,.044],[-.045,.044],[-.064,.034],[-.07,.012],[-.07,-.062],[.01,-.062],[.034,-.012]],p=[],ix=[],uv=[];let weg=0;
