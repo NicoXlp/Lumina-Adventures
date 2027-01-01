@@ -49,6 +49,7 @@ Auf der Startseite findest du unter **Neues** Beiträge zu neuen Funktionen und 
 | Rennen | Joystick ganz nach außen ziehen | Umschalttaste halten |
 | Aktion (sprechen, sammeln, angeln …) | A-Knopf | Leertaste, E oder Enter |
 | Umsehen | über den Bildschirm wischen | Maus ziehen oder Q und R |
+| Ego-Perspektive an/aus | Augen-Knopf oben rechts | Taste V oder Augen-Knopf |
 | Zoomen | mit zwei Fingern | Mausrad oder + und − |
 | Kamera zurücksetzen | doppelt tippen | Doppelklick |
 | Muschelfon öffnen | Knopf oben rechts | Tab |
