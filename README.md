@@ -263,6 +263,8 @@ Alles zur Show steht im Kapitel [Walk of Slay](#walk-of-slay).
 
 **Jacks Geschichte:** Bei deiner ersten Ankunft in der Stadt steht Jack vor dem Club. Hinter der Bar liegt die kaputte Gitarre seines Vaters. Du bringst Edda 8 Holz und 3 Stein für die Reparatur, tauschst bei Theo 4 Muscheln gegen neue Saiten und hilfst Jack mit 8 Blumen und 6 Holz bei seiner kleinen Bühne. Nach seinem Konzert am Hafen bekommst du 1.500 Taler und Jacks Cowboyhut.
 
+**Achtzig Meter Mut:** Danach gibt es eine zweite Geschichte mit Jack, sobald sich das Riesenrad im Freizeitpark wieder dreht. Jack hat Höhenangst und möchte sie mit dir überwinden. Jonna knüpft für 4 Muscheln und 3 Blumen einen Mutknoten, am Hafen übt ihr ruhiges Atmen, dann fahrt ihr zusammen Riesenrad und zuletzt den 80 Meter hohen Star Tower. Zeitdruck gibt es nicht, und umkehren könnt ihr vor jeder Fahrt. Am Ende bekommst du 2.000 Taler, einen kleinen Star Tower für dein Zuhause und ein Bild im Fotoalbum.
+
 **Tanzen:** Alle, die gern tanzen, legen zwischendurch von allein los, auf der Insel, in der Stadt und zu Hause. Zu zweit tanzt ihr über „Zusammen tanzen“ Hand in Hand mit einer Pirouette. Mit deinem Schatz geht das überall und auf Wunsch auch eng umschlungen.
 
 **Eine Nacht mit Jack** kostet 500 Taler. Die Nacht selbst wird nur angedeutet. Bist du in einer Beziehung, ist das ein Seitensprung: Nach dem ersten und zweiten Mal wird dein Schatz misstrauisch und eure Liebe sinkt. Nach dem dritten Mal trennt sich dein Schatz enttäuscht von dir. Seid ihr verheiratet, lasst ihr euch scheiden. Deine Kinder bleiben bei dir.
