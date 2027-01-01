@@ -294,7 +294,7 @@ Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in d
 
 **Freizeitpark „Lumipark“:** Die Tageskarte kostet 250 Taler, alle Fahrgeschäfte sind dann frei. Nachts sind sie bunt beleuchtet.
 
-- **Mondrad:** Riesenrad mit Blick über das Meer, bemalter Kirmes-Front und nächtlicher Lichtshow (Regenbogenwirbel, Stern, Ringe, Mond und Herz)
+- **Mondrad:** weißes Riesenrad mit 14 runden Panoramakabinen, großem geschnitztem Schild mit Mondgesicht, Lichtbändern auf den Stützen und nächtlicher Lichtshow (Regenbogenwirbel, Stern, Ringe, Mond und Herz)
 - **Star Tower (Freifallturm):** Der 80 Meter hohe Turm ragt aus einer runden Sternenhalle mit Zeltdach, in die man am Ende hineinfällt. Der Fangwagen zieht die Gondel drehend hinauf, oben gibt es drei Extrarunden, dann fällt sie
 - **Wellenreiter:** Achterbahn mit Looping
 - **Haus Hu-Huu:** Geisterbahn. Geh durch das Schädelportal hinein und steig im Geisterbahnhof ein.
