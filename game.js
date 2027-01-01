@@ -4776,7 +4776,7 @@ const jzBild=()=>{const z=WETT.jz;return z.x>.5?'w':z.y>.5?'h':z.z>.5?'f':'s'};
 function updFernNah(){const an=!P.in&&GM.mode!=='title'&&!RIDE.dunkel&&WETT.da;if(!FERNI.m){if(!an)return;ferniBau()}const m=FERNI.m,u=m.material.uniforms;m.visible=false;if(!an)return;
  const s=seite(),L=[0,1,2,3,4].filter(i=>i!==s&&(i<2||(i===2?festDa():i===3?parkDa():badDa()))),o=s+':'+L;if(FERNI.o!==o){FERNI.o=o;ferniOrt(s,L)}
  const j=jzBild();if(FERNI.s!==j){FERNI.s=j;FERNI.a=FERNI.da=0;for(const [k,t] of[['uT','t'],['uU','n']]){u[k].value.dispose();const x=u[k].value=finselTex();fernLade(x,'horizont-'+j+t,()=>u[k].value===x)}}
- if(!FERNI.da&&!(FERNI.da=fernDa(u.uT.value)&&fernDa(u.uU.value)?1:0))return;FERNI.a=Math.min(1,FERNI.a+.04);u.uA.value=FERNI.a*(RIDE.on==='turm'?1-smooth3(4,11,TURM.g.position.y):1)/* oben auf dem Star Tower sieht man nur Park, Meer und Himmel */;if(u.uA.value<.004)return;u.uN.value=smooth3(.3,.8,LICHT.n);u.uD.value.copy(scene.fog.color);m.visible=true}
+ if(!FERNI.da&&!(FERNI.da=fernDa(u.uT.value)&&fernDa(u.uU.value)?1:0))return;FERNI.a=Math.min(1,FERNI.a+.04);u.uA.value=FERNI.a*(RIDE.on==='rad'?0:RIDE.on==='turm'?1-smooth3(4,11,TURM.g.position.y):1)/* vom Mondrad und oben vom Star Tower sieht man nur Park, Meer und Himmel */;if(u.uA.value<.004)return;u.uN.value=smooth3(.3,.8,LICHT.n);u.uD.value.copy(scene.fog.color);m.visible=true}
 // Das Mondrad aus der Ferne: 45 Meter hoch, steht neben dem Star Tower auf der Parkinsel. Links im Bild der Tag, rechts die Nacht
 const FRAD={m:null,da:0};
 function fernRad(){const t=finselTex(),im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;FRAD.da=1};im.src='icons/fernrad.webp';
