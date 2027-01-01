@@ -295,7 +295,7 @@ Zwei weitere Inseln erreichst du mit der Fähre „Abendstern“, sobald du in d
 
 **Freizeitpark „Lumipark“:** Die Tageskarte kostet 250 Taler, alle Fahrgeschäfte sind dann frei. Nachts sind sie bunt beleuchtet.
 
-- **Mondrad:** 45 Meter hohes, weißes Riesenrad mit 24 Panoramakabinen an dreieckigen Haltern, auch von den anderen Inseln aus am Horizont zu sehen, großem geschnitztem Schild mit Mondgesicht, Lichtbändern auf den Stützen und nächtlicher Lichtshow (Regenbogenwirbel, Stern, Ringe, Mond und Herz)
+- **Mondrad:** 35 Meter hohes, weißes Riesenrad mit 18 Panoramakabinen an dreieckigen Haltern, auch von den anderen Inseln aus am Horizont zu sehen, großem geschnitztem Schild mit Mondgesicht, Lichtbändern auf den Stützen und nächtlicher Lichtshow (Regenbogenwirbel, Stern, Ringe, Mond und Herz)
 - **Star Tower (Freifallturm):** Der 80 Meter hohe Turm ragt aus einer runden Sternenhalle mit Zeltdach, in die man am Ende hineinfällt. Der Fangwagen zieht die Gondel drehend hinauf, oben gibt es drei Extrarunden, dann fällt sie im freien Fall zurück in die Halle.
 - **Inseln am Horizont:** Von jedem Strand aus sieht man die anderen Inseln, die man schon kennt, am Horizont liegen, passend zu Tageszeit und Jahreszeit. Der Star Tower ragt aus der Parkinsel, und nachts steigen die Laser von der Festivalinsel auf.
 - **Wellenreiter:** Achterbahn mit Looping
