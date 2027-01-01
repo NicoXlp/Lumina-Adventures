@@ -17,7 +17,7 @@ Es gibt keinen Zeitdruck, keine Gegner und kein Verlieren. Das Spiel läuft dire
 - [Festivalinsel und Freizeitpark](#festivalinsel-und-freizeitpark)
 - [Badeinsel](#badeinsel)
 - [Walk of Slay](#walk-of-slay)
-- [Das Amtszelt](#das-amtszelt)
+- [Das Rathaus](#das-rathaus)
 - [Die Bewohner](#die-bewohner)
 - [Freundschaft, Liebe und Familie](#freundschaft-liebe-und-familie)
 - [Haus und Deko](#haus-und-deko)
@@ -197,7 +197,7 @@ Die Hauptgeschichte hat 23 Kapitel und führt dich nach und nach an alles heran.
 | 18. Die Lampe im Hafen | Dreimal am Hafen angeln | 900 Taler, Laternen-Trio |
 | 19. Die Nacht des Sturms | Holm 10 Holz und 5 Stein bringen | Holm rettet Jonna und stirbt dabei |
 | 20. Abschied von Holm | Bruno 10 Stein und 10 Blumen bringen | Holms Grab links neben dem Leuchtturm |
-| 21. Das leere Zelt | In Holms Zelt nachsehen | Du übernimmst Holms Amt: 2.000 Taler, Holms Mütze, das Amtszelt |
+| 21. Das leere Zelt | In Holms Zelt nachsehen | Du übernimmst Holms Amt: 2.000 Taler, Holms Mütze, das Rathaus |
 | 22. Lichter auf dem Wasser | Mit Jonna das Hafenfest feiern | 5.000 Taler, Buddelschiff, weiße Kapitänsmütze |
 | 23. Musik auf dem Wasser | An Bord der Abendstern mit Fenja sprechen | – |
 | 24. Die stille Bühne | Mit der Fähre zur Festivalinsel fahren | – |
@@ -358,8 +358,8 @@ Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit
 
 Geld gibt es für deine ersten drei Shows am Tag. Mitspielen kannst du danach so oft du willst.
 
-## Das Amtszelt
-Im Lauf der Geschichte übernimmst du das Amt von Holm. Sein Zelt am Hauptplatz wird zum Amtszelt. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
+## Das Rathaus
+Im Lauf der Geschichte übernimmst du das Amt von Holm. Wo sein Zelt am Hauptplatz stand, steht dann das Rathaus mit Uhrturm, der die echte Zeit zeigt. Die Markise über der Tür ist aus Holms Zeltstoff genäht. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
 
 ## Die Bewohner
 
