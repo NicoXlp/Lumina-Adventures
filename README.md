@@ -359,7 +359,7 @@ Pro Runde scheidet eine Person aus. Mit 4 Plätzen sind es also drei Runden, mit
 Geld gibt es für deine ersten drei Shows am Tag. Mitspielen kannst du danach so oft du willst.
 
 ## Das Rathaus
-Im Lauf der Geschichte übernimmst du das Amt von Holm. Wo sein Zelt am Hauptplatz stand, steht dann das Rathaus mit Uhrturm, der die echte Zeit zeigt. Die Markise über der Tür ist aus Holms Zeltstoff genäht. Dort holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus.
+Im Lauf der Geschichte übernimmst du das Amt von Holm. Wo sein Zelt am Hauptplatz stand, steht dann das Rathaus mit Uhrturm, der die echte Zeit zeigt. Die Markise über der Tür ist aus Holms Zeltstoff genäht. Drinnen wartet das Amtszimmer: Am Schreibtisch holst du dir jeden Tag 400 Taler Gehalt und richtest für 1.000 Taler ein neues Lichterfest aus. Du kannst dich in den Amtssessel setzen und Holms Teetasse mit dem Zettel ansehen. An der Wand hängen sein Porträt und eine gemalte Karte der Insel, und die Standuhr zeigt die echte Zeit.
 
 ## Die Bewohner
 
