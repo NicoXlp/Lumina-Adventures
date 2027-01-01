@@ -5082,21 +5082,30 @@ const MRG=2.6,MRG2=4.5/* Abstand der beiden äußeren Kränze vom Kabinenkreis *
 // Abgerundeter Kasten: P=[[Höhe, Größe]], zwischen den Winkeln a und b
 function mrHaut(W,D,P,a=0,b=TAU,n=48){const q=Math.max(4,Math.round(n*(b-a)/TAU)),o=gridGeo(P.length-1,q,(u,v,k)=>{const [y,s]=P[Math.round(u*(P.length-1))],w=-(a+v*(b-a)),c=Math.cos(w),t=Math.sin(w),p=mrRand(W*s,D*s,-w);if(k&&k.set)k.set('#ffffff');return[p[0],y,-p[1]]});return o}
 const mrRand=(W,D,w)=>{const c=Math.cos(w),s=Math.sin(w),e=1.75;return[Math.sign(c)*Math.pow(Math.abs(c),2/(2*e))*W,Math.sign(s)*Math.pow(Math.abs(s),2/(2*e))*D]};
+// Fensterrahmen: kantiges Profil mit Gehrungen, folgt genau der gewölbten Wand und steht innen und außen gleich weit vor
+function mrRahmen(W,D,a,b,y0,y1,L=8){const t=.032,w=.07,e=.012,pos=[],nor=[],uv=[],ix=[],pt=(f,y,o)=>{const p=mrRand(W,D,f),q=mrRand(W,D,f+.004),r=mrRand(W,D,f-.004),x=q[1]-r[1],z=r[0]-q[0],l=Math.hypot(x,z)||1;return[p[0]+x/l*o,y,p[1]+z/l*o]},
+  /* so viel Winkel entspricht der Strecke s ab f */wi=(f,s,d)=>{const p=mrRand(W,D,f);let k=0;while(k<.6){k+=.002;const q=mrRand(W,D,f+k*d);if(Math.hypot(q[0]-p[0],q[1]-p[1])>=s)break}return k*d},
+  A=[a+wi(a,e,-1),a+wi(a,w,1)],B=[b+wi(b,e,1),b+wi(b,w,-1)],U=[y0-e,y0+w],O=[y1+e,y1-w],
+  /* k=0 Außenkante, 1 Innenkante */eck=[k=>[A[k],U[k]],k=>[B[k],U[k]],k=>[B[k],O[k]],k=>[A[k],O[k]]];
+  for(let s=0;s<4;s++){const n=s%2?1:L,P=(j,k,o)=>{const p=eck[s](k),q=eck[(s+1)%4](k),v=j/n;return pt(p[0]+(q[0]-p[0])*v,p[1]+(q[1]-p[1])*v,o)};
+   for(const [k0,o0,k1,o1] of[[0,t,1,t],[1,t,1,-t],[1,-t,0,-t],[0,-t,0,t]]){const g=pos.length/3,N=[];for(let j=0;j<=n;j++){const u=P(j,k0,o0),v=P(j,k1,o1);pos.push(...u,...v);uv.push(0,0,0,0);N.push([0,0,0])}
+    for(let j=0;j<n;j++){const i=g+j*2,V=q=>V3(pos[q*3],pos[q*3+1],pos[q*3+2]),m=V(i+2).sub(V(i)).cross(V(i+1).sub(V(i))).normalize();ix.push(i,i+2,i+1,i+2,i+3,i+1);for(const q of[j,j+1]){N[q][0]+=m.x;N[q][1]+=m.y;N[q][2]+=m.z}}
+    for(const q of N){const l=Math.hypot(...q)||1;for(let c=0;c<2;c++)nor.push(q[0]/l,q[1]/l,q[2]/l)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);return g}
 function mrKabine(i){const ak=['#8fc3ea','#c3a6e8'][i%2];const o=baked('mondkabine'+i%2,g=>{const W=1.2,D=.9,go=kmGo(),na=M('#2a3b72',{roughness:.45}),we=MC.mrWe||(MC.mrWe=new THREE.MeshStandardMaterial({color:C('#fffaf0'),side:THREE.DoubleSide,roughness:.38})),gl=MC.mrGl||(MC.mrGl=new THREE.MeshStandardMaterial({color:C('#9cc8ee'),transparent:true,opacity:.2,roughness:.08,depthWrite:false,side:THREE.DoubleSide}));
-  const d=.3,y0=-1.72,y1=-.44;
+  const d=TAU/24/* zwei Schritte der Wand, damit Dach, Ecken und Rahmen dieselben Punkte haben */,y0=-1.72,y1=-.44;
   g.add(mesh(mrHaut(W,D,[[y0,1],[-1.9,1.01],[-2.1,.98],[-2.24,.9],[-2.33,.72],[-2.35,.02]]),we,0,0,0));
   g.add(mesh(mrHaut(W,D,[[-.05,.03],[-.055,.4],[-.1,.68],[-.2,.9],[-.32,.985],[y1,1]]),we,0,0,0));
   for(let k=0;k<4;k++){const m=PI/4+k*PI/2;g.add(mesh(mrHaut(W,D,[[y1,1],[y0,1]],m-d,m+d),we,0,0,0));
    // Fensterrahmen und Scheibe
-   const a=m+d,b=m+PI/2-d,P=[],L=8;for(let j=0;j<=L;j++){const p=mrRand(W,D,a+(b-a)*j/L);P.push([p[0],y0+.015,p[1]])}for(let j=L;j>=0;j--){const p=mrRand(W,D,a+(b-a)*j/L);P.push([p[0],y1-.015,p[1]])}
-   g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>V3(...p)),true,'catmullrom',.08),26,.028,5,true),na,0,0,0));g.add(mesh(mrHaut(W*.995,D*.995,[[y1,1],[y0,1]],a,b),gl,0,0,0,false))}
+   const a=m+d,b=m+PI/2-d;g.add(mesh(mrRahmen(W,D,a,b,y0,y1),na,0,0,0));g.add(mesh(mrHaut(W*.995,D*.995,[[y1,1],[y0,1]],a,b),gl,0,0,0,false))}
   // farbiger Streifen, Goldleiste, Lämpchen
   g.add(mesh(mrHaut(W,D,[[-1.84,1.013],[-1.9,1.016],[-1.96,1.012]]),M(ak,{roughness:.45}),0,0,0));
-  {const P=[];for(let j=0;j<28;j++){const p=mrRand(W*1.008,D*1.008,j/28*TAU);P.push(V3(p[0],y0-.04,p[1]))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P,true),40,.02,5,true),go,0,0,0))}
+  {const P=[];for(let j=0;j<48;j++){const p=mrRand(W*1.008,D*1.008,j/48*TAU);P.push(V3(p[0],y0-.04,p[1]))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P,true),96,.02,5,true),go,0,0,0))}
   for(let j=0;j<12;j++){const p=mrRand(W*1.03,D*1.03,(j+.5)/12*TAU);const o=birne(g,p[0],y0-.04,p[1],.03,j%2?'#ffd76a':'#bfe0ff');o.geometry=geo('mrbi',()=>new THREE.SphereGeometry(.03,7,5))}
   // Mond und Stern vorn und hinten, Tür mit Griff
   for(const v of[-1,1]){const q=new THREE.Group();q.position.set(0,-2.06,v*.89);q.rotation.y=v<0?PI:0;tsF(q,tsMond(.14,.075),.03,.01,go,-.03,0,-.01,.3);tsF(q,tsStern(.05,.023),.025,.006,go,.07,.03,-.005);g.add(q)}
-  g.add(mesh(rbox(.15,.04,.05,.012),go,.45,-1.86,.925));
+  g.add(mesh(rbox(.15,.04,.05,.012),go,.45,-1.86,.945));
   // Aufhängung, Boden, Polsterbank mit Lehne, Deckenlicht
   {const q=mesh(cyl(.085,.085,.34,10),niStahl(),0,0,0);q.rotation.x=PI/2;g.add(q);g.add(mesh(rbox(.16,.14,.2,.03),we,0,-.06,0))}
   {const o=mesh(mrHaut(W,D,[[-2.225,.02],[-2.226,.895]]),M('#b58a63',{side:THREE.DoubleSide}),0,0,0);g.add(o)}
