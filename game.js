@@ -596,12 +596,12 @@ const cloudN=canvasTex(256,256,(x,s)=>{const r=mulberry(77),im=x.createImageData
   let b=0,k=.68;for(const [n,a,c] of w){const X=i/s*n,Y=j/s*n,x0=X|0,y0=Y|0;let m=9;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){const h=((y0+q+n)%n)*n+(x0+p+n)%n,dx=x0+p+a[h]-X,dy=y0+q+c[h]-Y;m=Math.min(m,dx*dx+dy*dy)}b+=k*Math.max(0,1-m*1.15);k=.32}
   const o=(j*s+i)*4;D[o]=v*262;D[o+1]=b*255;D[o+2]=0;D[o+3]=255}x.putImageData(im,0,0)},[1,1]);
 const MOOND=new THREE.Vector3(.3,-.012,-.95).normalize();
-const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunD:{value:new THREE.Vector3(0,1,0)},sunC:{value:new THREE.Color()},warm:{value:new THREE.Color()},cL:{value:new THREE.Color()},cS:{value:new THREE.Color()},moonD:{value:MOOND},uN:{value:cloudN},uT:U.t,uNi:{value:0},uSun:{value:1},uBw:{value:0}},
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunD:{value:new THREE.Vector3(0,1,0)},sunC:{value:new THREE.Color()},warm:{value:new THREE.Color()},cL:{value:new THREE.Color()},cS:{value:new THREE.Color()},moonD:{value:MOOND},uN:{value:cloudN},uT:U.t,uNi:{value:0},uSun:{value:1},uBw:{value:0},uHo:{value:.15}},
 vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`uniform vec3 top,hor,sunC,sunD,warm,cL,cS,moonD;uniform sampler2D uN;uniform float uT,uNi,uSun,uBw;varying vec3 vP;
+fragmentShader:`uniform vec3 top,hor,sunC,sunD,warm,cL,cS,moonD;uniform sampler2D uN;uniform float uT,uNi,uSun,uBw,uHo;varying vec3 vP;
 float dens(vec2 p){vec2 w=-vec2(uT*.0016,uT*.0007);float a=texture2D(uN,p*.17+w).r,b=texture2D(uN,p*.4+w*1.6).g,c=texture2D(uN,p*1.05+w*2.4).g,e=texture2D(uN,p*2.7+w*4.).r;return a*.62+b*.24+c*.1+e*.07;}
 // Die Insel wölbt sich nach hinten weg, der sichtbare Horizont liegt darum tiefer
-void main(){vec3 d=normalize(vP);float m=max(dot(d,moonD),0.);d=normalize(d+vec3(0.,.15,0.));float h=max(d.y,0.),s=max(dot(d,sunD),0.);
+void main(){vec3 d=normalize(vP);float m=max(dot(d,moonD),0.);d=normalize(d+vec3(0.,uHo,0.));float h=max(d.y,0.),s=max(dot(d,sunD),0.);
 vec3 c=mix(hor,top,1.-exp(-h*5.2));
 float az=.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(sunD.xz));c+=warm*(az*az*exp(-h*4.5)+.35*exp(-h*9.));
 float glow=pow(s,9.)*.13+pow(s,90.)*.3;c+=sunC*glow*uSun;
@@ -5332,7 +5332,7 @@ function updRides(N,dt,t){const k=RIDE.on;if(k)RIDE.t+=dt;const T1=RIDE.t;
  const gondel=(i,p)=>{const a=-PI/2+i/RAD.n*TAU+RAD.w;return p.set(N.x+RAD.x+Math.cos(a)*RAD.r,LAND+RAD.y+Math.sin(a)*RAD.r-2.285*RAD.gs,RAD.z-.11*RAD.gs)};
  for(const p of N.leute)if(p.gondel!==undefined){gondel(p.gondel,p.ch.position);p.ch.rotation.y=0;p.ch.scale.setScalar(RAD.gs)}
  // Freifallturm: ohne Fahrgast ab und zu eine leere Runde
- if(!(k==='turm'&&DT.mut&&JM.halt&&TURM.t>TFALL-.7))TURM.t+=dt;if(k!=='turm'&&TURM.t>TFALL+34)TURM.t=0;TURM.g.position.y=turmH(Math.min(TURM.t,TFALL+10));TURM.w=turmW(TURM.t);TURM.d.rotation.y=TURM.w;fangLauf(TURM.t);if(k==='turm'){if(TURM.t<TAUF-.1&&(RIDE.c=(RIDE.c||0)-dt)<0){RIDE.c=.42;if(!spielTon('winde'))sfx('tick')}if(TURM.t>TFALL+.05&&TURM.t-dt<=TFALL+.05&&!spielTon('los'))sfx('whoosh');if(TURM.t>TFALL+4.7+TLANG){RIDE.z=1;rideAus()}}
+ if(!(k==='turm'&&DT.mut&&JM.halt&&TURM.t>TFALL-.7))TURM.t+=dt;if(k!=='turm'&&TURM.t>TFALL+34)TURM.t=0;TURM.g.position.y=turmH(Math.min(TURM.t,TFALL+10));TURM.w=egoTurm(dt,turmW(TURM.t),k);TURM.d.rotation.y=TURM.w;fangLauf(TURM.t);if(k==='turm'){if(TURM.t<TAUF-.1&&(RIDE.c=(RIDE.c||0)-dt)<0){RIDE.c=.42;if(!spielTon('winde'))sfx('tick')}if(TURM.t>TFALL+.05&&TURM.t-dt<=TFALL+.05&&!spielTon('los'))sfx('whoosh');if(TURM.t>TFALL+4.7+TLANG){RIDE.z=1;rideAus()}}
  // Achterbahn
  {const B=BAHN;B.t+=dt;if(!B.an&&k!=='bahn'&&B.t>22){B.an=2;B.v=0}if(B.an){const s=B.s,rest=B.s0+B.lang-s,y=bahnOrt(s,_ra,_rb,_rc).y;if(B.amp){const gr=k==='bahn'?T1>1.5&&s<B.s0+9:B.an===2&&s<B.s0+9;B.amp[0].visible=!gr;B.amp[1].visible=gr;}const los=s<B.s0+5;let z=k==='bahn'&&T1<1.7&&los?0:s<B.l1?3:s<B.l2?2.7:Math.max(3.2,Math.sqrt(2.6*2.6+2*7*Math.max(0,10.6-y)));z=Math.min(z,.35+Math.sqrt(2*3.2*Math.max(0,rest)));B.v+=clamp(z-B.v,-dt*(rest<14?14:7),dt*(s>B.l2?9:los?1.0:1.6));B.s+=B.v*dt;if(k==='bahn'){if(s>B.l1&&s<B.l2&&(RIDE.c=(RIDE.c||0)-dt)<0){RIDE.c=.2;if(!spielTon('kette'))sfx('tick')}if(s<=B.l2+3&&B.s>B.l2+3&&!spielTon('rolle'))sfx('whoosh')}if(rest<.12){B.s=B.s0;B.v=0;B.t=0;B.an=0;if(k==='bahn'){RIDE.z=1;rideAus()}}bahnZug();updKette(dt)}}
  // Mitfahrt: Platz und Blick
@@ -9813,7 +9813,7 @@ function updCam(dt){tastKamera(dt);const zz=zoomT*( !$('#dlg').classList.contain
  if(DUO.on){const D=5.6*camK(),h=D*Math.cos(.6);tx=RX+CB.x;ty=1.1;tz=RZ+CB.z;px=tx;py=ty+D*Math.sin(.6);pz=tz+h}
  if(NAH.k>.002&&NAH.n&&!NACHT.on){const k=NAH.k*NAH.k*(3-2*NAH.k),D=(P.in?5.4:5.6)*camK(),h=D*Math.cos(CAMR.pitch),x=(P.x+NAH.n.x)/2,z=(P.z+NAH.n.z)/2,y=(P.in?0:gY(P.x,P.z))+.95;tx=lerp(tx,x,k);ty=lerp(ty,y,k);tz=lerp(tz,z,k);px=lerp(px,x+Math.sin(CAMR.yaw)*h,k);py=lerp(py,y+D*Math.sin(CAMR.pitch),k);pz=lerp(pz,z+Math.cos(CAMR.yaw)*h,k)}
  const s=camSnap?1:1-Math.exp(-dt*(GM.mode==='title'?1:6.4));camSnap=0;camT.lerp(new THREE.Vector3(tx,ty,tz),s);camP.lerp(new THREE.Vector3(px,py,pz),s);cam.position.copy(camP);cam.lookAt(camT);egoKam(dt);baumFrei();
- skyG.position.copy(cam.position);skyG.visible=!P.in;scene.background=P.in?BG_IN:null;
+ skyG.position.copy(cam.position);skyMat.uniforms.uHo.value=RIDE.on==='turm'?Math.max(.15,Math.sin(horizont(cam.position.y))):.15;skyG.visible=!P.in;scene.background=P.in?BG_IN:null;
  sun.position.set(0,0,0).addScaledVector(GM.sunDir||new THREE.Vector3(0,1,0),70)}
 
 // ================= Ego-Perspektive =================
@@ -9838,19 +9838,25 @@ function egoReden(){let b=null,d=3.2;for(const n of Object.values(W.npcs)){if(!(
 function egoKam(dt){egoKnopf();const an=egoAn(),E=EGO;E.k=camSnapE?an?1:0:clamp(E.k+(an?dt:-dt)*2.6,0,1);camSnapE=0;
  if(E.k<=0){E.wo=undefined;if(E.ein){E.ein=0;E.da=0;cam.near=.4;cam.fov=E.fov||cam.fov;cam.updateProjectionMatrix();egoDecke(false)}return}
  // Nach Türen, beim Ablegen und beim Einsteigen schaut man zuerst dorthin, wohin die Figur schaut
- const wo=(P.in?FHAUS+RAUM:'')+'|'+(RIDE.on||'')+'|'+(FAHRT.on?FAHRT.fae?2:1:0),neu=E.wo!==undefined&&(wo!==E.wo||FAHRT.on&&!FAHRT.fae&&FAHRT.t<E.ft);E.wo=wo;E.ft=FAHRT.t;if(neu){CAMR.yaw=CAMR.yawT=RIDE.on?0:P.rot+PI;E.p=-.06;E.da=0}
+ const wo=(P.in?FHAUS+RAUM:'')+'|'+(RIDE.on||'')+'|'+(FAHRT.on?FAHRT.fae?2:1:0),neu=E.wo!==undefined&&(wo!==E.wo||FAHRT.on&&!FAHRT.fae&&FAHRT.t<E.ft);E.wo=wo;E.ft=FAHRT.t;if(neu){CAMR.yaw=CAMR.yawT=RIDE.on?0:P.rot+PI;E.p=-.06;E.da=0;E.tn=0}
  const u=P.ch.userData,f=!!RIDE.on,hoch=E.v;if(!E.ein){E.ein=1;E.fov=cam.fov}
  // Augenhöhe: folgt dem Kopf, ohne jeden Schritt mitzuwackeln
  P.ch.updateWorldMatrix(true,false);u.b.updateWorldMatrix(false,false);u.head.updateWorldMatrix(false,false);E.w.set(0,.35,.06).applyMatrix4(u.head.matrixWorld);
- if(f){hoch.copy(E.w);P.ch.getWorldQuaternion(E.q);/* oben auf dem Star Tower geht der Blick von selbst hinunter aufs Meer und zu den Inseln */E.e.set(clamp(E.p-(RIDE.on==='turm'?.5*smooth3(4,45,TURM.g.position.y)*1.6:0),-1.35,1.35),PI+CAMR.yaw,0);E.q.multiply(E.q0.setFromEuler(E.e))}
+ if(f){hoch.copy(E.w);P.ch.getWorldQuaternion(E.q);/* Star Tower: der Horizont sinkt mit der Höhe, der Blick folgt ihm ganz langsam, nie schneller als 12 Grad je Sekunde */{const z=RIDE.on==='turm'?(horizont(E.w.y)+.03)*smooth3(4,26,TURM.g.position.y):0,d=(z-(E.tn||0))*(1-Math.exp(-dt*1.6));E.tn=(E.tn||0)+clamp(d,-.21*dt,.21*dt)}E.e.set(clamp(E.p-E.tn,-1.4,1.35),PI+CAMR.yaw,0);E.q.multiply(E.q0.setFromEuler(E.e))}
  else{hoch.copy(E.w).sub(P.ch.position);if(!E.da)E.h.copy(hoch);else E.h.lerp(hoch,1-Math.exp(-dt*(P.sit||P.mv<.1?9:5)));hoch.copy(P.ch.position).add(E.h);
   const red=!$('#dlg').classList.contains('hide');if(red&&lookId===null){const n=egoReden();if(n){const a=Math.atan2(P.x-n.ch.position.x,P.z-n.ch.position.z);CAMR.yawT=CAMR.yaw+winkel(a-CAMR.yaw);const hy=1.55*(n.ch.scale.y||1)*((n.ch.userData.b&&n.ch.userData.b.scale.y)||1)+n.ch.position.y-hoch.y;E.p=lerp(E.p,clamp(Math.atan2(hy-.1,Math.hypot(P.x-n.ch.position.x,P.z-n.ch.position.z)),-.7,.4),1-Math.exp(-dt*6))}}
   else if(BD.r)CAMR.yawT=CAMR.yaw+winkel(P.rot+PI-CAMR.yaw);
   else if(!red&&!P.sit&&P.mv<.15&&!(P.actT>0)&&FISH.ph==='idle'&&!P.lock&&!FAHRT.on)P.rot=CAMR.yaw+PI;
   hoch.x-=Math.sin(CAMR.yaw)*.07;hoch.z-=Math.cos(CAMR.yaw)*.07;E.e.set(E.p,CAMR.yaw,0);E.q.setFromEuler(E.e)}
- E.da=1;const k=E.k*E.k*(3-2*E.k);cam.position.lerp(hoch,k);cam.quaternion.slerp(E.q,k);const F=lerp(E.fov,54,k),n=k>.5?.07:.4;if(cam.near!==n||Math.abs(cam.fov-F)>.01){cam.near=n;cam.fov=F;cam.updateProjectionMatrix()}
+ E.da=1;const k=E.k*E.k*(3-2*E.k);cam.position.lerp(hoch,k);cam.quaternion.slerp(E.q,k);const F=lerp(E.fov,54-(RIDE.on==='turm'?8*smooth3(6,40,TURM.g.position.y):0),k),n=k>.5?.07:.4;if(cam.near!==n||Math.abs(cam.fov-F)>.01){cam.near=n;cam.fov=F;cam.updateProjectionMatrix()}
  if(P.in)for(const w of ROOMW){w.g.visible=true;w.k=1;w.g.scale.y=1}egoDecke(P.in&&k>.5)}
 let camSnapE=0;
+// Wie tief der gewölbte Horizont aus dieser Höhe liegt (Winkel unter der Waagerechten)
+const horizont=y=>{const H=Math.max(0,y-LAND),d=Math.sqrt(H/CURVE_K+CURVE_OFF*CURVE_OFF);return Math.atan((H+CURVE_K*(d-CURVE_OFF)**2)/d)};
+// Star Tower aus den eigenen Augen: nichts dreht sich von allein. Wer sich umsieht, dreht den Sitz sanft mit und hat so immer freie Sicht
+function egoTurm(dt,w,k){const E=EGO;if(k!=='turm'){E.tw=undefined;E.to=0;E.th=0;return w}
+ if(egoAn()){if(E.tw===undefined)E.tw=TURM.t<1?0:TURM.w;if(TURM.g.position.y>6){const d=CAMR.yaw*(1-Math.exp(-dt*5));E.tw+=d;CAMR.yaw-=d;CAMR.yawT-=d}E.to=winkel(E.tw-w);if(!E.th&&TURM.t>TAUF+1){E.th=1;toastText(PC?'Zieh mit der Maus, um dich in Ruhe umzusehen.':'Wische, um dich in Ruhe umzusehen.',0,3600)}return E.tw}
+ E.tw=undefined;E.to=(E.to||0)*Math.exp(-dt*1.5);return w+E.to}
 // Den eigenen Kopf sieht man nicht, sein Schatten bleibt
 {const a=scene.onBeforeRender,b=scene.onAfterRender;scene.onBeforeRender=(r,s,c,t)=>{if(c===cam&&EGO.k>.55&&P.ch){const L=EGO.L;P.ch.userData.head.traverse(o=>{if(o.material&&(o.isMesh||o.isPoints||o.isLine)){L.push(o,o.material);o.material=EGO.leer}})}a(r,s,c,t)};scene.onAfterRender=(r,s,c)=>{const L=EGO.L;for(let i=0;i<L.length;i+=2)L[i].material=L[i+1];L.length=0;b(r,s,c)}}
 // ================= Update =================
