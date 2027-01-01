@@ -6725,6 +6725,18 @@ function bdRutsche(N){const g=new THREE.Group(),hz=woodM('#b87a45'),w=M('#fff6e2
  const T3=V3(),S=V3(),O=V3(),rinne=(r,innen)=>gridGeo(n,14,(u,v,k)=>{K.getPointAt(u,O);K.getTangentAt(u,T3);S.set(T3.z,0,-T3.x).normalize();const a=PI*(innen?v:1-v),c=Math.cos(a)*r,s=-Math.sin(a)*r*.82;k.copy(C('#48b8c4')).lerp(C('#a5e6e2'),innen?.35+.3*Math.sin(a):0);return[O.x+S.x*c,O.y+.36+s,O.z+S.z*c]});const rm=MC.bdri||(MC.bdri=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25}));g.add(bdNass(mesh(rinne(.42,1),rm,0,0,0)));g.add(bdNass(mesh(rinne(.46,0),rm,0,0,0)));
  for(const s of[-1,1]){const L=[];for(let i=0;i<=n;i+=2){K.getPointAt(i/n,O);K.getTangentAt(i/n,T3);S.set(T3.z,0,-T3.x).normalize();L.push(V3(O.x+S.x*s*.44,O.y+.37,O.z+S.z*s*.44))}g.add(bdNass(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),n,.045,8),w,0,0,0,false)))}
  for(const f of[.16,.33,.49,.64,.78]){K.getPointAt(f,O);K.getTangentAt(f,T3);S.set(T3.z,0,-T3.x).normalize();for(const s of[-1,1])stab(g,[O.x+S.x*s*.56,-.05,O.z+S.z*s*.56],[O.x+S.x*s*.47,O.y+.33,O.z+S.z*s*.47],.04,w,8);stab(g,[O.x-S.x*.52,Math.max(.06,O.y-.1),O.z-S.z*.52],[O.x+S.x*.52,Math.max(.06,O.y-.1),O.z+S.z*.52],.035,w,8)}
+ // Anschluss am Turm: Joch mit Mulde zwischen den Pfosten, darin liegt die Rinne; Streben vom Turm tragen das erste Stück, Bügel halten es fest
+ {const me=M('#c9d2d6',{metalness:.5,roughness:.35}),sh=new THREE.Shape();sh.moveTo(-.74,2.3);sh.lineTo(.74,2.3);sh.lineTo(.74,2.94);sh.lineTo(.5,2.94);for(let i=0;i<=24;i++){const a=i/24*PI;sh.lineTo(Math.cos(a)*.475,2.875-Math.sin(a)*.385)}sh.lineTo(-.5,2.94);sh.lineTo(-.74,2.94);
+  const jo=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:1,curveSegments:1});{const p=jo.attributes.position,uv=jo.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)*.6,p.getY(i)*.6)}const jm=mesh(jo,hz,X-.845,0,Z);jm.rotation.y=PI/2;g.add(jm);for(const s of[-1,1])for(const y of[2.4,2.84]){const q=mesh(cyl(.032,.032,.03,10),me,X-.868,y,Z+s*.64,false);q.rotation.z=PI/2;g.add(q)}
+  const bei=x=>{let u=0;while(u<.5&&K.getPointAt(u).x>x)u+=.002;return u},schnitt=u=>{K.getPointAt(u,O);K.getTangentAt(u,T3);S.set(T3.z,0,-T3.x).normalize();return(c,y)=>V3(O.x+S.x*c,O.y+.36+y,O.z+S.z*c)};
+  for(const x of[-6.62,-7.5]){const P0=schnitt(bei(x)),L=[];for(let i=0;i<=16;i++){const a=i/16*PI;L.push(P0(Math.cos(a)*.478,-Math.sin(a)*.394))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),28,.026,8),w,0,0,0))}
+  // Querholz unter der Rinne, von zwei Streben am Turm getragen
+  {const P0=schnitt(bei(-7.5)),a=P0(-.5,-.47),b=P0(.5,-.47);stab(g,[a.x,a.y,a.z],[b.x,b.y,b.z],.05,hz,10);for(const s of[-1,1]){const e=P0(s*.4,-.47),v=Math.sign(e.z-Z);stab(g,[X-.68,1.25,Z+v*.68],[e.x,e.y,e.z],.045,hz,10);const t=P0(s*.4,-.24);stab(g,[e.x,e.y,e.z],[t.x,t.y,t.z],.026,w,8)}}
+  stab(g,[X-.68,1.25,Z-.68],[X-.68,1.25,Z+.68],.045,hz,8);
+  // Einstieg: die Rinne läuft flach auf die Plattform aus
+  const ein=(d,innen)=>gridGeo(10,14,(u,v,k)=>{const q=u*u*(3-2*u),a=PI*(innen?v:1-v),x=-6.35+u*.43,c=Math.cos(a)*(lerp(.42,.5,q)+d*(1-.75*q)),H=lerp(.344,.03,q)+d*.5*(1-.75*q),y0=lerp(2.536,2.5,q)-d*.5*(1-.75*q)-.003;k.copy(C('#48b8c4')).lerp(C('#a5e6e2'),.35+.3*Math.sin(a));return[x,y0+(1-Math.sin(a))*H,Z-c]});
+  g.add(mesh(ein(0,0),rm,0,0,0));g.add(mesh(ein(.03,1),rm,0,0,0));
+  for(const s of[-1,1]){const L=[];for(let i=0;i<=10;i++){const u=i/10,q=u*u*(3-2*u);L.push(V3(-6.3+u*.38,lerp(2.89,2.525,q),Z+s*lerp(.44,.515,q)))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),20,.045,8),w,0,0,0));g.add(mesh(sph(.047,10,8),w,-5.92,2.525,Z+s*.515))}}
  bdTeile(N,g,1.2)}
 // ---------- Die ganze Anlage ----------
 Object.assign(SCHILD,{
