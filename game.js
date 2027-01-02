@@ -30,7 +30,7 @@ vec3 ip=instanceMatrix[3].xyz;float wq=dot(ip.xz,vec2(.9,.43)),bo=.5+.5*sin(uT*.
 #ifdef DOUBLE_SIDED
 normal*=faceDirection;/* Halme: Rückseite so hell wie die Vorderseite */
 #endif`)}
-function M(h,o){if(!o&&(h===WOOD||h===DWOOD))return woodM(h);const k=h+(o?JSON.stringify(o):'');if(MC[k])return MC[k];const m=new THREE.MeshStandardMaterial({color:C(h),roughness:.82,metalness:0});if(o)for(const q in o){if(q==='emissive')m.emissive=C(o[q]);else m[q]=o[q]}return MC[k]=m}
+function M(h,o){if(!o&&(h===WOOD||h===DWOOD))return woodM(h);const k=h+(o?JSON.stringify(o):'');if(MC[k])return MC[k];const m=new THREE.MeshStandardMaterial({color:C(h),roughness:.82,metalness:0});if(o)for(const q in o){if(q==='emissive')m.emissive=C(o[q]);else m[q]=o[q]}if(o&&o.transparent){m.userData.scheibe=1;/* durch Glas sieht man auch Wasser und Lichter dahinter */if(m.opacity<.5&&o.depthWrite===undefined)m.depthWrite=false}return MC[k]=m}
 // Die Helligkeit jeder Textur formt ein feines Relief (matte Flächen); glatte Dinge (Rauheit unter .5) bleiben glatt
 THREE.ShaderChunk.normal_fragment_maps+=`
 #if defined(STANDARD) && defined(USE_MAP)
@@ -39,7 +39,7 @@ THREE.ShaderChunk.normal_fragment_maps+=`
 // Lampen ohne Reichweite bis hierher nicht berechnen (sieht gleich aus, spart viel Rechenzeit)
 THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace('RE_Direct( directLight, geometry, material, reflectedLight );','if(directLight.visible&&directLight.color.r>0.){RE_Direct( directLight, geometry, material, reflectedLight );}');
 const geo=(k,f)=>G[k]||(G[k]=f());
-function mesh(g,m,x=0,y=0,z=0,sh=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o}
+function mesh(g,m,x=0,y=0,z=0,sh=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;if(m&&m.userData&&m.userData.scheibe)o.renderOrder=2.5;/* nach dem Wasser */return o}
 const sph=(r,w=20,h=14)=>geo(`s${r},${w},${h}`,()=>new THREE.SphereGeometry(r,w,h));
 const cyl=(a,b,h,s=20,open=false)=>geo(`c${a},${b},${h},${s},${open}`,()=>new THREE.CylinderGeometry(a,b,h,s,1,open));
 const cone=(r,h,s=16)=>geo(`k${r},${h},${s}`,()=>new THREE.ConeGeometry(r,h,s));
@@ -5026,7 +5026,7 @@ function kmKabine(g,x,z,w,hi,c,dach,f0=0){const q=new THREE.Group(),go=kmGo(),we
  q.position.set(x,0,z);g.add(q);const dicke=(o,h,y,m)=>{/* Umriss als Platte: vorn z=0, nach hinten negativ */const s=new THREE.Shape(),n=10;s.moveTo(-W-o,-o);s.lineTo(W+o,-o);for(let i=0;i<=n;i++){const X=lerp(W+o,-W-o,i/n);s.lineTo(X,hi(clamp(X,-W,W)))}const e=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});e.rotateX(-PI/2);q.add(mesh(e,m,0,y,0));return e};
  dicke(.07,.12,0,M('#cdbfa8'));dicke(0,.82,.1,we);
  const st=kmTex('ka'+c,256,256,(x,a,b)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#fff3da':c;x.fillRect(i*a/8,0,a/8+1,b)}x.fillStyle='rgba(60,20,30,.14)';x.fillRect(0,b*.9,a,b*.1)}),fl=(X,Z,l,ry,y,h,m)=>{const o=mesh(geo('kmq',()=>new THREE.PlaneGeometry(1,1)),m,X,y,Z,m===st);o.scale.set(l,h,1);o.rotation.y=ry;q.add(o)};
- fl(0,.006,w,0,.51,.8,st);for(const s of[-1,1]){const T=hi(s*W);fl(s*(W+.006),-T/2,T,s*PI/2,.51,.8,st)}
+ fl(0,.014,w+.028,0,.51,.8,st);for(const s of[-1,1]){const T=hi(s*W);fl(s*(W+.014),-T/2,T,s*PI/2,.51,.8,st)}
  dicke(.05,.06,.92,go);const gl=M('#cfe8f0',{transparent:true,opacity:.22,roughness:.08});fl(0,-.03,w-.08,0,1.52,1.08,gl);for(const s of[-1,1]){const T=hi(s*W);fl(s*(W-.03),-T/2,T-.06,s*PI/2,1.52,1.08,gl);for(const Z of[-.04,-T+.06])q.add(mesh(rbox(.08,1.12,.08,.015),we,s*(W-.04),1.52,Z))}
  // Pult mit Knöpfen und Hebel
  {const p=mesh(rbox(w-.2,.05,.34,.012),d,0,1.06,-.24);p.rotation.x=.3;q.add(p);['#ff4a3a','#5cff7a','#ffd24a','#5cc8ff'].forEach((k,i)=>q.add(mesh(cyl(.034,.034,.035,12),niLicht(k),-W+(.26+i*.15)*w/1.24,1.1,-.25,false)));stab(q,[W-.24,1.05,-.24],[W-.2,1.28,-.3],.016,go,8);q.add(mesh(sph(.04,12,8),niLicht('#ff4a3a'),W-.2,1.3,-.3,false))}
@@ -5104,7 +5104,7 @@ function mrRahmen(W,D,a,b,y0,y1,L=8){const t=.032,w=.07,e=.012,pos=[],nor=[],uv=
     for(let j=0;j<n;j++){const i=g+j*2,V=q=>V3(pos[q*3],pos[q*3+1],pos[q*3+2]),m=V(i+2).sub(V(i)).cross(V(i+1).sub(V(i))).normalize();ix.push(i,i+2,i+1,i+2,i+3,i+1);for(const q of[j,j+1]){N[q][0]+=m.x;N[q][1]+=m.y;N[q][2]+=m.z}}
     for(const q of N){const l=Math.hypot(...q)||1;for(let c=0;c<2;c++)nor.push(q[0]/l,q[1]/l,q[2]/l)}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);return g}
-function mrKabine(i){const ak=['#8fc3ea','#c3a6e8'][i%2];const o=baked('mondkabine'+i%2,g=>{const W=1.2,D=.9,go=kmGo(),na=M('#2a3b72',{roughness:.45}),we=MC.mrWe||(MC.mrWe=new THREE.MeshStandardMaterial({color:C('#fffaf0'),side:THREE.DoubleSide,roughness:.38})),gl=MC.mrGl||(MC.mrGl=new THREE.MeshStandardMaterial({color:C('#9cc8ee'),transparent:true,opacity:.2,roughness:.08,depthWrite:false,side:THREE.DoubleSide}));
+function mrKabine(i){const ak=['#8fc3ea','#c3a6e8'][i%2];const o=baked('mondkabine'+i%2,g=>{const W=1.2,D=.9,go=kmGo(),na=M('#2a3b72',{roughness:.45}),we=MC.mrWe||(MC.mrWe=new THREE.MeshStandardMaterial({color:C('#fffaf0'),side:THREE.DoubleSide,roughness:.38})),gl=MC.mrGl||(MC.mrGl=new THREE.MeshStandardMaterial({color:C('#9cc8ee'),transparent:true,opacity:.2,roughness:.08,depthWrite:false,side:THREE.DoubleSide,userData:{scheibe:1}}));
   const d=TAU/24/* zwei Schritte der Wand, damit Dach, Ecken und Rahmen dieselben Punkte haben */,y0=-1.72,y1=-.44;
   g.add(mesh(mrHaut(W,D,[[y0,1],[-1.9,1.01],[-2.1,.98],[-2.24,.9],[-2.33,.72],[-2.35,.02]]),we,0,0,0));
   g.add(mesh(mrHaut(W,D,[[-.05,.03],[-.055,.4],[-.1,.68],[-.2,.9],[-.32,.985],[y1,1]]),we,0,0,0));
@@ -5184,7 +5184,7 @@ const RADZ=(V=2.02,X=7.2,Z=-2.02)=>{const P=[[1.28,V],[2.5,V],[3.75,V],[4.9,V],[
 function mkMondfront(){const g=new THREE.Group(),go=kmGo(),we=M('#fff3da'),X=3.75,V=2.02,Z=-2.02,E=7.2;
  kmBruest(g,RADZ());
  for(const s of[-1,1]){kmMast(g,s*1.28,V,4.9,.13,'#3f5fb4');kmMast(g,s*E,Z,2.6,.1,'#d8402f');kmMast(g,s*E,V,2.6,.1,'#d8402f');kmMast(g,s*X,V,5.2,.15,'#d8402f')/* hohe Leuchtmasten vorn: links Stern, rechts Mond */;const li=niLicht('#ffd76a');if(s<0)tsF(g,tsStern(.44,.2),.09,.035,li,s*X,5.9,V-.05);else tsF(g,tsMond(.4,.22),.09,.035,li,s*X+.04,5.92,V-.05,.3);NIL.add(li)}
- kmKabine(g,-3.12,V+.98,1.16,()=>.94,'#3f5fb4',M('#d8402f',{roughness:.45}),2);
+ kmKabine(g,-3.12,V+1.32,1.16,()=>.94,'#3f5fb4',M('#d8402f',{roughness:.45}),2);
  // Das große Schild sitzt auf zwei Masten und einem Träger, der von Leuchtmast zu Leuchtmast reicht
  for(const y of[4.12,4.76]){stab(g,[-X,y,V-.02],[X,y,V-.02],.05,we,12);for(const s of[-1,1])for(const x of[1.28,2.5])g.add(mesh(rbox(.12,.16,.2,.02),go,s*x,y,V+.08))}
  mrSchild(g,0,4.44,V+.17);
@@ -6631,21 +6631,21 @@ function bdMauer(len,T0,o={}){const g=new THREE.Group(),H=o.h||2.8,D=o.d||.22,pu
   a+=l;pf(a)}kasten(g,len+.2,.16,D+.14,.03,hz,0,H+.02,0);return g}
 // Wände stehen einzeln da: Was zwischen dir und der Kamera steht, sinkt weich zusammen
 function bdWand(N,g,u,z,ry,nx,nz,tief=1){const o=niFest(N,niFein(ohneNass(bake(g)),1.3),u,z,ry);BD.wa.push({o,u,z,nx,nz,k:1,tief});return o}
-function bdDach(){const g=new THREE.Group(),H=2.86,cu=M('#4fa79c',{roughness:.5}),cd=M('#3d8f86',{roughness:.5}),hz=woodM('#a86a3a'),we=M('#fff3df'),lm=niLicht('#ffeec2');NIL.add(lm);lm.nacht=.6;
+function bdDach(){const g=new THREE.Group(),H=2.86,cu=M('#4fa79c',{roughness:.5}),cd=M('#3d8f86',{roughness:.5}),hz=woodM('#a86a3a'),we=M('#fff3df'),lm=niLicht('#ffd28c');NIL.add(lm);lm.nacht=.9;const innen=M('#cfe8f0',{transparent:true,opacity:.16,roughness:.08}),iw=BD.iw=new THREE.Group();/* Innendecke: dort liegt nie Schnee */
  // Mitte: Tonnendach mit Glasstreifen
- const hw=4.85,hh=1.95,R=(hw*hw+hh*hh)/2/hh,A=Math.asin(hw/R),pt=(w,r,z)=>[Math.sin(w)*r,H+Math.cos(w)*r-(R-hh),z],schale=(a,b,r0,r1,m,z0=-16.45,z1=-3.55,cast=true)=>{for(const [r,f] of[[r1,1],[r0,-1]])g.add(mesh(gridGeo(12,Math.max(2,Math.round((z1-z0)/1.1)),(u,v,k)=>{k.set('#fff');return pt(f>0?lerp(b,a,u):lerp(a,b,u),r,lerp(z0,z1,v))}),m,0,0,0,cast&&f>0))};
+ const hw=4.85,hh=1.95,R=(hw*hw+hh*hh)/2/hh,A=Math.asin(hw/R),pt=(w,r,z)=>[Math.sin(w)*r,H+Math.cos(w)*r-(R-hh),z],schale=(a,b,r0,r1,m,z0=-16.45,z1=-3.55,cast=true)=>{for(const [r,f] of[[r1,1],[r0,-1]])g.add(mesh(gridGeo(12,Math.max(2,Math.round((z1-z0)/1.1)),(u,v,k)=>{k.set('#fff');return pt(f>0?lerp(b,a,u):lerp(a,b,u),r,lerp(z0,z1,v))}),f>0&&!cast?innen:m,0,0,0,cast&&f>0))};for(const s of[-1,1]){kasten(iw,.25,.3,12.04,.01,hz,s*4.37,H+.11,-10,false);kasten(iw,.46,.15,12.04,.01,hz,s*4.47,H+.035,-10,false)}kasten(iw,.31,.26,12.04,.01,hz,4.88,H+.09,-10,false);
  schale(-A,-.27,R,R+.1,cu);schale(.27,A,R,R+.1,cu);const gla=MC.bddg||(MC.bddg=niLicht('#d9f3ee'));NIL.add(gla);gla.nacht=.35;schale(-.27,.27,R+.01,R+.05,gla,-16.35,-3.65,false);
  const bogen=(z,r,d,m)=>{const L=[];for(let i=0;i<=26;i++)L.push(V3(...pt(lerp(-A,A,i/26),r,z)));g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),40,d,7),m,0,0,0,false))};for(let i=1;i<9;i++)bogen(lerp(-16.4,-3.6,i/9),R+.1,.035,cd);for(const z of[-16.42,-3.58]){bogen(z,R+.05,.11,hz)}for(const s of[-1,1])for(const [a,d] of[[.27,.05],[A,.09]]){const [x,y]=pt(s*a,R+.07,0);const q=mesh(cyl(d,d,12.9,8),a===A?hz:cd,x,y,-10,false);q.rotation.x=PI/2;g.add(q)}
  // Giebel vorn mit Sonnenstrahlen aus Holz, hinten verputzt
- for(const [z,v] of[[-3.98,1],[-16,0]]){const s=new THREE.Shape();s.moveTo(-hw+.05,0);s.lineTo(hw-.05,0);for(let i=0;i<=26;i++){const [x,y]=pt(lerp(A,-A,i/26),R,0);s.lineTo(x,y-H)}const q=mesh(new THREE.ExtrudeGeometry(s,{depth:.12,bevelEnabled:false}),v?gla:we,0,H,z-.06);g.add(q);if(v)for(let i=1;i<8;i++){const w=i/8*PI,c=Math.cos(w),t=Math.sin(w);let L=.5;while(L<6&&L*t<Math.cos(Math.asin(clamp(c*L/R,-1,1)))*R-(R-hh))L+=.05;stab(g,[c*.62,H+t*.62,z+.09],[c*L,H+t*L,z+.09],.035,hz,6)}}
+ for(const [z,v] of[[-3.98,1],[-16,0]]){const s=new THREE.Shape();s.moveTo(-hw+.05,0);s.lineTo(hw-.05,0);for(let i=0;i<=26;i++){const [x,y]=pt(lerp(A,-A,i/26),R,0);s.lineTo(x,y-H)}const q=v?mesh(new THREE.ShapeGeometry(s,20),gla,0,H,z+.06):mesh(new THREE.ExtrudeGeometry(s,{depth:.12,bevelEnabled:false}),we,0,H,z-.06);g.add(q);if(v)g.add(mesh(new THREE.ShapeGeometry(s,20).rotateY(PI),innen,0,H,z-.06,false));if(v)for(let i=1;i<8;i++){const w=i/8*PI,c=Math.cos(w),t=Math.sin(w);let L=.5;while(L<6&&L*t<Math.cos(Math.asin(clamp(c*L/R,-1,1)))*R-(R-hh))L+=.05;stab(g,[c*.62,H+t*.62,z+.09],[c*L,H+t*L,z+.09],.035,hz,6)}}
  // Links: Flachdach mit Gesims und Glaskuppel über der Therme
  kasten(g,6.75,.16,12.75,.03,we,-7.85,H+.12,-10);for(const [x,z,w,d] of[[-7.85,-3.74,6.9,.2],[-7.85,-16.26,6.9,.2],[-11.14,-10,.2,12.7]])kasten(g,w,.34,d,.05,cu,x,H+.24,z);
  kasten(g,6.5,.05,12.3,.02,M('#6f8f43'),-7.85,H+.215,-10,false);{const q=mulberry(41);let n=0,t=0;while(n<46&&t++<400){const x=-10.8+q()*6,z=-15.9+q()*11.8;if(Math.hypot(x-BD.TH.x,z-BD.TH.z)<2.85)continue;const k=['gras','lavendel','farn','gras'][n%4],o=BDPF[k]();o.position.set(x,H+.23,z);o.scale.setScalar((k==='gras'?.42:.5)+q()*.18);o.rotation.y=q()*6;if(k==='lavendel')bdLavKern(x,H+.23,z,o.scale.x,o.rotation.y);g.add(o);n++}for(let i=0;i<16;i++){const x=-10.8+q()*6,z=-15.9+q()*11.8;if(Math.hypot(x-BD.TH.x,z-BD.TH.z)<2.7)continue;const f=mkFlower(FLC[i%6]);f.position.set(x,H+.16,z);f.scale.setScalar(.5);g.add(f)}}
  {const T=BD.TH,r=2.35;const tr=mesh(cyl(r+.1,r+.16,.34,40),we,T.x,H+.34,T.z);g.add(tr);g.add(mesh(gridGeo(12,40,(u,v)=>{const a=u*PI/2,b=-v*TAU;return[Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r*.72,Math.sin(a)*Math.sin(b)*r]}),gla,T.x,H+.48,T.z));for(let i=0;i<12;i++){const b=i/12*TAU,L=[];for(let j=1;j<=9;j++){const a=j/9*PI/2;L.push(V3(T.x+Math.sin(a)*Math.cos(b)*(r+.02),H+.48+Math.cos(a)*(r*.72+.02),T.z+Math.sin(a)*Math.sin(b)*(r+.02)))}g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),14,.028,6),cd,0,0,0,false))}for(const [e,y] of[[r+.02,.5],[r*.72,.48+r*.72*.694]]){const t=mesh(tor(e,.045,TAU,8,44),cu,T.x,H+y,T.z,false);t.rotation.x=PI/2;g.add(t)}g.add(mesh(cyl(.32,.36,.12,20),cu,T.x,H+.5+r*.72,T.z));g.add(mesh(sph(.13,14,10),M('#f0c050',{metalness:.35,roughness:.35}),T.x,H+.68+r*.72,T.z))}
  // Rechts: Satteldach aus Holzschindeln über der Sauna, mit Schornstein
- {const x0=4.5,x1=11.35,xm=7.9,hf=1.75;for(const s of[-1,1]){const xe=s<0?x0:x1,dx=xm-xe,l=Math.hypot(dx,hf),w=Math.atan2(hf,Math.abs(dx)),n=8;for(let i=0;i<n;i++){const f=(i+.5)/n,q=kasten(g,l/n*1.32,.075,12.9-(i%2)*.06,.018,woodM(i%2?'#8a5534':'#96603a'),xe+dx*f,H+.05+hf*f+.05,-10);q.rotation.z=s<0?w-.07:-w+.07}}kasten(g,.36,.12,13,.04,woodM('#6f4227'),xm,H+hf+.14,-10);
+ {const x0=4.5,x1=11.35,xm=7.9,hf=1.75;for(const s of[-1,1]){const xe=s<0?x0:x1,dx=xm-xe,l=Math.hypot(dx,hf),w=Math.atan2(hf,Math.abs(dx)),n=8;for(let i=0;i<n;i++){const f=(i+.5)/n,q=kasten(g,l/n*1.32,.075,12.9-(i%2)*.06,.018,woodM(i%2?'#8a5534':'#96603a'),xe+dx*f,H+.05+hf*f+.05,-10);q.rotation.z=s<0?w-.07:-w+.07}}for(const s of[-1,1]){const d=xm-(s<0?x0-.1:x1),l=Math.hypot(d,hf),q=kasten(iw,l,.04,12.2,.006,woodM('#b98350'),xm-d/2,H-.09+hf/2,-9.98,false);q.rotation.z=Math.atan2(hf,d)*1;if(s>0)q.rotation.z=-Math.atan2(hf,-d)}kasten(iw,.12,.16,12.2,.02,hz,xm,H+hf-.1,-9.98,false);kasten(g,.36,.12,13,.04,woodM('#6f4227'),xm,H+hf+.14,-10);
   for(const z of[-3.86,-16.1]){const s=new THREE.Shape();s.moveTo(x0+.1,0);s.lineTo(x1-.1,0);s.lineTo(xm,hf+.02);g.add(mesh(new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false}),woodM('#c08a55'),0,H,z-.05));for(let i=0;i<9;i++){const x=lerp(x0+.6,x1-.6,i/8),h=x<xm?(x-x0)/(xm-x0)*hf:(x1-x)/(x1-xm)*hf;kasten(g,.035,h-.06,.03,.006,woodM('#8a5a34'),x,H+h/2,z>-5?z+.07:z-.07,false)}}
-  kasten(g,.62,1.9,.62,.04,T('#c07a5a','clay'),10.0,H+1.35,-12.4);kasten(g,.8,.14,.8,.03,M('#d9cbb2'),10.0,H+2.32,-12.4);rund(g,.13,.15,.26,M('#7a4a38'),10.0,H+2.5,-12.4)}
+  kasten(g,.62,1.34,.62,.04,T('#c07a5a','clay'),10.0,H+1.63,-12.4);kasten(g,.8,.14,.8,.03,M('#d9cbb2'),10.0,H+2.32,-12.4);rund(g,.13,.15,.26,M('#7a4a38'),10.0,H+2.5,-12.4)}
  // Hängelampen unter dem Dach
  const NL=[[0,-5.4],[-2.9,-10.8],[2.9,-10.8],[-7.7,-6.2],[7.6,-6.6],[7.6,-9.4]];for(const [x,z] of NL){stab(g,[x,H-.45,z],[x,H+.5,z],.012,M('#5a4a3a'),6);g.add(mesh(sph(.17,16,12),lm,x,H-.58,z,false))}
  return g}
@@ -6823,7 +6823,7 @@ function bdBau(N,r){const kl=(u,z,q)=>col.push({x:N.x+u,z,r:q}),G0=THREE.Group.p
   bdWand(N,w([[1.5,'w'],[3.6,'f'],[3.0,'t'],[2.4,'f'],[1.5,'w']],{d:.18}),-4.4,-10,PI/2,1,0,.05);bdWand(N,w([[1.5,'w'],[2.4,'t'],[2.0,'f'],[2.7,'f'],[3.4,'w']],{d:.18}),4.4,-10,PI/2,1,0,.05);
   // Saunakabine
   const S=BDSAU,b=S.x1-S.x0,t=S.z1-S.z0;bdWand(N,w([[.35,'h'],[1.35,'t'],[b-2.05,'g'],[.35,'h']],{c:'#c8965e',holz:'#b98350',d:.12,h:2.8}),(S.x0+S.x1)/2,S.z1,0,0,1);bdTuer(BD.wa[BD.wa.length-1].o,b);saWaende(N);{const g=w([[t,'h']],{c:'#b87a45',holz:'#b98350',d:.12,h:2.8}),i=saBretter(t-.17,3);i.rotation.y=PI;i.position.set(-.015,0,-.1);g.add(i);bdWand(N,g,S.x0,(S.z0+S.z1)/2,-PI/2,-1,0)}
-  const d=BD.dach=new THREE.Group();d.add(niFein(bake(bdDach()),1.3));bdKerne(d);/* die Kerne vom Dachgarten gehören zum Dach und verschwinden mit ihm, sobald man in der Halle ist */d.position.set(N.x,LAND,0);N.g.add(d);
+  const d=BD.dach=new THREE.Group();d.add(niFein(bake(bdDach()),1.3));d.add(ohneNass(bake(BD.iw)));bdKerne(d);/* die Kerne vom Dachgarten gehören zum Dach und verschwinden mit ihm, sobald man in der Halle ist */d.position.set(N.x,LAND,0);N.g.add(d);
   const s=new THREE.Group();s.add(themaSchild('Sonnenquell',0,3.42,-3.66));s.add(themaSchild('Therme',-7.7,2.62,-3.78));s.add(themaSchild('Sauna',7.9,2.62,-3.78));BD.sch=new THREE.Group();BD.sch.add(bake(s));BD.sch.position.set(N.x,LAND,0);N.g.add(BD.sch)}
  bdInnen(N,kl);bdRutsche(N);bdAussen(N,r,kl);bdGaeste(N);{const T=BD.TH,L=BD.LA;bdFaelle(N);const F=BD.wm.uniforms.uF.value;F[0].set(1e5,1e5);F[1].set(N.x+L.x,L.z-bdUfer(-PI/2)+.72)}}
 function bdInnen(N,kl){const g=new THREE.Group(),hz=woodM('#c08a52'),dh=woodM('#8a5a34'),S=BDSAU,y0=.06;
@@ -6980,8 +6980,8 @@ function bdAufguss(){if(BD.auf>5)return toastText('Das zischt noch. Gleich noch 
 function bdFinde(con){if(BD.r)return;const nass=bdTief(P.x,P.z)>0;for(const s of BDS){if(s.oben||!bdFrei(s)||s.art==='liege'&&!s.innen&&false)continue;const x=BD.x+(nass?s.u:s.zu[0]),z=nass?s.z:s.zu[1];con(s,x,z,s.art==='liege'?1.05:s.art==='therme'?1.1:.95,'bad',{liege:'Hinlegen',therme:'Entspannen',sauna:'Schwitzen',waerme:'Ausruhen',kalt:'Abkühlen'}[s.art])}con(null,BD.x-5.6,2.15,1.15,'badrutsche','Rutschen');con(null,BD.x+9.8,-13.0,.8,'aufguss','Aufguss')}
 function bdKlick(s){if(P.ueb||P.sit||BD.r)return;BD.an=1;BD.sw=0;P.ch.rotation.x=0;hinein(bdSitz(s))}
 // ---------- Jedes Bild ----------
-function updBad(N,dt,t){const u=BD.wm.uniforms,dr=!P.in&&bdHalle(P.x-N.x,P.z,-.15);u.uN.value=LICHT.n;bdFallM().uniforms.uL.value=lerp(.42,1,dayV);u.uD.value=lerp(.3,1,dayV);BD.drin=dr;if(dr!==BD.zu){BD.zu=dr;BD.dach.visible=BD.sch.visible=!dr;lampT=0}
- for(const w of BD.wa){const a=(P.x-N.x-w.u)*w.nx+(P.z-w.z)*w.nz,b=(cam.position.x-N.x-w.u)*w.nx+(cam.position.z-w.z)*w.nz,S=BDSAU,kab=w.tief===1&&(w.z===S.z1||w.u===S.x0),weg=dr&&(a>0)!==(b>0)&&!(kab&&!(Math.abs(P.x-N.x-(S.x0+S.x1)/2)<2.6&&P.z<S.z1+.2)),k=weg?w.tief<1?.3:.12:1;if(w.k!==k){w.k=Math.abs(w.k-k)<.01?k:lerp(w.k,k,1-Math.exp(-dt*9));w.o.scale.y=w.k}}
+function updBad(N,dt,t){const u=BD.wm.uniforms,dr=!P.in&&bdHalle(P.x-N.x,P.z,-.15);u.uN.value=LICHT.n;bdFallM().uniforms.uL.value=lerp(.42,1,dayV);u.uD.value=lerp(.3,1,dayV);BD.drin=dr;const ob=dr?EGO.k>.5?2:1:0;if(ob!==BD.zu){BD.zu=ob;BD.dach.visible=BD.sch.visible=ob!==1;BD.dach.traverse(o=>{if(o.isMesh){if(o.userData.wirft===undefined)o.userData.wirft=o.castShadow;o.castShadow=ob!==2&&o.userData.wirft}});/* drinnen bleibt es hell wie bisher */lampT=0}
+ for(const w of BD.wa){const a=(P.x-N.x-w.u)*w.nx+(P.z-w.z)*w.nz,b=(cam.position.x-N.x-w.u)*w.nx+(cam.position.z-w.z)*w.nz,S=BDSAU,kab=w.tief===1&&(w.z===S.z1||w.u===S.x0),weg=dr&&EGO.k<.5&&(a>0)!==(b>0)&&!(kab&&!(Math.abs(P.x-N.x-(S.x0+S.x1)/2)<2.6&&P.z<S.z1+.2)),k=weg?w.tief<1?.3:.12:1;if(w.k!==k){w.k=Math.abs(w.k-k)<.01?k:lerp(w.k,k,1-Math.exp(-dt*9));w.o.scale.y=w.k}}
  bdTuerAuf(dt);bdDunst(dt);kerzenLicht(t)}
 function bdLeer(){const D=BD.D;if(D)for(const q of D.L)if(q.o.visible){q.o.visible=false;q.t=9}}
 // Badeinsel auf der Karte: Platten, Gebäude und Becken
@@ -9881,7 +9881,7 @@ function egoKam(dt){egoKnopf();const an=egoAn(),E=EGO;E.k=camSnapE?an?1:0:clamp(
   else if(BD.r)CAMR.yawT=CAMR.yaw+winkel(P.rot+PI-CAMR.yaw);
   else if(!red&&!P.sit&&P.mv<.15&&!(P.actT>0)&&FISH.ph==='idle'&&!P.lock&&!FAHRT.on)P.rot=CAMR.yaw+PI;
   hoch.x-=Math.sin(CAMR.yaw)*.07;hoch.z-=Math.cos(CAMR.yaw)*.07;E.e.set(E.p,CAMR.yaw,0);E.q.setFromEuler(E.e)}
- E.da=1;const k=E.k*E.k*(3-2*E.k);cam.position.lerp(hoch,k);cam.quaternion.slerp(E.q,k);const F=lerp(E.fov,54-(RIDE.on==='turm'?8*smooth3(6,40,TURM.g.position.y):0),k),n=k>.5?.07:.4;if(cam.near!==n||Math.abs(cam.fov-F)>.01){cam.near=n;cam.fov=F;cam.updateProjectionMatrix()}
+ E.da=1;const k=E.k*E.k*(3-2*E.k);cam.position.lerp(hoch,k);cam.quaternion.slerp(E.q,k);const F=lerp(E.fov,54-(RIDE.on==='turm'?8*smooth3(6,40,TURM.g.position.y):0),k),n=k>.5?P.in||f?.07:.12/* draußen genauere Tiefe, damit nichts flimmert */:.4;if(cam.near!==n||Math.abs(cam.fov-F)>.01){cam.near=n;cam.fov=F;cam.updateProjectionMatrix()}
  if(P.in)for(const w of ROOMW){w.g.visible=true;w.k=1;w.g.scale.y=1}egoDecke(P.in&&k>.5)}
 let camSnapE=0;
 // Wie tief der gewölbte Horizont aus dieser Höhe liegt (Winkel unter der Waagerechten)
