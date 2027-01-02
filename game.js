@@ -5140,7 +5140,7 @@ function mrPlatte(W,D,a,b,y0,y1,o0,o1,n=5,m=1){const pos=[],ix=[],nr=(f,y)=>{con
 const MRT=PI/12/* halber Winkel der Türöffnung */,MRTM=[.278,.89];
 // Ein Türflügel, s=1 rechts, -1 links: oben Glas ohne Mittelsteg, unten schlicht wie die Gondel
 function mrFluegel(s){return baked('mondtuer'+s,g=>{const W=1.2,D=.9,na=M('#2a3b72',{roughness:.45}),we=M('#fffaf0',{roughness:.5}),go=M('#e0a840',{roughness:.5}),gl=MC.mrGl,e=0,R=.545,P=(u,v,y0,y1,o0,o1,m,n=5,k=1)=>g.add(mesh(mrPlatte(W,D,mrWi(s>0?v/W:-u/W),mrWi(s>0?u/W:-v/W),y0,y1,o0,o1,n,k),m,0,0,0,m!==gl));
- /* unten glatt wie die Gondel, nur eine feine Fuge */P(.002,R+.004,-2.195,-1.72,-.02,.002,we,8,8);P(.002,R+.004,-1.775,-1.745,0,.026,go,8);P(e,R,-1.732,-1.67,-.03,.032,na,6);
+ /* unten glatt wie die Gondel, nur eine feine Fuge, dahinter am rechten Flügel eine Dichtleiste */if(s>0)P(-.016,.016,-2.195,-1.735,-.036,-.0225,we,1,8);P(.002,R+.004,-2.195,-1.72,-.02,.002,we,8,8);P(.002,R+.004,-1.775,-1.745,0,.026,go,8);P(e,R,-1.732,-1.67,-.03,.032,na,6);
  /* oben rahmenloses Glas, damit nichts vor den Gesichtern steht */P(e,R,-.52,-.455,-.016,.03,na,6);P(e,R,-1.69,-.515,.002,.01,gl,6);
  {const o=mesh(mrPlatte(W,D,mrWi(s>0?(R+.004)/W:-.002/W),mrWi(s>0?.002/W:-(R+.004)/W),-1.955,-1.845,0,.015,8,2),MC.mrSt||(MC.mrSt=new THREE.MeshStandardMaterial({roughness:.45})),0,0,0,false);o.userData.live=o.userData.streif=1;g.add(o)}
 })}
@@ -5148,7 +5148,7 @@ function mrFluegel(s){return baked('mondtuer'+s,g=>{const W=1.2,D=.9,na=M('#2a3b
 const _tu=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()];function mrTuer(s,u){const a=s*.42*smooth3(.35,1,u),x=s*MRTM[0],z=MRTM[1],[m,n]=_tu;m.makeRotationY(a);m.setPosition(x+s*.64*smooth3(.1,1,u),0,z+.105*smooth3(0,.22,u)-.1*smooth3(.45,1,u));n.makeTranslation(-x,0,-z);return m.multiply(n)}
 function mrKabine(i){const ak=['#8fc3ea','#c3a6e8'][i%2];const o=baked('mondkabine'+i%2,g=>{const W=1.2,D=.9,go=kmGo(),na=M('#2a3b72',{roughness:.45}),we=MC.mrWe||(MC.mrWe=new THREE.MeshStandardMaterial({color:C('#fffaf0'),side:THREE.DoubleSide,roughness:.38})),gl=MC.mrGl||(MC.mrGl=new THREE.MeshStandardMaterial({color:C('#9cc8ee'),transparent:true,opacity:.2,roughness:.08,depthWrite:false,side:THREE.DoubleSide,userData:{scheibe:1}}));
   const d=TAU/24/* zwei Schritte der Wand, damit Dach, Ecken und Rahmen dieselben Punkte haben */,y0=-1.72,y1=-.44;
-  const ta=PI/2-MRT,tb=PI/2+MRT;g.add(mesh(mrHaut(W,D,[[y0,1],[-1.9,1.01],[-2.1,.98],[-2.24,.9]],-ta,TAU-tb),we,0,0,0));g.add(mesh(mrHaut(W,D,[[-2.2,mrS(-2.2)],[-2.24,.9]],-tb,-ta),we,0,0,0));g.add(mesh(mrHaut(W,D,[[-2.24,.9],[-2.33,.72],[-2.35,.02]]),we,0,0,0));for(const u of[ta,tb])g.add(mesh(mrPlatte(W,D,u-.02,u+.02,-2.21,y0,-.045,-.022,2,8),we,0,0,0));
+  const ta=PI/2-MRT,tb=PI/2+MRT;g.add(mesh(mrHaut(W,D,[[y0,1],[-1.9,1.01],[-2.1,.98],[-2.24,.9]],-ta,TAU-tb),we,0,0,0));g.add(mesh(mrHaut(W,D,[[-2.2,mrS(-2.2)],[-2.24,.9]],-tb,-ta),we,0,0,0));g.add(mesh(mrHaut(W,D,[[-2.24,.9],[-2.33,.72],[-2.35,.0005]]),we,0,0,0));for(const u of[ta,tb])g.add(mesh(mrPlatte(W,D,u-.035,u+.035,-2.21,y0,-.045,-.022,2,8),we,0,0,0));
   g.add(mesh(mrHaut(W,D,[[-.05,.03],[-.055,.4],[-.1,.68],[-.2,.9],[-.32,.985],[y1,1]]),we,0,0,0));
   for(let k=0;k<4;k++){const m=PI/4+k*PI/2;g.add(mesh(mrHaut(W,D,[[y1,1],[y0,1]],m-d,m+d),we,0,0,0));
    // Fensterrahmen und Scheibe
@@ -5162,7 +5162,9 @@ function mrKabine(i){const ak=['#8fc3ea','#c3a6e8'][i%2];const o=baked('mondkabi
   
   // Aufhängung, Boden, Polsterbank mit Lehne, Deckenlicht
   {const q=mesh(cyl(.085,.085,.34,10),niStahl(),0,0,0);q.rotation.x=PI/2;g.add(q);g.add(mesh(rbox(.16,.14,.2,.03),we,0,-.06,0))}
-  {const o=mesh(mrHaut(W,D,[[-2.225,.02],[-2.226,.895]]),M('#b58a63',{side:THREE.DoubleSide}),0,0,0);g.add(o)}
+  {g.add(mesh(mrHaut(W,D,[[-2.225,.02],[-2.226,.874]]),M('#4a2c1a',{side:THREE.DoubleSide}),0,0,0));/* dunkler Grund für die Fugen */
+   /* Schwelle: schließt innen den Spalt unter den Türflügeln */g.add(mesh(mrPlatte(W,D,ta-.02,tb+.02,-2.222,-2.172,-.036,-.023,10,3),we,0,0,0));const R=[];for(let j=0;j<72;j++){const p=mrRand(W*.872,D*.872,j/72*TAU);R.push([p[0],p[1]])}const zm=Math.max(...R.map(p=>p[1])),n=9,b=2*zm/n,ho=['#b9814e','#a8703f','#c48d58'],teil=(P,z,s)=>{const Q=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],a=(p[1]-z)*s,c=(q[1]-z)*s;if(a>=0)Q.push(p);if(a*c<0){const t=a/(a-c);Q.push([p[0]+(q[0]-p[0])*t,z])}});return Q};
+   for(let i=0;i<n;i++){const z0=-zm+i*b+.006,z1=z0+b-.012,P=teil(teil(R,z0,1),z1,-1);if(P.length<3)continue;const f=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1]))),G=new THREE.ExtrudeGeometry(f,{depth:.016,bevelEnabled:false,steps:1});G.rotateX(-PI/2);const u=G.attributes.uv,q=G.attributes.position;for(let k=0;k<u.count;k++)u.setXY(k,q.getX(k)*.42+.5,(q.getZ(k)-z0)/b*.2+i*3%4*.24+.03);g.add(mesh(G,woodM(ho[i%3]),0,-2.226,0))}}
   const po=M('#3f5fb4',{roughness:.8});g.add(mesh(rbox(1.56,.07,.38,.03),po,0,-1.94,-.12));g.add(mesh(rbox(1.48,.22,.3,.03),we,0,-2.08,-.14));
   {const l=niLicht('#ffe3a0');NIL.add(l);const o=mesh(cyl(.44,.38,.03,18),l,0,-.2,0,false);g.add(o)}});
  o.scale.setScalar(RAD.gs);o.userData.glas=o.children.find(c=>c.material===MC.mrGl);return o}
