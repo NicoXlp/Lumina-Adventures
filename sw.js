@@ -1,7 +1,7 @@
 // Lumina Adventures – Offline-Speicher
 // Alle Spieldateien einer Version liegen zusammen in einem Speicher und werden nie einzeln ausgetauscht,
 // damit nie alte und neue Dateien gemischt geladen werden. Neue Version = Nummer in V erhöhen.
-const V='lumina-adventures-v311';
+const V='lumina-adventures-v312';
 // Die Musik ist groß: Sie wird erst geladen, wenn sie gebraucht wird, und bleibt über neue Versionen hinweg gespeichert. Ein anderes Stück braucht darum einen neuen Dateinamen.
 const MUSIK='lumina-musik',istMusik=u=>/\/sounds\/(musik-[a-z0-9-]+|(?:fahrt|spuk|bad|schwimmen)-\d+)\.mp3$/.test(u.pathname);
 const CORE=['./','index.html','game.js','three.min.js','manifest.webmanifest?v=11','icons/logo.webp','icons/fernturm.webp','icons/fernrad.webp','icons/icon-192.png?v=11','icons/icon-512.png?v=11','icons/apple-touch-icon.png?v=11','icons/favicon-32.png?v=11','icons/favicon-96.png?v=11',
