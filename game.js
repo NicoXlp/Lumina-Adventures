@@ -1510,8 +1510,11 @@ function rigHair(g,id,hut){const h0=HANG[id],h=h0&&g&&g.userData.bindY!==undefin
  const S=Math.sin(LIEG.kipp),C=Math.cos(LIEG.kipp),n=v=>v.toFixed(6);
  plattRig(g,u);rigNetze(g,'haar',u,'uniform vec4 uHu;attribute float platt;uniform vec4 uHa;uniform vec3 uHb;uniform vec3 uHc;\n',`{float q=(lage.z*256.+lage.w)/65535.;if(q>0.){if(uHb.z>.5){float g=(${n((.6-LIEG.y)/LIEG.s)}-(position.y+${n(HEADY)})*${n(S)})/${n(C)}-${n(LIEG.kopf)},k=s3(.01,.3,q),a=abs(position.x),z=position.z;
 if(z>g+.12&&a<.27)bP.x=mix(position.x,(position.x<0.?-1.:1.)*(.25+a*.15),k);bP.z=mix(max(z,g+(z-g)*.05),g+.03+(z-g)*.14,k);}
-else{float a=position.y*6.5,wl=uHa.z*q*(sin(uHb.x+a+position.x*7.)+.5*sin(uHb.y+a*1.7+position.z*9.)),eig=1.+.13*sin(position.x*8.+position.z*5.),k=smoothstep(0.,1.,q),ox=mix(uHa.x,uHc.x*eig,k)*q+wl*.7,oz=mix(uHa.y,uHc.y*eig,k)*q+wl*.6*(position.z<0.?1.:.3);bP+=vec3(ox,(q>.02?min(uHa.w*.42,(ox*ox+oz*oz)/(1.7*uHa.w)):0.)+uHc.z*q,oz);}}}`+PLATT);
+else{float a=position.y*6.5,wl=uHa.z*q*(sin(uHb.x+a+position.x*7.)+.5*sin(uHb.y+a*1.7+position.z*9.)),eig=1.+.13*sin(position.x*8.+position.z*5.),k=smoothstep(0.,1.,q),ox=mix(uHa.x,uHc.x*eig,k)*q+wl*.7,oz=mix(uHa.y,uHc.y*eig,k)*q+wl*.6*(position.z<0.?1.:.3);bP+=vec3(ox,(q>.02?min(uHa.w*.42,(ox*ox+oz*oz)/(1.7*uHa.w)):0.)+uHc.z*q,oz);
+if(uHb.z>.001){float e=uHb.z/.45,l=min(1.,${n((h.y-SITZH.u)/len)}),k=s3(0.,.12,q);vec3 r=bP;r.y=${n(h.y)}-(${n(h.y)}-r.y)*l;float t=s3(.08,.46,-r.y);r.x*=mix(1.,${n(SITZH.x/.45)},s3(.0,.5,-r.y));float ax=abs(r.x),w=mix(.6,.31,s3(.15,.48,-r.y));if(ax>w)r.x=sign(r.x)*(w+(ax-w)*.25);if(r.z<0.)r.z*=mix(1.,${n(SITZH.z/.5)},t);bP=mix(bP,r,k*e);}}}}`+PLATT);
  return{un:h.y-len,hu:u.uHu.value,a:u.uHa.value,b:u.uHb.value,c:u.uHc.value,len,x:0,z:0,vx:0,vz:0,sx:0,sz:0,ux:0,uz:0,y:0,vy:0}}
+// Im Sitzen liegt langes Haar am Rücken an und endet über der Sitzfläche: z Abstand am Rücken, x halbe Breite, u unteres Ende (vom Kopf aus)
+const SITZH={z:.2,x:.33,u:-.54};
 function swayHair(H,dt,ax,az,wx,wz,hy,t){if(H.kurz){const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n;for(let i=0;i<n;i++){H.vx+=((ax*.55+wx*.5-H.x)*210-H.vx*10)*h;H.vz+=((az*.55+wz*.5-H.z)*210-H.vz*10)*h;H.vy+=((hy*1.6-H.y)*260-H.vy*10)*h;H.x+=H.vx*h;H.z+=H.vz*h;H.y+=H.vy*h}
   const m=.045,X=a=>m*Math.tanh(a/m);H.kurz.set(X(H.x),X(H.z),X(H.y),Math.min(.006,.0015+Math.hypot(wx,wz)*.05)*Math.sin(t*2.3));return}
  const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n,lang=H.len>.6,K=lang?95:130,D=lang?11:14,K2=lang?34:58,D2=lang?4.3:6;
@@ -1594,7 +1597,7 @@ function animChar(c,t,mv,run){const u=c.userData,dt=u.lt===undefined?.016:clamp(
  // Haare: Ansatz folgt dem Kopf, die Spitzen schwingen verzögert nach
  const H=u.hair;if(H&&dt>0&&!fern&&!li){const cs=Math.cos(y),sn=Math.sin(y),lx=vx*cs-vz*sn,lz=vx*sn+vz*cs,L=H.len,hv=((b.position.y-(u.by||0))/dt)||0;u.by=b.position.y;windAt(t,px,pz,WND);const wi=P.in?.04:.16,wh=clamp((u.hyV||0)+w,-8,8);
   swayHair(H,dt,-lx*.045*L-wh*.05*L-b.rotation.z*.5*L+A*.035*L*cf,-lz*.07*L-Math.abs(wh)*.012*L-b.rotation.x*.15*L,(WND[0]*cs-WND[1]*sn)*wi*L,(WND[0]*sn+WND[1]*cs)*wi*L-.02*L,clamp(-hv*.12,-.12,.12)*L,t);if(u.kanu&&H.c)H.c.z+=Math.max(0,.66-HEADY-H.un)}/* im Kanu ruhen lange Haare auf dem Bootsrand */
- if(H){if(li){if(!H.flach)legHair(H)}else H.flach=false}
+ if(H){if(li){if(!H.flach)legHair(H)}else{H.flach=false;if(!H.kurz){const z=u.kanu?0:sit===4?Math.max(u.s1||0,u.s3||0):sit?1:0;/* je Bild zählt die zuletzt gerechnete Haltung, beim Mitfahren ist das die zweite */H.si=H.si===undefined?z:lerp(H.si,H.zl,1-Math.exp(-dt*9));H.zl=z;H.b.z=H.si<.004?0:H.si*.45}}}
  u.lz=li||an?(u.lz||0)+dt:0;hd.position.z=sit===4?u.s2*LIEG.kopf:li?LIEG.kopf:0;hd.position.y=HEADY+(li?0:.007*br);
  {hd.rotation.z=-b.rotation.z*.75+u.hz;const e=hd.userData,z=u.zu?1:u.zw>0||e.wink&&idle>.6&&(t+q)%11<.8?2:(t+u.blink*1.7)%(2.6+u.blink)<.13||(t+u.blink*1.7)%(5.2+u.blink*2)<.36&&(t+u.blink*1.7)%(5.2+u.blink*2)>.24||u.lz>1.4&&!u.wach?1:0;if(u.zw>0)u.zw-=dt;if(e.face&&e.z!==z){e.z=z;e.face.material=z===2?e.wink||e.shut:z?e.shut:e.open}}// blinzeln, manchmal doppelt; Dawson zwinkert ab und zu
 }
@@ -5274,7 +5277,8 @@ function mkMondfront(){const g=new THREE.Group(),go=kmGo(),we=M('#fff3da'),X=3.7
  // Das große Schild sitzt auf zwei Masten und einem Träger, der von Leuchtmast zu Leuchtmast reicht
  for(const y of[4.12,4.76]){stab(g,[-X,y,V-.02],[X,y,V-.02],.05,we,12);for(const s of[-1,1])for(const x of[1.28,2.5])g.add(mesh(rbox(.12,.16,.2,.02),go,s*x,y,V+.08))}
  mrSchild(g,0,4.44,V+.17);
- for(const [a,b] of[[-2.8,-1.28],[-1.28,0],[0,1.28],[1.28,2.8]])mkString(g,V3(a,3.76,V+.2),V3(b,3.76,V+.2),.07,8);for(const x of[-2.8,-1.28,0,1.28,2.8])g.add(mesh(sph(.03,10,8),go,x,3.77,V+.2));
+ // Lichterkette in drei gleichen Bögen, an goldenen Haken an der Unterkante des Schilds
+ {const Z=V+.245,X4=[-2.55,-.85,.85,2.55];for(let i=0;i<3;i++)mkString(g,V3(X4[i],3.755,Z),V3(X4[i+1],3.755,Z),.1,3);for(const x of X4){g.add(mesh(cyl(.052,.052,.022,18),go,x,3.845,V+.285).rotateX(PI/2));const k=mesh(new THREE.TorusGeometry(.032,.011,8,20),go,x,3.765,Z);k.rotation.y=PI/2;g.add(k);stab(g,[x,3.845,V+.285],[x,3.79,Z],.011,go,8)}}
  // Wimpel vorn an den Seiten und hinten, unterhalb der Gondeln
  for(const s of[-1,1])wimpel(g,V3(s*X,2.6,V+.16),V3(s*E,2.6,V+.1),.3,9,NIF);
  for(const s of[-1,1])kmKuebel(g,s*1.72,V+.36,s>0?1:4);
@@ -5610,7 +5614,7 @@ function openNiKarte(){const N=niAn(),park=N.k==='p',bad=N.k==='t';openSheet(N.n
 // Was kannst du hier gerade tun?
 function niFinde(con,angeln,best){const N=niAn();for(const n of Object.values(W.npcs))if(seiteVon(n.x)===N.s&&n.ch.visible&&!(n.pk&&n.pk.ph>1&&n.pk.ph<8)&&!(n.id==='jack'&&jackWeg()))con(n,n.x,n.z,1.9,'npc','Sprechen');for(const p of N.leute)if(p.art!=='fahr'&&p.ch.visible&&!(p.pk&&p.pk.ph>1&&p.pk.ph<8)){const [x,z]=p.vor||[p.x,p.z];con(Object.assign(p,{}),x,z,p.vor?1.5:1.75,'nimensch',p.laden?'Bestellen':p.id==='kasse'?'Eintritt':p.id==='dj'?'Lied aussuchen':'Sprechen')}
  if(W.pets)for(const p of W.pets)if(p.owner==='player'&&p.ch.visible)con(p,p.x,p.z,1.3,'pet','Streicheln');if(FAE.g){const [x,z]=faeB(N.s);con(null,x,z,1.45,'faehre',faeDa()?'Fähre':'Fähre rufen')}
- if(N.k==='p'&&N.g&&!P.sit)for(const e of[-.33,.33]){const s=Math.sin(MGS.rot),c=Math.cos(MGS.rot),x=N.x+MGS.u+c*e+s*.06,z=MGS.z-s*e+c*.06;con({x,z},x+s*.5,z+c*.5,1.15,'mgs','Hinsetzen')}
+ if(N.k==='p'&&N.g&&!P.sit)for(const e of[0]){const s=Math.sin(MGS.rot),c=Math.cos(MGS.rot),x=N.x+MGS.u+c*e+s*.06,z=MGS.z-s*e+c*.06;con({x,z},x+s*.5,z+c*.5,1.3,'mgs','Hinsetzen')}
  if(N.k==='p'&&N.g&&imPark()){for(const [k,u,z,r] of[['rad',RAD.x,-4.3,1.9],['turm',...tuO(0,4.3),1.5],['bahn',14.9,0,1.7]])con({ride:k,x:N.x+u,z},N.x+u,z,r,'ride',k==='rad'&&!radHeil()?'Ansehen':'Mitfahren');con(null,N.x+GEIST.x+Math.sin(GEIST.ry)*3.1,GEIST.z+Math.cos(GEIST.ry)*3.1,1.6,'spuk','Hineingehen')}
  if(N.k==='t'&&N.g)bdFinde(con);const b=best();if(!b&&N.k==='f'&&festAn()&&!P.tanz&&aufTF(P.x,P.z)&&P.mv<.3)return{kind:'tanz',label:'Tanzen'};return b||angeln()}
 const imFestM=()=>seite()===2&&!P.in&&festAn();
@@ -5779,7 +5783,7 @@ function mkWagen(i){const g=new THREE.Group(),b=lack('#2558a8'),y=lack('#f7b53c'
  g.add(mesh(rbox(1.34,.09,1.5,.03),d,0,.2,0));g.add(mesh(rbox(.3,.14,1.56,.04),d,0,.1,0));
  for(const s of[-1,1]){g.add(mesh(gridGeo(26,8,(u,v)=>{const z=-.76+u*1.5,o=.3+.24*Math.pow(1-u,1.6)+.05*Math.sin(u*PI);return[s*(.65+.07*Math.sin(v*PI*.9)),.16+v*o,z]}),MC.niwag||(MC.niwag=Object.assign(b.clone(),{side:THREE.DoubleSide})),0,0,0));for(const [q,r,m] of[[.98,.02,c],[.42,.028,y],[.3,.012,w]])g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0,.2,.4,.6,.8,1].map(u=>V3(s*(.656+.07*Math.sin(q*PI*.9)),.16+q*(.3+.24*Math.pow(1-u,1.6)+.05*Math.sin(u*PI)),-.76+u*1.5))),22,r,8),m,0,0,0));
   for(const z of[-.48,.48]){const k=mesh(rbox(.1,.24,.4,.03),d,s*.53,.03,z);g.add(k);for(const e of[-.12,.12]){const a=mesh(cyl(.085,.085,.07,16),M('#f0e6d0'),s*.42,.075,z+e);a.rotation.z=PI/2;g.add(a);const n=mesh(cyl(.03,.03,.085,10),y,s*.42,.075,z+e);n.rotation.z=PI/2;g.add(n)}const o=mesh(cyl(.06,.06,.05,14),M('#f0e6d0'),s*.51,-.0,z);g.add(o);const u=mesh(cyl(.055,.055,.06,14),M('#f0e6d0'),s*.42,-.11,z);u.rotation.z=PI/2;g.add(u)}}
- for(const x of[-WSZ,WSZ]){const s=niSitz(y,.7);s.scale.x=.87;s.position.set(x,.045,-.3);g.add(s)}
+ for(const x of[-WSZ,WSZ]){const s=niSitz(y,.53);s.scale.x=.87;s.position.set(x,.045,-.3);g.add(s)}
  {const vz=i?0:.62;g.add(mesh(gridGeo(12,18,(u,v)=>{const a=(v-.5)*PI;return[Math.sin(a)*.69,.16+u*(.34+.1*Math.cos(a)),.6+Math.cos(a)*(.14+vz*(1-u*u*.85))]}),MC.niwag,0,0,0));g.add(mesh(gridGeo(8,18,(u,v)=>{const a=(v-.5)*PI,q=Math.cos(a);return[Math.sin(a)*.69,.5+.1*q+.03*Math.sin(u*PI)*q,lerp(.6+q*(.14+vz*.15),.42,u)]}),MC.niwag,0,0,0));
   g.add(mesh(gridGeo(6,18,(u,v)=>{const a=(v-.5)*PI;return[Math.sin(a)*.69,lerp(.16,.5+.1*Math.cos(a),u),.42]}),MC.niwag,0,0,0));g.add(mesh(rbox(1.42,.56,.07,.03),b,0,.43,-.75));g.add(mesh(rbox(1.44,.04,.09,.018),c,0,.715,-.75))}
  if(!i){for(const x of[-.33,.33]){const l=mesh(cyl(.075,.085,.07,18),c,x,.37,1.15);l.rotation.x=PI/2;g.add(l);g.add(mesh(sph(.062,14,10),niLicht('#fff0b0'),x,.37,1.175,false))}const e=mesh(cyl(.13,.13,.03,24),y,0,.33,1.285);e.rotation.x=PI/2-.25;g.add(e);const n=niSchrift('W',.17,.17,'#f7b53c','#2558a8',420);n.position.set(0,.335,1.305);n.rotation.x=-.25;g.add(n);const st=new THREE.TorusGeometry(.6,.022,8,24,PI);const h=mesh(st,c,0,.6,.6);h.rotation.x=PI/2-.2;h.scale.y=.5;g.add(h)}
@@ -5787,9 +5791,9 @@ function mkWagen(i){const g=new THREE.Group(),b=lack('#2558a8'),y=lack('#f7b53c'
 const WSZ=.325;
 // Schalensitz im Maß einer sitzenden Figur; hoch: Höhe der Lehne
 function niSitz(f,hoch=1.22){const g=new THREE.Group(),p=M('#2b2a33',{roughness:.75}),w=M('#fff3da'),n=M('#3d3c48',{roughness:.7}),ks='nisch'+f.uuid,m=MC[ks]||(MC[ks]=Object.assign(f.clone(),{side:THREE.DoubleSide})),kopf=hoch>1;
- const sch=(d,q)=>mesh(gridGeo(22,18,(u,v)=>{const x=(v*2-1)*q,y=.5+u*hoch,b=.37*(1-.16*u-.5*Math.pow(Math.max(0,(u-.8)/.2),2.4)),h=u<.5||!kopf?0:-.07*sstep(.5,.75,u);return[x*b,y,-.3-d+h+.17*Math.pow(Math.abs(x),3)*(1-.55*u)-(d?.03*(1-x*x):0)]}),m,0,0,0);g.add(sch(0,1));g.add(sch(.06,-1));
+ const sch=(d,q)=>mesh(gridGeo(22,18,(u,v)=>{const x=(v*2-1)*q,y=.5+u*hoch,b=.37*(1-.16*u-.5*Math.pow(Math.max(0,(u-.8)/.2),2.4)),h=!kopf?-.11*u:u<.5?0:-.07*sstep(.5,.75,u);return[x*b,y,-.3-d+h+.17*Math.pow(Math.abs(x),3)*(1-.55*u)-(d?.03*(1-x*x):0)]}),m,0,0,0);g.add(sch(0,1));g.add(sch(.06,-1));
  g.add(mesh(rbox(.44,.5,.1,.045),p,0,.7,-.2));for(const y of[.6,.72,.84])g.add(mesh(rbox(.36,.075,.03,.014),n,0,y,-.148));if(kopf){g.add(mesh(rbox(.34,.3,.07,.035),p,0,1.42,-.345));g.add(mesh(rbox(.24,.18,.03,.014),n,0,1.42,-.312))}
- g.add(mesh(rbox(.6,.1,.56,.045),f,0,.31,-.06));g.add(mesh(rbox(.48,.085,.5,.04),p,0,.365,-.04));for(const x of[-1,1]){g.add(mesh(rbox(.075,.17,.46,.035),f,x*.3,.4,-.07));g.add(mesh(rbox(.05,.03,.4,.012),w,x*.3,.495,-.08))}g.add(mesh(rbox(.44,.07,.09,.034),n,0,.37,.19));g.add(niBuegel());for(const x of[-.17,.17])g.add(mesh(rbox(.12,.14,.08,.03),p,x,.98,-.385));g.add(mesh(rbox(.4,.06,.05,.02),p,0,.98,-.4));return g}
+ g.add(mesh(rbox(.6,.1,.56,.045),f,0,.31,-.06));g.add(mesh(rbox(.48,.085,.5,.04),p,0,.365,-.04));for(const x of[-1,1]){g.add(mesh(rbox(.075,.17,.46,.035),f,x*.3,.4,-.07));g.add(mesh(rbox(.05,.03,.4,.012),w,x*.3,.495,-.08))}g.add(mesh(rbox(.44,.07,.09,.034),n,0,.37,.19));g.add(niBuegel());for(const x of[-.17,.17])g.add(mesh(rbox(.12,.14,.08,.03),p,x,kopf?.98:.78,kopf?-.385:-.455));g.add(mesh(rbox(.4,.06,.05,.02),p,0,kopf?.98:.78,kopf?-.4:-.47));if(!kopf)for(const s of[-1,1])stab(g,[s*.17,.97,-.35],[s*.17,.95,-.43],.026,niStahl(),8);return g}
 // Bahnhof: Hallendach auf Stahlträgern, Bahnsteig mit Sicherheitsstreifen und Einlassschranken, Steuerkabine, Geländer
 function mkBahnhof(){const g=new THREE.Group(),w=woodM('#b0703f'),s=M('#4a5a78',{roughness:.45}),c=chrom(),y=lack('#f7b53c'),r=lack('#e0483a'),cr=M('#fff3da'),d=M('#25262f');
  g.add(mesh(rbox(1.7,.42,7.4,.04),M('#8f8a94',{roughness:.9}),0,.18,0));for(let i=0;i<25;i++)g.add(mesh(rbox(1.76,.04,.28,.012),woodM(['#a8714a','#9c6540','#b27c52'][i%3]),0,.4,-3.6+i*.3));for(let i=0;i<24;i++)g.add(mesh(rbox(.14,.012,.155,.004),i%2?d:y,.76,.427,-3.55+i*.309,false));
